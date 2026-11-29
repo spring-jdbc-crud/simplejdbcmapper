@@ -1,0 +1,5 @@
+1. clone the application from git.
+2. build and run the tests. It uses testcontainers so no setup is needed. 
+mvn clean package -Dspring.profiles.active=postgres  # options are postgres, mysql, oracle, sqlserver
+3. If you are runnings tests in your IDE you will have to set the enviroment variable in your run configuration. 
+   You could also configure the installed JRE default VM arguments to include -Dspring.profiles.active=postgres

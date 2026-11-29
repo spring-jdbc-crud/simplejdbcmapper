@@ -415,10 +415,12 @@ An implementation of the relationship examples below and other features of the l
 
 **No hidden queries are issued to assemble relationships by the library.**
 
+The queries are SQL. You will **always** need to use the library methods getSqlColumns() or select() to get the columns for the SELECT statement.
+
 There are 2 ways to construct SQL for the relationship queries:
 
 **Option 1:**
-This option has a cleaner syntax than option 2. Unfortunately, constructing SQL queries as shown below will get flagged by static code analysis platforms like SonarQube (it will trigger issue s2077). Since the code dynamically constructs the SQL query, SonarQube flags it as an SQL injection risk even though the SQL columns are constructed from mapping information and not user provided input. In practice if you are using SonarQube, this option will create a lot of noise/work and frustration.
+This option has a cleaner syntax. Unfortunately, constructing SQL queries as shown below will get flagged by static code analysis platforms like SonarQube (it will trigger issue s2077). Since the code dynamically constructs the SQL query, SonarQube flags it as an SQL injection risk even though the SQL columns are constructed from mapping information and not user provided input. In practice if you are using SonarQube, this option will create a lot of noise/work and frustration.
 
 ```
 // The table aliases should match exactly as in your query. See the ToMany example further below for more details.
@@ -436,7 +438,7 @@ String sql = """
 
 
 **Option 2.** (Available since 2.6.0)  
-Constructing SQL as below will avoid SonarQube from triggering s2077 issues since simplejdbcmapper constructs the SQL.
+Constructing SQL as below will avoid SonarQube from triggering s2077 issues since library constructs the SQL.
 
 ```
   // The table aliases should match exactly as in your query. See the ToMany example further below for more details.

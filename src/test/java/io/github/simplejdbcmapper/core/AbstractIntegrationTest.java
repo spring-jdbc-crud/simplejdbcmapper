@@ -27,7 +27,12 @@ public abstract class AbstractIntegrationTest {
   static {
     String profile = System.getProperty("spring.profiles.active");
 
-    if ("mysql".equals(profile)) {
+    if ("postgres".equals(profile)) {
+      DATABASE_CONTAINER =
+          new PostgreSQLContainer("postgres:18-alpine")
+              .withDatabaseName("schema1")
+              .withInitScripts("postgres_ddl.sql", "postgres_data.sql");
+    } else if ("mysql".equals(profile)) {
       DATABASE_CONTAINER =
           new MySQLContainer("mysql:8.4")
               .withDatabaseName("schema1")
@@ -44,10 +49,8 @@ public abstract class AbstractIntegrationTest {
               .acceptLicense()
               .withInitScripts("sqlserver_ddl.sql", "sqlserver_data.sql");
     } else {
-      DATABASE_CONTAINER =
-          new PostgreSQLContainer("postgres:18-alpine")
-              .withDatabaseName("schema1")
-              .withInitScripts("postgres_ddl.sql", "postgres_data.sql");
+      throw new IllegalArgumentException(
+          "Environment variable spring.profiles.active should be set to one of the following: postgres, mysql, oracle, sqlserver");
     }
   }
 }

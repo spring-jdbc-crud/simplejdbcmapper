@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class SortByTest {
+class SortByTest extends AbstractIntegrationTest {
 
   @Test
   void SortBy_success_test() {

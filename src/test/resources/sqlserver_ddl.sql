@@ -1,5 +1,4 @@
-
-CREATE TABLE schema1.orders(
+CREATE TABLE orders(
     id bigint IDENTITY(1,1) NOT NULL,
 	order_date datetime NULL,
 	customer_id int NULL,
@@ -13,7 +12,7 @@ CREATE TABLE schema1.orders(
 	CONSTRAINT order_pk PRIMARY KEY (id)
 );
 
-CREATE TABLE schema1.order_line (
+CREATE TABLE order_line (
 	order_line_id int IDENTITY(1,1) NOT NULL,
 	order_id int NOT NULL,
 	product_id int,
@@ -22,14 +21,14 @@ CREATE TABLE schema1.order_line (
 	CONSTRAINT order_line_pk PRIMARY KEY (order_line_id)
 );
 
-CREATE TABLE schema1.customer (
+CREATE TABLE customer (
 	id int IDENTITY(1,1) NOT NULL,
 	first_name varchar(100),
 	last_name varchar(100) NOT NULL,
 	CONSTRAINT customer_pk PRIMARY KEY (id)
 );
 
-CREATE TABLE schema1.product (
+CREATE TABLE product (
 	id int NOT NULL,
 	name varchar(100) NOT NULL,
 	cost numeric(10,3) NULL,
@@ -44,7 +43,7 @@ CREATE TABLE schema1.product (
 );
 
 
-CREATE TABLE schema1.person (
+CREATE TABLE person (
 	person_id varchar(100) NOT NULL,
 	first_name varchar(100) NOT NULL,
 	last_name varchar(100) NOT NULL,
@@ -56,7 +55,7 @@ CREATE TABLE schema1.person (
 	CONSTRAINT person_pk PRIMARY KEY (person_id)
 );
 
-CREATE TABLE schema1.type_check (
+CREATE TABLE type_check (
    id int IDENTITY(1,1) NOT NULL,
    local_date_data date,
    java_util_date_data date,
@@ -70,7 +69,7 @@ CREATE TABLE schema1.type_check (
    clob_data VARCHAR(MAX)
 );
 
-CREATE TABLE schema1.annotation_check (
+CREATE TABLE annotation_check (
    id int NOT NULL,  
    id2 int,
    something varchar(100),
@@ -88,34 +87,32 @@ CREATE TABLE schema1.annotation_check (
    CONSTRAINT annotation_check_pk PRIMARY KEY (id)
 );
 
-CREATE TABLE schema1.no_id_object (
+CREATE TABLE no_id_object (
    something varchar(100)
 );
 
-CREATE TABLE schema1.employee (
+CREATE TABLE employee (
 	id int IDENTITY(1,1) NOT NULL,
 	first_name varchar(100) NOT NULL,
 	last_name varchar(100) NOT NULL,
 	CONSTRAINT employee_pk PRIMARY KEY (id)
 );
 
-CREATE TABLE schema1.skill (
+CREATE TABLE skill (
 	id int IDENTITY(1,1) NOT NULL,
 	name varchar(100) NOT NULL,
 	CONSTRAINT skill_pk PRIMARY KEY (id)
 );
 
-CREATE TABLE schema1.employee_skill (
+CREATE TABLE employee_skill (
 	id int IDENTITY(1,1) NOT NULL,
 	employee_id integer,
 	skill_id integer,
 	CONSTRAINT employee_skill_pk PRIMARY KEY (id)
 );
 
-GO
-
-CREATE VIEW schema1.person_view AS
+CREATE VIEW person_view AS
 SELECT person_id, first_name, last_name
-FROM schema1.person;
+FROM person;
 
 

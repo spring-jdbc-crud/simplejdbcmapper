@@ -1,5 +1,7 @@
+CREATE SCHEMA IF NOT EXISTS schema1;
+
 CREATE TABLE schema1.orders (
-	id bigint NOT NULL AUTO_INCREMENT,
+	id bigserial NOT NULL,
 	order_date timestamp NULL,
 	customer_id integer NULL,
 	status varchar(100) NULL,
@@ -13,7 +15,7 @@ CREATE TABLE schema1.orders (
 );
 
 CREATE TABLE schema1.order_line (
-	order_line_id integer NOT NULL AUTO_INCREMENT,
+	order_line_id serial NOT NULL,
 	order_id bigint NOT NULL,
 	product_id integer,
 	num_of_units integer,
@@ -22,7 +24,7 @@ CREATE TABLE schema1.order_line (
 );
 
 CREATE TABLE schema1.customer (
-	id integer NOT NULL AUTO_INCREMENT,
+	id serial NOT NULL,
 	first_name varchar(100),
 	last_name varchar(100) NOT NULL,
 	CONSTRAINT customer_pk PRIMARY KEY (id)
@@ -59,24 +61,36 @@ CREATE VIEW schema1.person_view AS
 SELECT person_id, first_name, last_name
 FROM schema1.person;
 
+
+
 CREATE TABLE schema1.type_check (
-   id integer NOT NULL AUTO_INCREMENT,
+   id serial NOT NULL,
    local_date_data date,
    java_util_date_data date,
    local_date_time_data timestamp,
    java_util_date_ts_data timestamp,
    big_decimal_data numeric(10,2),
-   boolean_val BOOLEAN,
-   image blob,
-   text_data text,
-   offset_date_time_data timestamp,
-   byte_data tinyint,
+   boolean_val boolean,
+   image bytea,
+   clob_data text,
    string_enum varchar(100),
+   offset_date_time_data TIMESTAMP WITH TIME ZONE,
+   instant_data timestamptz,
+   some_uuid UUID,
+   short_data smallint,
+   integer_data integer,
+   float_data float4,
+   double_data float8,
+   java_sql_date_data date,
+   java_sql_time_data time,
+   java_sql_timestamp_data TIMESTAMP,
+   number_data float8,
    CONSTRAINT type_check_pk PRIMARY KEY (id)
 );
 
+
 CREATE TABLE schema1.annotation_check (
-   id integer NOT NULL,  
+   id serial NOT NULL,  
    id2 integer,
    something varchar(100),
    created_on1 timestamp,
@@ -88,7 +102,9 @@ CREATE TABLE schema1.annotation_check (
    updated_by1 varchar(100),
    updated_by2 varchar(100),
    version1 integer,
-   version2 integer
+   version2 integer,
+
+   CONSTRAINT annotation_check_pk PRIMARY KEY (id)
 );
 
 CREATE TABLE schema1.no_id_object (
@@ -97,22 +113,49 @@ CREATE TABLE schema1.no_id_object (
 
 
 CREATE TABLE schema1.employee (
-	id integer NOT NULL AUTO_INCREMENT,
+	id serial NOT NULL,
 	first_name varchar(100) NOT NULL,
 	last_name varchar(100) NOT NULL,
 	CONSTRAINT employee_pk PRIMARY KEY (id)
 );
 
 CREATE TABLE schema1.skill (
-	id integer NOT NULL AUTO_INCREMENT,
+	id serial NOT NULL,
 	name varchar(100) NOT NULL,
 	CONSTRAINT skill_pk PRIMARY KEY (id)
 );
 
 CREATE TABLE schema1.employee_skill (
-	id integer NOT NULL AUTO_INCREMENT,
+	id serial NOT NULL,
 	employee_id integer,
 	skill_id integer,
 	CONSTRAINT employee_skill_pk PRIMARY KEY (id)
 );
+
+
+CREATE TABLE schema1.uuid_table (
+    id UUID DEFAULT uuidv7(),
+    data varchar(100),
+	CONSTRAINT table_with_autoincrement_uuid_pk PRIMARY KEY (id)
+);
+
+CREATE TABLE schema1.id_sqltype_overridden (
+   id TIMESTAMP WITH TIME ZONE NOT NULL,
+   comments varchar(100),
+   CONSTRAINT id_sqltype_overridden_pk PRIMARY KEY (id)
+);
+
+CREATE TABLE schema1.jsonb_data (
+	id serial NOT NULL,
+	product_json jsonb,
+	CONSTRAINT jsonb_data_pk PRIMARY KEY (id)
+);
+
+
+
+
+
+
+
+
 

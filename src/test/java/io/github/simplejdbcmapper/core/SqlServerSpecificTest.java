@@ -23,17 +23,17 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class SqlServerSpecificTest {
+class SqlServerSpecificTest extends AbstractIntegrationTest {
 
-  @Value("${spring.datasource.driver-class-name}")
-  private String jdbcDriver;
+  @Value("${spring.profiles.active}")
+  private String profile;
 
   @Autowired private SimpleJdbcMapper sjm;
 
   @BeforeEach
   void beforeMethod() {
     // tests will only run if sqlserver
-    if (!jdbcDriver.contains("sqlserver")) {
+    if (!profile.contains("sqlserver")) {
       Assumptions.assumeTrue(false);
     }
   }

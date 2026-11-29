@@ -33,12 +33,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
-class PostgresSpecificTest {
+class PostgresSpecificTest extends AbstractIntegrationTest {
 
   private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd HHmmss");
 
-  @Value("${spring.datasource.driver-class-name}")
-  private String jdbcDriver;
+  @Value("${spring.profiles.active}")
+  private String profile;
 
   @Autowired private SimpleJdbcMapper sjm;
 
@@ -47,7 +47,7 @@ class PostgresSpecificTest {
   @BeforeEach
   void beforeMethod() {
     // tests will only run if postgres
-    if (!jdbcDriver.contains("postgres")) {
+    if (!profile.contains("postgres")) {
       Assumptions.assumeTrue(false);
     }
   }

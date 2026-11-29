@@ -16,10 +16,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 
 @SpringBootTest
-class CachingTest {
+class CachingTest extends AbstractIntegrationTest {
 
-  @Value("${spring.datasource.driver-class-name}")
-  private String jdbcDriver;
+  @Value("${spring.profiles.active}")
+  private String profile;
 
   @Autowired private SimpleJdbcMapper sjm;
 

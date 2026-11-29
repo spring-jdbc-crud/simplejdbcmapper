@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ResultSetProcessingTypeTest {
+class ResultSetProcessingTypeTest extends AbstractIntegrationTest {
   @Test
   void resultSetProcessingType_fromClass_Test() {
 

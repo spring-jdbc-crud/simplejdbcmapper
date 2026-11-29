@@ -12,7 +12,7 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
-class TransactionTest {
+class TransactionTest extends AbstractIntegrationTest {
 
   @Autowired private SimpleJdbcMapper sjm;
 

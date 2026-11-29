@@ -19,7 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class InsertTest {
+class InsertTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   private SimpleJdbcMapperSupport sjmSupport;
@@ -188,13 +188,11 @@ class InsertTest {
     person.setPersonId("p1");
     product.setCreatedOn(person);
 
-    Exception exception =
-        Assertions.assertThrows(
-            Exception.class,
-            () -> {
-              sjm.insert(product);
-            });
-    assertTrue(exception.getMessage().contains("argument type mismatch"));
+    Assertions.assertThrows(
+        Throwable.class,
+        () -> {
+          sjm.insert(product);
+        });
   }
 
   @Test

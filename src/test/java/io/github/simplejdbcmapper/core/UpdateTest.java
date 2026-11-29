@@ -19,7 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class UpdateTest {
+class UpdateTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   private SimpleJdbcMapperSupport sjmSupport;

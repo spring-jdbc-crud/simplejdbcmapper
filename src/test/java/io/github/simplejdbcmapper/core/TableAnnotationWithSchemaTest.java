@@ -11,16 +11,16 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class TableAnnotationWithSchemaTest {
+class TableAnnotationWithSchemaTest extends AbstractIntegrationTest {
 
-  @Value("${spring.datasource.driver-class-name}")
-  private String jdbcDriver;
+  @Value("${spring.profiles.active}")
+  private String profile;
 
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
   void autoId_crud_withSchema1Annotation() {
-    if (!jdbcDriver.contains("mysql")) {
+    if (!profile.contains("mysql") && !profile.contains("sqlserver")) {
       CustomerSchema1 customer = new CustomerSchema1();
       customer.setFirstName("john");
       customer.setLastName("doe");
@@ -42,7 +42,7 @@ class TableAnnotationWithSchemaTest {
 
   @Test
   void nonAutoId_crud_withSchema1Annotation() {
-    if (!jdbcDriver.contains("mysql")) {
+    if (!profile.contains("mysql") && !profile.contains("sqlserver")) {
       PersonSchema1 person = new PersonSchema1();
       person.setPersonId("2001");
       person.setFirstName("john");

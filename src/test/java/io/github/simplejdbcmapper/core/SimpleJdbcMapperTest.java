@@ -22,10 +22,10 @@ import org.springframework.core.convert.support.DefaultConversionService;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 
 @SpringBootTest
-class SimpleJdbcMapperTest {
+class SimpleJdbcMapperTest extends AbstractIntegrationTest {
 
-  @Value("${spring.datasource.driver-class-name}")
-  private String jdbcDriver;
+  @Value("${spring.profiles.active}")
+  private String profile;
 
   @Autowired private DataSource dataSource;
 
@@ -255,7 +255,7 @@ class SimpleJdbcMapperTest {
 
   @Test
   void getSchemaName_test() {
-    if (jdbcDriver.contains("oracle")) {
+    if (profile.contains("oracle")) {
       SimpleJdbcMapper sjm1 = new SimpleJdbcMapper(dataSource, "schema1");
       assertEquals("schema1", sjm1.getSchemaName());
     }
@@ -263,7 +263,7 @@ class SimpleJdbcMapperTest {
 
   @Test
   void getCatalogName_test() {
-    if (jdbcDriver.contains("mysql")) {
+    if (profile.contains("mysql")) {
       SimpleJdbcMapper sjm1 = new SimpleJdbcMapper(dataSource, null, "schema1");
       assertEquals("schema1", sjm1.getCatalogName());
     }

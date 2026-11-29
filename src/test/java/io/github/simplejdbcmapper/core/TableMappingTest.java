@@ -17,15 +17,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class TableMappingTest {
+class TableMappingTest extends AbstractIntegrationTest {
   @Autowired private DataSource dataSource;
 
-  @Value("${spring.datasource.driver-class-name}")
-  private String jdbcDriver;
+  @Value("${spring.profiles.active}")
+  private String profile;
 
   @Test
   void schema_name_from_simplejdbcmapper_config_test() {
-    if (!jdbcDriver.contains("mysql")) {
+    if (!profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
       TableMapping tm = sjmSupport.getTableMapping(Order.class);
@@ -35,7 +35,7 @@ class TableMappingTest {
 
   @Test
   void schema_name_from_table_annotation_test() {
-    if (!jdbcDriver.contains("mysql") && !jdbcDriver.contains("oracle")) {
+    if (!profile.contains("mysql") && !profile.contains("oracle")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource);
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
 
@@ -46,7 +46,7 @@ class TableMappingTest {
 
   @Test
   void schema_name_overriddenby_table_annotation_test() {
-    if (!jdbcDriver.contains("mysql")) {
+    if (!profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
 
@@ -57,7 +57,7 @@ class TableMappingTest {
 
   @Test
   void catalog_name_from_simplejdbcmapper_config_test() {
-    if (jdbcDriver.contains("mysql")) {
+    if (profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, null, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
       TableMapping tm = sjmSupport.getTableMapping(Order.class);
@@ -67,7 +67,7 @@ class TableMappingTest {
 
   @Test
   void catalog_name_from_table_annotation_test() {
-    if (jdbcDriver.contains("mysql")) {
+    if (profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource);
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
       TableMapping tm = sjmSupport.getTableMapping(CustomerCatalogSchema1.class);
@@ -77,7 +77,7 @@ class TableMappingTest {
 
   @Test
   void catalog_name_overriddenby_table_annotation_test() {
-    if (jdbcDriver.contains("mysql")) {
+    if (profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, null, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
       TableMapping tm = sjmSupport.getTableMapping(CompanyCatalogSchema2.class);
@@ -87,7 +87,7 @@ class TableMappingTest {
 
   @Test
   void getIdColumnSqlType_test() {
-    if (jdbcDriver.contains("mysql")) {
+    if (profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, null, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
       TableMapping tm = sjmSupport.getTableMapping(Product.class);
@@ -97,7 +97,7 @@ class TableMappingTest {
 
   @Test
   void getPropertyMappingByColumnName_test() {
-    if (jdbcDriver.contains("mysql")) {
+    if (profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, null, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
       TableMapping tm = sjmSupport.getTableMapping(Product.class);

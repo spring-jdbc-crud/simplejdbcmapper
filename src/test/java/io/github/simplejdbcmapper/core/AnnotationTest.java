@@ -37,10 +37,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class AnnotationTest {
+class AnnotationTest extends AbstractIntegrationTest {
 
-  @Value("${spring.datasource.driver-class-name}")
-  private String jdbcDriver;
+  @Value("${spring.profiles.active}")
+  private String profile;
 
   @Autowired private SimpleJdbcMapper sjm;
 
@@ -340,7 +340,7 @@ class AnnotationTest {
 
   @Test
   void sqlType_override_test() {
-    if (jdbcDriver.contains("postgres")) {
+    if (profile.contains("postgres")) {
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
       TableMapping tm = sjmSupport.getTableMapping(TypeCheckPostgres.class);
       assertEquals(

@@ -2,7 +2,7 @@ name: CI SimpleJdbcMapper
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "testcontainers" ]
     paths-ignore:
       - 'README.md'
 # pull_request:
@@ -33,24 +33,7 @@ jobs:
       
   tests-against-postgres:
     needs: download-maven-dependencies
-    
     runs-on: ubuntu-latest
-
-    services:
-      postgres:
-        image: postgres:18
-        env:
-          POSTGRES_DB: sjm_postgres
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: pass1234
-        ports:
-          # Maps service port to port on the runner host
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
 
     steps:
     - name: Checkout code
@@ -74,25 +57,8 @@ jobs:
     
   tests-against-mysql:
     needs: download-maven-dependencies
-  
     runs-on: ubuntu-latest
     
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_DATABASE: sjm_mysql
-          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-
-        # Maps service port to port on the runner host
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=3
-
     steps:
     - name: Checkout code
       uses: actions/checkout@v6
@@ -115,39 +81,12 @@ jobs:
         
   tests-against-oracle:
     needs: download-maven-dependencies
-    
     runs-on: ubuntu-latest
-    
-    services:
-      # Oracle service (label used to access the service container)
-      oracle:
-        image: gvenzl/oracle-free:latest
-        
-        # Provide passwords and other environment variables to container
-        env:
-          ORACLE_PASSWORD: pass1234
- 
-        # Maps service port to port on the runner host
-        ports:
-          - 1521:1521
-
-        # Provide container name and healthcheck script options for startup
-        options: >-
-          --name oracle-db 
-          --health-cmd healthcheck.sh
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
 
     steps:
     - name: Checkout code
       uses: actions/checkout@v6
                  
-    - name: Initialize oracle setup
-      run: |
-        docker cp src/test/resources/db/oracle_setup.sql oracle-db:/tmp/oracle_setup.sql
-        docker exec oracle-db sqlplus system/pass1234@FREEPDB1 @/tmp/oracle_setup.sql  
- 
     - name: Set up JDK 21
       uses: actions/setup-java@v5        
       with:
@@ -166,37 +105,12 @@ jobs:
       
   tests-against-sqlserver:
     needs: download-maven-dependencies
-  
     runs-on: ubuntu-latest
-    
-    services:
-      mssql:
-        image: mcr.microsoft.com/mssql/server:2022-latest
-        env:
-          ACCEPT_EULA: 'Y'
-          MSSQL_SA_PASSWORD: Mssql123
-          
-        # Maps service port to port on the runner host 
-        ports:
-          - 1433:1433
-          
-        # Health check ensures the service is ready before steps run
-        options: >-
-          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Mssql123' -Q 'SELECT 1'"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     
     steps:
     - name: Checkout code
       uses: actions/checkout@v6
       
-    - name: Initialize SQL Server setup
-      uses: azure/sql-action@v2.3
-      with:
-        connection-string: Server=tcp:localhost,1433;Initial Catalog=master;User ID=sa;Password=Mssql123;Encrypt=True;TrustServerCertificate=True;Connection Timeout=30;
-        path: ./src/test/resources/db/sqlserver_setup.sql
-              
     - name: Set up JDK 21
       uses: actions/setup-java@v5
       with:
@@ -296,4 +210,4 @@ jobs:
         git add .
         git commit -m "coverage, javadoc, cloc from github action"
         git push origin gh-pages  
-      
+

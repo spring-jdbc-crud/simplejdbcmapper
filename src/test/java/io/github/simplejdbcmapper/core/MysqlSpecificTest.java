@@ -23,17 +23,17 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class MysqlSpecificTest {
+class MysqlSpecificTest extends AbstractIntegrationTest {
 
-  @Value("${spring.datasource.driver-class-name}")
-  private String jdbcDriver;
+  @Value("${spring.profiles.active}")
+  private String profile;
 
   @Autowired private SimpleJdbcMapper sjm;
 
   @BeforeEach
   void beforeMethod() {
     // tests will run only if mysql
-    if (!jdbcDriver.contains("mysql")) {
+    if (!profile.contains("mysql")) {
       Assumptions.assumeTrue(false);
     }
   }

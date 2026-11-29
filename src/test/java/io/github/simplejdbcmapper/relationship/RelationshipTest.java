@@ -2,6 +2,7 @@ package io.github.simplejdbcmapper.relationship;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.simplejdbcmapper.core.AbstractIntegrationTest;
 import io.github.simplejdbcmapper.core.SimpleJdbcMapper;
 import io.github.simplejdbcmapper.model.Employee;
 import io.github.simplejdbcmapper.model.EmployeeSkill;
@@ -16,7 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class RelationshipTest {
+class RelationshipTest extends AbstractIntegrationTest {
 
   @Autowired private SimpleJdbcMapper sjm;
 

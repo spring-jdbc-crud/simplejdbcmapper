@@ -19,7 +19,7 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
 [BLOB CLOB mapping](#blob-clob-mapping)  
 [Enum mapping](#enum-mapping)  
 [Configuration for auto assigning @CreatedBy, @UpdateBy, @CreatedOn, @UpdatedOn](#configuration-for-auto-assigning-createdby-updateby-createdon-updatedon)  
-[Accessing JdbcClient JdbcTemplate](#accessing-jdbcclient-jdbctemplate)  
+[Accessing JdbcTemplate](#accessing-jdbctemplate)  
 [Custom converters](#custom-converters)  
 [Logging](#logging)  
 [Limitations](#limitations)  
@@ -114,11 +114,11 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
  // Use Spring's JdbcTemplate and library's EntityRowMapper to get the results for the above sql
  List<Product> products = sjm.getJdbcTemplate().query(sql, sjm.entityRowMapper(Product.class), "someSku");
  
- // Accessing the underlying JdbcClient, JdbcTemplate and NamedParameterJdbcTemplate. 
- JdbcClient jdbcClient = sjm.getJdbcClient();
+ // Accessing the underlying JdbcTemplate and NamedParameterJdbcTemplate, JdbcClient. 
  JdbcTemplate jdbcTemplate = sjm.getJdbcTemplate();
  NamedParameterJdbcTemplate namedParameterJdbcTemplate = sjm.getNamedParameterJdbcTemplate();
- 
+ JdbcClient jdbcClient = sjm.getJdbcClient();
+
  // See relationships section on how to assemble relationships from your SQL queries.
  
  // Thats all folks. Happy coding!!!
@@ -135,7 +135,7 @@ SimpleJdbcMapper should always be prepared in a Spring application context and g
 
 **Note: An instance of SimpleJdbcMapper is thread safe once configured.**
 
-Examples for different databases below. Depending on the versions of springboot/database/driver, there could be some differences to the properties. The properties are same as datasource properties used to configure Spring JdbcClient/JdbcTemplate.
+Examples for different databases below. Depending on the versions of springboot/database/driver, there could be some differences to the properties. The properties are same as datasource properties used to configure Spring JdbcTemplate.
 
 **PostgreSQL**
 
@@ -718,13 +718,13 @@ public SimpleJdbcMapper simpleJdbcMapper(DataSource dataSource) {
 }
 ```
  
-## Accessing JdbcClient JdbcTemplate
+## Accessing JdbcTemplate
 ``` 
- JdbcClient jdbcClient = sjm.getJdbcClient();
  JdbcTemplate jdbcTemplate = sjm.getJdbcTemplate();
  NamedParameterJdbcTemplate namedParameterJdbcTemplate = sjm.getNamedParameterJdbcTemplate();
+ JdbcClient jdbcClient = sjm.getJdbcClient();
 ```
-There is no requirement that you have to use the underlying JdbcClient/JdbcTemplate for your SQL queries. You can create your own JdbcClient/JdbcTemplate and use it. 
+There is no requirement that you have to use the underlying JdbcTemplate for your SQL queries. You can create your own JdbcTemplate and use it. 
 
 ## Custom converters
 An [AttributeConverter](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/AttributeConverter.html) transforms a Java type (T) into a database-compatible column representation (U) and back again.
@@ -774,14 +774,14 @@ Uses the same logging configurations as Spring. In application.properties:
 2. Table/column names with spaces not supported (i.e no support for quoted table/column names).
 3. Primitives not supported in mappings. Use the corresponding java wrapper classes in your mappings.
 
-Use JdbcTemplate/JdbcClient directly to handle these cases.
+Use JdbcTemplate directly to handle these cases.
 
 ## Upgrading to 2.x from 1.x
 The 2.x release has removed the dependency on database table column meta-data for mapping totally.
 
 Difference from 1.x:  
 1. SimpleJdbcMapper tries to infer the correct SQL type from the Java types but for some rare cases it cannot; mostly byte[] and database driver specific java types. In these cases explicitly declaring the SQL type is a best practice to ensure correctness, improve performance, and correctly handle NULL values. See documentation on @Column(sqlType="somesqltype") and BLOB/CLOB mapping further above on how to figure out and set the SQL type value.
-2. Since 2.x does not use the database table column meta data, it cannot provide  detailed messages on what went wrong with a mapping. Mapping issues will surface through sql errors thrown, which is similar to what happens when using JdbcTemplate/JdbcClient directly.
+2. Since 2.x does not use the database table column meta data, it cannot provide  detailed messages on what went wrong with a mapping. Mapping issues will surface through sql errors thrown, which is similar to what happens when using JdbcTemplate directly.
 3. Primitives not supported. Use corresponding java wrapper classes in your mappings
 
 Generally the upgrade should be straight forward since API remains the same.  
@@ -790,7 +790,7 @@ Generally the upgrade should be straight forward since API remains the same.
 
 1.**Connection issues:**
 
-Try to connect to the database using Spring JdbcClient or JdbcTemplate without the SimpleJdbcMapper and issue a simple query. The datasource configuration parameters are exactly the same.
+Try to connect to the database using Spring JdbcTemplate without the SimpleJdbcMapper and issue a simple query. The datasource configuration parameters are exactly the same.
 
 
 ```

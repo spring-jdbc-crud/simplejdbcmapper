@@ -155,8 +155,10 @@ spring.datasource.driver-class-name=org.postgresql.Driver
   }
 
  @Bean
-  public SimpleJdbcMapper simpleJdbcMapper(DataSource dataSource) {
-    return new SimpleJdbcMapper(dataSource, SCHEMA_NAME);
+  public SimpleJdbcMapper simpleJdbcMapper(DataSource dataSource) {  
+    return new SimpleJdbcMapper(dataSource);
+    // or 
+    //return new SimpleJdbcMapper(dataSource, SCHEMA_NAME);
   }
   
 ```
@@ -180,7 +182,9 @@ spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
  @Bean
   public SimpleJdbcMapper simpleJdbcMapper(DataSource dataSource) {
-    return new SimpleJdbcMapper(dataSource, null, DATABASE_NAME); // For mysql, database is synonymous with catalog
+    return new SimpleJdbcMapper(dataSource);
+    // or 
+    // return new SimpleJdbcMapper(dataSource, null, DATABASE_NAME); // For mysql, database is synonymous with catalog
   }
 
 ```
@@ -204,7 +208,9 @@ spring.datasource.driver-class-name=oracle.jdbc.driver.OracleDriver
   
  @Bean
   public SimpleJdbcMapper simpleJdbcMapper(DataSource dataSource) {   
-   return new SimpleJdbcMapper(dataSource, SCHEMA_NAME);
+    return new SimpleJdbcMapper(dataSource);
+   // or 
+   //return new SimpleJdbcMapper(dataSource, SCHEMA_NAME);
   }
 
 ```
@@ -228,7 +234,10 @@ spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
   
  @Bean
   public SimpleJdbcMapper simpleJdbcMapper(DataSource dataSource) {
-    return new SimpleJdbcMapper(dataSource, SCHEMA_NAME);
+    return new SimpleJdbcMapper(dataSource);
+    // or 
+    //return new SimpleJdbcMapper(dataSource, SCHEMA_NAME);
+    //return new SimpleJdbcMapper(dataSource, CATALOG_NAME, SCHEMA_NAME);
   }
   
 ```

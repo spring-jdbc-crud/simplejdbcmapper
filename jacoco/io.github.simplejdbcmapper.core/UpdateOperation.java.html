@@ -128,11 +128,11 @@ class UpdateOperation {
 <span class="fc bfc" id="L128" title="All 2 branches covered.">    if (tableMapping.hasAutoAssignProperties()) {</span>
 <span class="fc" id="L129">      PropertyMapping updatedByPropMapping = tableMapping.getUpdatedByPropertyMapping();</span>
 <span class="pc bpc" id="L130" title="1 of 4 branches missed.">      if (updatedByPropMapping != null &amp;&amp; sjmSupport.getRecordAuditedBySupplier() != null) {</span>
-<span class="fc" id="L131">        ew.setPropertyValue(updatedByPropMapping, sjmSupport.getRecordAuditedBySupplier().get());</span>
+<span class="nc" id="L131">        ew.setPropertyValue(updatedByPropMapping, sjmSupport.getRecordAuditedBySupplier().get());</span>
       }
 <span class="fc" id="L133">      PropertyMapping updatedOnPropMapping = tableMapping.getUpdatedOnPropertyMapping();</span>
 <span class="pc bpc" id="L134" title="1 of 4 branches missed.">      if (updatedOnPropMapping != null &amp;&amp; sjmSupport.getRecordAuditedOnSupplier() != null) {</span>
-<span class="fc" id="L135">        ew.setPropertyValue(updatedOnPropMapping, sjmSupport.getRecordAuditedOnSupplier().get());</span>
+<span class="nc" id="L135">        ew.setPropertyValue(updatedOnPropMapping, sjmSupport.getRecordAuditedOnSupplier().get());</span>
       }
     }
 <span class="fc" id="L138">  }</span>
@@ -298,4 +298,4 @@ class UpdateOperation {
 <span class="fc" id="L298">        + String.join(&quot;-&quot;, Arrays.stream(propertyNames).sorted().toArray(String[]::new));</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 042cb2715cd722cad8896d9dc9c723e783b205d9 2026-11-27T16:06:40</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper testcontainers 3160b610bd247b722bb50f4d68d77e4222c13642 2026-11-29T02:28:15</div></body></html>

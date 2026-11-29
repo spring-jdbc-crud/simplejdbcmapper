@@ -1,5 +1,7 @@
 package io.github.simplejdbcmapper.core;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.testcontainers.mssqlserver.MSSQLServerContainer;
 import org.testcontainers.mysql.MySQLContainer;
@@ -21,6 +23,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  */
 @SuppressWarnings("resource")
 public abstract class AbstractIntegrationTest {
+  private static final Logger logger = LoggerFactory.getLogger(AbstractIntegrationTest.class);
 
   @ServiceConnection static final Object DATABASE_CONTAINER;
 
@@ -49,8 +52,10 @@ public abstract class AbstractIntegrationTest {
               .acceptLicense()
               .withInitScripts("sqlserver_ddl.sql", "sqlserver_data.sql");
     } else {
-      throw new IllegalArgumentException(
+      DATABASE_CONTAINER = new Object();
+      logger.error(
           "Environment variable spring.profiles.active should be set to one of the following: postgres, mysql, oracle, sqlserver");
+      System.exit(1);
     }
   }
 }

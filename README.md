@@ -19,8 +19,9 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
 [BLOB CLOB mapping](#blob-clob-mapping)  
 [Enum mapping](#enum-mapping)  
 [Configuration for auto assigning @CreatedBy, @UpdateBy, @CreatedOn, @UpdatedOn](#configuration-for-auto-assigning-createdby-updateby-createdon-updatedon)  
-[Accessing JdbcTemplate](#accessing-jdbctemplate)  
+[Accessing JdbcTemplate JdbcClient](#accessing-jdbctemplate-jdbcclient)  
 [Custom converters](#custom-converters)  
+[SonarQube s2077 issue](#sonarqube-s2077-issue)    
 [Logging](#logging)  
 [Limitations](#limitations)  
 [Upgrading to 2.x from 1.x](#upgrading-to-2x-from-1x)  
@@ -33,10 +34,11 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
 3. Simple configuration similar to JdbcTemplate/JdbClient configuration.
 4. No need to write custom row mappers for your queries by using the library's EntityRowMapper.
 5. Manage your transactions using Spring as the library uses JdbcTemplate for all database interactions.
-6. To view the SQL use Spring logging (See [logging](#logging)).
-7. Tests are run against PostgreSQL, MySQL, Oracle, SQLServer. Should work with other databases.
+6. The library has a specific feature set; CRUD and assembling relationships. For everything else use JdbcTemplate/JdbcClient. For example, queries with aggregations/projections use JdbcTemplate/JdbcClient with Spring's SimplePropertyRowMapper.
+7. To view the SQL use Spring logging (See [logging](#logging)).
+8. Tests are run against PostgreSQL, MySQL, Oracle, SQLServer. Should work with other databases.
 [![CI simplejdbcmapper](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml)
-8. Only dependency is Spring JDBC libraries. No other external dependencies.
+9. Only dependency is Spring JDBC libraries. No other external dependencies.
  
 ## Maven coordinates
 [![maven-central](https://img.shields.io/maven-central/v/io.github.spring-jdbc-crud/simplejdbcmapper)](https://central.sonatype.com/artifact/io.github.spring-jdbc-crud/simplejdbcmapper) 
@@ -110,7 +112,7 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
  sjm.deleteById(Product.class, 5);
  
  // Custom query
- String sql = sjm.select(Product.class).clauses("FROM product WHERE sku = ?")
+ String sql = "SELECT %s FROM product WHERE sku = ?".formatted(sjm.getSqlColumns(Product.clas));
  // Use Spring's JdbcTemplate and library's EntityRowMapper to get the results for the above sql
  List<Product> products = sjm.getJdbcTemplate().query(sql, sjm.entityRowMapper(Product.class), "someSku");
  
@@ -415,18 +417,14 @@ An implementation of the relationship examples below and other features of the l
 
 **No hidden queries are issued to assemble relationships by the library.**
 
-The queries are SQL. You will **always** need to use the library methods getSqlColumns() or select() to get the columns for the SELECT statement.
+When constructing the SQL **always** use the library methods getSqlColumns() or select() to get the columns for the SELECT statement.
 
 There are 2 ways to construct SQL for the relationship queries:
 
 **Option 1:**
-This option has a cleaner syntax. Unfortunately, constructing SQL queries as shown below will get flagged by static code analysis platforms like SonarQube (it will trigger issue s2077). Since the code dynamically constructs the SQL query, SonarQube flags it as an SQL injection risk even though the SQL columns are constructed from mapping information and not user provided input. In practice if you are using SonarQube, this option will create a lot of noise/work and frustration.
+This option has a cleaner syntax. Unfortunately, if you are using SonarQube for static code analysis, the SQL below will trigger issue s2077. Since the code is dynamically constructing the SQL query, SonarQube flags it as an SQL injection risk even though the SQL columns are constructed from mapping information and not user provided input. In practice if you are using SonarQube, this option will create a lot of noise/work and frustration.
 
 ```
-// The table aliases should match exactly as in your query. See the ToMany example further below for more details.
-MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
-
-// using getSqlColumns(multiEntity) to get the columns for the select
 String sql = """
       SELECT %s
       FROM orders o
@@ -436,14 +434,10 @@ String sql = """
    """.formatted(sjm.getSqlColumns(multiEntity));
 ```
 
-
 **Option 2.** (Available since 2.6.0)  
-Constructing SQL as below will avoid SonarQube from triggering s2077 issues since library constructs the SQL.
+Constructing SQL using **select().clauses()** as below will avoid SonarQube from triggering s2077 issues since it is the library that is constructing the SQL.
 
 ```
-  // The table aliases should match exactly as in your query. See the ToMany example further below for more details.
-  MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
-  
   // Use select().clauses() to avoid the SonarQube s2077 issue. 
   String sql = sjm.select(multiEntity)
                   .clauses(
@@ -455,7 +449,7 @@ Constructing SQL as below will avoid SonarQube from triggering s2077 issues sinc
                      """);
 ```
 
-All the examples below are using option 2. Its up to you to decide which option works the best for you. Irrespective of the option you choose to construct the SQL, the rest of the api to assemble the relationships is exactly the same.
+All the examples below are using option 1. Irrespective of the option you choose to construct the SQL, the rest of the api to assemble the relationships is exactly the same.
 
 
 ### 1.ToMany relationship:
@@ -471,32 +465,36 @@ All the examples below are using option 2. Its up to you to decide which option 
      Order.class     | orders     | "o"
      OrderLine.class | order_line | "ol"
   */
-  MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
+  MultiEntity multiEntity = new MultiEntity().add(Order.class, "o")
+                                             .add(OrderLine.class, "ol");
   
   // Using java text blocks for clauses makes the queries more readable.
-  String sql = sjm.select(multiEntity)
-                  .clauses(
-                     """
-                       FROM orders o
-                       LEFT JOIN order_line ol ON o.id = ol.order_id
-                       WHERE o.total_amount >= ?
-                       ORDER BY o.order_date DESC, ol.id
-                     """);
+  String sql = """
+                 SELECT %s
+                 FROM orders o
+                 LEFT JOIN order_line ol ON o.id = ol.order_id
+                 WHERE o.total_amount >= ?
+                 ORDER BY o.order_date DESC, ol.id
+               """.formatted(sjm.getSqlColumns(multiEntity));
                       
    // Use JdbcTemplate with the library's ResultSetExtractor to execute the query. RelationshipMapper holds the query results.
-   RelationshipMapper relationshipMapper = sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity), someAmount); 
+   RelationshipMapper relationshipMapper = sjm.getJdbcTemplate()
+                                              .query(sql, sjm.resultSetExtractor(multiEntity), someAmount); 
    
    // Define the toMany relationship between Order and OrderLine.
    // A Relationship is thread safe. Generally you would want to define it once for example as a 'static final' variable 
    // and use it where ever appropriate (the demo application has an example of this).
    // In these examples relationships are defined as local variables for clarity.
-   Relationship orderToManyOrderLine = Relationship.type(Order.class).toMany(OrderLine.class).joinOn("id", "orderId").populate("orderLines");
+   Relationship orderToManyOrderLine = Relationship.type(Order.class)
+                                                   .toMany(OrderLine.class)
+                                                   .joinOn("id", "orderId")
+                                                   .populate("orderLines");
 
    // Assemble the relationship from the query results. getList() returns the orders
-   List<Order> orders = relationshipMapper.assemble(orderToManyOrderLine).getList(Order.class);
-  
+   List<Order> orders = relationshipMapper.assemble(orderToManyOrderLine)
+                                          .getList(Order.class);
 ```
-1. The [ResultSetExtractor](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#resultSetExtractor%28io.github.simplejdbcmapper.core.MultiEntity%29) expects columns to be in a specific order since it uses position indexes to retrieve data from the ResultSet. **Do not modify the sql columns** returned from the select() method.
+1. The [ResultSetExtractor](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#resultSetExtractor%28io.github.simplejdbcmapper.core.MultiEntity%29) expects columns to be in a specific order since it uses position indexes to retrieve data from the ResultSet. **Do not modify the sql columns** returned from the getSqlColumns() or select() methods.
 2. [RelationshipMapper](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/RelationshipMapper.html) holds the query results and works with the information provided by the Relationship to assemble the relationship tree. No hidden queries are issued to assemble relationships.   
 3. A [Relationship](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/Relationship.html) is thread safe. This allows you to define a relationship once for example as a 'static final' variable and use it with different query results which have the same relationship.
 
@@ -510,29 +508,38 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
 
 ```
   // Define the multiple mapped entities you want to select. Make sure the table aliases match that in query.
-  MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol").add(Product.class,"p");
-  
-  String sql = sjm.select(multiEntity)
-                  .clauses(
-                     """
-                       FROM orders o
-                       LEFT JOIN order_line ol ON  o.id = ol.order_id
-                       LEFT JOIN product p ON ol.product_id = p.id
-                       WHERE o.total_amount >= ? 
-                       ORDER BY o.order_date DESC, ol.id
-                     """);
+  MultiEntity multiEntity = new MultiEntity().add(Order.class, "o")
+                                             .add(OrderLine.class, "ol")
+                                             .add(Product.class,"p");
+                                             
+  String sql = """
+                 SELECT %s
+                 FROM orders o
+                 LEFT JOIN order_line ol ON  o.id = ol.order_id
+                 LEFT JOIN product p ON ol.product_id = p.id
+                 WHERE o.total_amount >= ? 
+                 ORDER BY o.order_date DESC, ol.id
+               """.formatted(sjm.getSqlColumns(multiEntity));
 
   // Use JdbcTemplate with the library's ResultSetExtractor to execute the query. RelationshipMapper holds the query results.
-  RelationshipMapper relationshipMapper = sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity), someAmount);
+  RelationshipMapper relationshipMapper = sjm.getJdbcTemplate()
+                                             .query(sql, sjm.resultSetExtractor(multiEntity), someAmount);
   
   // Define the toOne relationship between OrderLine and Product.
-  Relationship orderLineToOneProduct = Relationship.type(OrderLine.class).toOne(Product.class).joinOn("productId", "id").populate("product");
+  Relationship orderLineToOneProduct = Relationship.type(OrderLine.class)
+                                                   .toOne(Product.class)
+                                                   .joinOn("productId", "id")
+                                                   .populate("product");
   
   // Define the toMany relationship between order and orderLine.
-  Relationship orderToManyOrderLine = Relationship.type(Order.class).toMany(OrderLine.class).joinOn("id", "orderId").populate("orderLines");
+  Relationship orderToManyOrderLine = Relationship.type(Order.class)
+                                                  .toMany(OrderLine.class)
+                                                  .joinOn("id", "orderId")
+                                                  .populate("orderLines");
   
   // Assemble the relationships. getList() returns the orders.
-  List<Order> orders = relationshipMapper.assemble(orderLineToOneProduct, orderToManyOrderLine).getList(Order.class);
+  List<Order> orders = relationshipMapper.assemble(orderLineToOneProduct, orderToManyOrderLine)
+                                         .getList(Order.class);
 ```
 
 ### 3.ToMany relationship through an intermediate table (one side of many to many)
@@ -543,25 +550,31 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
 ```
   // Define the multiple mapped entities you want to select.The intermediate table employee_skill corresponds to mapped EmployeeSkill class 
   // needs to be selected also.
-  MultiEntity multiEntity = new MultiEntity().add(Employee.class, "emp").add(EmployeeSkill.class, "es").add(Skill.class, "s");
+  MultiEntity multiEntity = new MultiEntity().add(Employee.class, "emp")
+                                             .add(EmployeeSkill.class, "es")
+                                             .add(Skill.class, "s");
   
-  String sql = sjm.select(multiEntity)
-                  .clauses(
-                     """
-                       FROM employee emp
-                       LEFT JOIN  employee_skill es ON emp.id = es.employee_id
-                       LEFT JOIN skill s ON es.skill_id = s.id
-                       ORDER BY emp.id, s.id
-                     """);
+  String sql = """
+                 SELECT %s
+                 FROM employee emp
+                 LEFT JOIN  employee_skill es ON emp.id = es.employee_id
+                 LEFT JOIN skill s ON es.skill_id = s.id
+                 ORDER BY emp.id, s.id
+               """.formatted(sjm.getSqlColumns(multiEntity));
  
     // Use JdbcTemplate with the library's ResultSetExtractor to execute the query. RelationshipMapper holds the query results.
-    RelationshipMapper relationshipMapper = sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+    RelationshipMapper relationshipMapper = sjm.getJdbcTemplate()
+                                               .query(sql, sjm.resultSetExtractor(multiEntity));
     
     // Define the toMany relationship between Employee and Skill through the intermediate class EmployeeSkill.
-    Relationship employeeToManySkill = 
-                     Relationship.type(Employee.class).toMany(Skill.class).through(EmployeeSkill.class, "employeeId", "skillId").populate("skills");
-                     
-    List<Employee> employees = relationshipMapper.assemble(employeeToManySkill).getList(Employee.class);                 
+    Relationship employeeToManySkill = Relationship.type(Employee.class)
+                                                   .toMany(Skill.class)
+                                                   .through(EmployeeSkill.class, "employeeId", "skillId")
+                                                   .populate("skills");
+    
+    // Assemble the relationship and getList() returns the orders
+    List<Employee> employees = relationshipMapper.assemble(employeeToManySkill)
+                                                 .getList(Employee.class);                 
 ```
 
 ### 4.Using multiple queries to populate relationships.
@@ -575,52 +588,61 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
 
 ```
   // The paginated query. Note the PAGINATED SYNTAX is different for different databases. Use the one for your database.
- String orderSql = sjm.select(Order.class)
-                      .clauses(
-                         """
-                           FROM orders
-                           ORDER BY orders.id
-                           OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
-                         """);
+ String orderSql = """
+                     SELECT %s
+                     FROM orders
+                     ORDER BY orders.id
+                     OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
+                   """.formatted(sjm.getSqlColumns(Order.class));
 
   // For a single entity use EntityRowMapper with JdbcTemplate to get the results.
-  List<Order> orders = sjm.getJdbcTemplate().query(orderSql, sjm.entityRowMapper(Order.class), 0, 10);
+  List<Order> orders = sjm.getJdbcTemplate()
+                          .query(orderSql, sjm.entityRowMapper(Order.class), 0, 10);
 
   // Get the order id list
-  List<Integer> orderIds = orders.stream().map(Order::getId).toList();
+  List<Integer> orderIds = orders.stream()
+                                 .map(Order::getId)
+                                 .toList();
 
   // Define the multiple mapped entities you want to select for the 2nd query. Make sure the table aliases match that in query.
-  MultiEntity multiEntity = new MultiEntity().add(OrderLine.class, "ol").add(Product.class, "p");
+  MultiEntity multiEntity = new MultiEntity().add(OrderLine.class, "ol")
+                                             .add(Product.class, "p");
   
   // 2nd query. Get the corresponding OrderLine/Product for the order ids. For the IN clause we have to use a named parameter.
-  String sql = sjm.select(multiEntity)
-                  .clauses(
-                     """
-                       FROM order_line ol
-                       LEFT JOIN product p ON ol.product_id = p.id
-                       WHERE ol.order_id IN (:orderIds)
-                       ORDER BY ol.id
-                     """);
+  String sql = """
+                 SELCT %s
+                 FROM order_line ol
+                 LEFT JOIN product p ON ol.product_id = p.id
+                 WHERE ol.order_id IN (:orderIds)
+                 ORDER BY ol.id
+              """.formatted(sjm.getSqlColumns(multiEntity));
       
   // Create the named parameter for NamedParameterJdbcTemplate
   MapSqlParameterSource param = new MapSqlParameterSource().addValue("orderIds", orderIds);
   
   // Since its a named parameter query we need to use NamedParameterJdbcTemplate to execute the query. relationshipMapper holds query results
-  RelationshipMapper relationshipMapper = sjm.getNamedParameterJdbcTemplate().query(sql, param, sjm.resultSetExtractor(multiEntity));
+  RelationshipMapper relationshipMapper = sjm.getNamedParameterJdbcTemplate()
+                                             .query(sql, param, sjm.resultSetExtractor(multiEntity));
 
   // relationshipMapper has results of OrderLine and Product from query above.
   // Add orders list from the first query to the relationshipMapper so that we can assemble a relationship from it.
   relationshipMapper.addEntityResult(Order.class, orders, "id");
 
   // Define the toOne relationship between OrderLine and Product
-  Relationship orderLineToOneProduct = Relationship.type(OrderLine.class).toOne(Product.class).joinOn("productId", "id").populate("product");
+  Relationship orderLineToOneProduct = Relationship.type(OrderLine.class)
+                                                   .toOne(Product.class)
+                                                   .joinOn("productId", "id")
+                                                   .populate("product");
 
   // Define the toMany relationship between Order and OrderLine.
-  Relationship orderToManyOrderLine = Relationship.type(Order.class).toMany(OrderLine.class).joinOn("id", "orderId").populate("orderLines");
+  Relationship orderToManyOrderLine = Relationship.type(Order.class)
+                                                  .toMany(OrderLine.class)
+                                                  .joinOn("id", "orderId")
+                                                  .populate("orderLines");
   
   // Assemble the relationships and getList() returns the orders
-  orders = relationshipMapper.assemble(orderLineToOneProduct, orderToManyOrderLine).getList(Order.class);
-   
+  orders = relationshipMapper.assemble(orderLineToOneProduct, orderToManyOrderLine)
+                             .getList(Order.class);
 ```
 
 ## BLOB CLOB mapping
@@ -718,7 +740,7 @@ public SimpleJdbcMapper simpleJdbcMapper(DataSource dataSource) {
 }
 ```
  
-## Accessing JdbcTemplate
+## Accessing JdbcTemplate JdbcClient
 ``` 
  JdbcTemplate jdbcTemplate = sjm.getJdbcTemplate();
  NamedParameterJdbcTemplate namedParameterJdbcTemplate = sjm.getNamedParameterJdbcTemplate();
@@ -751,6 +773,19 @@ CREATE TABLE jsonb_data (
 	CONSTRAINT jsonb_data_pk PRIMARY KEY (id)  
 );
  
+## SonarQube s2077 issue 
+If you are using SonarQube for static code analysis, the SQL below will cause SonarQube to trigger a s2077 issue. Since the code is dynamically constructing the SQL query, SonarQube flags it as an SQL injection risk even though the SQL columns are constructed from mapping information and not user provided input.
+
+```
+ String sql = "SELECT %s FROM product WHERE sku = ?".formatted(sjm.getSqlColumns(Product.class));
+```
+
+To avoid SonarQube s2077 issue, construct the SQL using **select().clauses()** like below. Here the library is constructing the SQL so issue s2077 will not be triggered.
+
+```
+ String sql = sjm.select(Product.class)
+                 .clauses("FROM product WHERE sku = ?");
+```
 
 ## Logging
  

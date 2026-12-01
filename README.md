@@ -599,11 +599,6 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
   List<Order> orders = sjm.getJdbcTemplate()
                           .query(orderSql, sjm.entityRowMapper(Order.class), 0, 10);
 
-  // Get the order id list
-  List<Integer> orderIds = orders.stream()
-                                 .map(Order::getId)
-                                 .toList();
-
   // Define the multiple mapped entities you want to select for the 2nd query. Make sure the table aliases match that in query.
   MultiEntity multiEntity = new MultiEntity().add(OrderLine.class, "ol")
                                              .add(Product.class, "p");
@@ -617,8 +612,10 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
                  ORDER BY ol.id
               """.formatted(sjm.getSqlColumns(multiEntity));
       
-  // Create the named parameter for NamedParameterJdbcTemplate
-  MapSqlParameterSource param = new MapSqlParameterSource().addValue("orderIds", orderIds);
+  // Create the named parameter for the orderIds
+  MapSqlParameterSource param = new MapSqlParameterSource().addValue("orderIds", orders.stream()
+                                                                                       .map(Order::getId)
+                                                                                       .toList());
   
   // Since its a named parameter query we need to use NamedParameterJdbcTemplate to execute the query. relationshipMapper holds query results
   RelationshipMapper relationshipMapper = sjm.getNamedParameterJdbcTemplate()

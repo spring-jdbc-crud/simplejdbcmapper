@@ -112,7 +112,7 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
  sjm.deleteById(Product.class, 5);
  
  // Custom query
- String sql = "SELECT %s FROM product WHERE sku = ?".formatted(sjm.getSqlColumns(Product.clas));
+ String sql = "SELECT %s FROM product WHERE sku = ?".formatted(sjm.getSqlColumns(Product.class));
  // Use Spring's JdbcTemplate and library's EntityRowMapper to get the results for the above sql
  List<Product> products = sjm.getJdbcTemplate().query(sql, sjm.entityRowMapper(Product.class), "someSku");
  
@@ -417,40 +417,9 @@ An implementation of the relationship examples below and other features of the l
 
 **No hidden queries are issued to assemble relationships by the library.**
 
-When constructing the SQL **always** use the library methods getSqlColumns() or select() to get the columns for the SELECT statement.
+When constructing the SQL **always** use the library methods [getSqlColumns()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity)) or [select()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity)) to get the columns for the SELECT statement.
 
-There are 2 ways to construct SQL for the relationship queries:
-
-**Option 1:**
-This option has a cleaner syntax. Unfortunately, if you are using SonarQube for static code analysis, the SQL below will trigger issue s2077. Since the code is dynamically constructing the SQL query, SonarQube flags it as an SQL injection risk even though the SQL columns are constructed from mapping information and not user provided input. In practice if you are using SonarQube, this option will create a lot of noise/work and frustration.
-
-```
-String sql = """
-      SELECT %s
-      FROM orders o
-      LEFT JOIN order_line ol ON  o.id = ol.order_id
-      WHERE o.total_amount >= ?
-      ORDER BY o.order_date DESC, ol.id
-   """.formatted(sjm.getSqlColumns(multiEntity));
-```
-
-**Option 2.** (Available since 2.6.0)  
-Constructing SQL using **select().clauses()** as below will avoid SonarQube from triggering s2077 issues since it is the library that is constructing the SQL.
-
-```
-  // Use select().clauses() to avoid the SonarQube s2077 issue. 
-  String sql = sjm.select(multiEntity)
-                  .clauses(
-                     """
-                       FROM orders o
-                       LEFT JOIN order_line ol ON o.id = ol.order_id
-                       WHERE o.total_amount >= ?
-                       ORDER BY o.order_date DESC, ol.id
-                     """);
-```
-
-All the examples below are using option 1. Irrespective of the option you choose to construct the SQL, the rest of the api to assemble the relationships is exactly the same.
-
+If you are using SonarQube for static code analysis in your project, you will need to use **select().clauses()** when constructing the SQL string. See [SonarQube s2077 issue](#sonarqube-s2077-issue).
 
 ### 1.ToMany relationship:
 - Order has many OrderLine
@@ -468,7 +437,7 @@ All the examples below are using option 1. Irrespective of the option you choose
   MultiEntity multiEntity = new MultiEntity().add(Order.class, "o")
                                              .add(OrderLine.class, "ol");
   
-  // Using java text blocks for clauses makes the queries more readable.
+  // Using java text blocks makes the queries more readable.
   String sql = """
                  SELECT %s
                  FROM orders o
@@ -494,7 +463,7 @@ All the examples below are using option 1. Irrespective of the option you choose
    List<Order> orders = relationshipMapper.assemble(orderToManyOrderLine)
                                           .getList(Order.class);
 ```
-1. The [ResultSetExtractor](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#resultSetExtractor%28io.github.simplejdbcmapper.core.MultiEntity%29) expects columns to be in a specific order since it uses position indexes to retrieve data from the ResultSet. **Do not modify the sql columns** returned from the getSqlColumns() or select() methods.
+1. The [ResultSetExtractor](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#resultSetExtractor%28io.github.simplejdbcmapper.core.MultiEntity%29) expects columns to be in a specific order since it uses position indexes to retrieve data from the ResultSet. **Do not modify the sql columns** returned from the [getSqlColumns()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity)) or [select()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity)) methods.
 2. [RelationshipMapper](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/RelationshipMapper.html) holds the query results and works with the information provided by the Relationship to assemble the relationship tree. No hidden queries are issued to assemble relationships.   
 3. A [Relationship](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/Relationship.html) is thread safe. This allows you to define a relationship once for example as a 'static final' variable and use it with different query results which have the same relationship.
 
@@ -553,7 +522,7 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
   MultiEntity multiEntity = new MultiEntity().add(Employee.class, "emp")
                                              .add(EmployeeSkill.class, "es")
                                              .add(Skill.class, "s");
-  
+                                             
   String sql = """
                  SELECT %s
                  FROM employee emp
@@ -617,7 +586,7 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
                                                                                        .map(Order::getId)
                                                                                        .toList());
   
-  // Since its a named parameter query we need to use NamedParameterJdbcTemplate to execute the query. relationshipMapper holds query results
+  // Since query uses a named parameter we need to use NamedParameterJdbcTemplate to execute the query. relationshipMapper holds query results
   RelationshipMapper relationshipMapper = sjm.getNamedParameterJdbcTemplate()
                                              .query(sql, param, sjm.resultSetExtractor(multiEntity));
 
@@ -775,13 +744,32 @@ If you are using SonarQube for static code analysis, the SQL below will cause So
 
 ```
  String sql = "SELECT %s FROM product WHERE sku = ?".formatted(sjm.getSqlColumns(Product.class));
+ List<Product> products = sjm.getJdbcTemplate().query(sql, sjm.entityRowMapper(Product.class), "someSku");
 ```
 
-To avoid SonarQube s2077 issue, construct the SQL using **select().clauses()** like below. Here the library is constructing the SQL so issue s2077 will not be triggered.
+To avoid the SonarQube s2077 issue, construct the SQL using **select().clauses()** like below. S2077 is a non-interprocedural rule which means it does not track strings across different methods.
 
 ```
+ // will NOT cause issue s2077
  String sql = sjm.select(Product.class)
                  .clauses("FROM product WHERE sku = ?");
+ List<Product> products = sjm.getJdbcTemplate().query(sql, sjm.entityRowMapper(Product.class), "someSku");
+```
+
+Relationship SQL construction will look something like below:
+
+```
+  MultiEntity multiEntity = new MultiEntity().add(Order.class, "o")
+                                             .add(OrderLine.class, "ol");  
+  // will NOT cause issue s2077
+  String sql = sjm.select(multiEntity)
+                  .clauses(
+                    """
+                      FROM orders o
+                      LEFT JOIN order_line ol ON o.id = ol.order_id
+                      WHERE o.total_amount >= ?
+                      ORDER BY o.order_date DESC, ol.id
+                   """);
 ```
 
 ## Logging

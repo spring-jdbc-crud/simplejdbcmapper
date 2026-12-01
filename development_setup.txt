@@ -2,5 +2,8 @@
 2. build and run the tests. It uses testcontainers so no setup is needed. 
 ./mvnw clean package -Dspring.profiles.active=postgres  # options are postgres, mysql, oracle, sqlserver
 mvnw.cmd clean package -Dspring.profiles.active=postgres # for windows
-3. If you are runnings tests in your IDE you will have to set the enviroment variable in your run configuration. 
-   You could also configure the installed JRE default VM arguments to include -Dspring.profiles.active=postgres
+3. If you are runnings tests in your IDE you will have to set the environment variable 'spring.profiles.active' in your run configuration. 
+   If you want the environment variable set across tests you should configure the installed JRE default VM arguments to include -Dspring.profiles.active=postgres
+4. Code uses spotless to enforce java google style. If your changes are failing the spotless check, run
+   command below to automatically fix style issues in all non compliant files.
+   ./mvnw spotless:apply

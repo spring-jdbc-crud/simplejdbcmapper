@@ -5,9 +5,9 @@ import io.github.simplejdbcmapper.annotation.Id;
 import io.github.simplejdbcmapper.annotation.Table;
 
 @Table(name = "xyz")
-public class BlankColumnObject {
+public class ColumnAnnotationNameHasWhitespace {
   @Id private Integer id;
 
-  @Column(name = "  ")
+  @Column(name = "abc def")
   private String username;
 }

@@ -4,6 +4,6 @@ import io.github.simplejdbcmapper.annotation.Column;
 import io.github.simplejdbcmapper.annotation.Table;
 
 @Table(name = "no_id_object")
-public class NoIdObject {
+public class IdAnnotationMissing {
   @Column private String something;
 }

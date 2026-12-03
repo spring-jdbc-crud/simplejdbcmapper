@@ -4,6 +4,6 @@ import io.github.simplejdbcmapper.annotation.Id;
 import io.github.simplejdbcmapper.annotation.Table;
 
 @Table(name = "    ")
-public class BlankTableObject {
+public class TableAnnotationNameIsBlank {
   @Id private Integer id;
 }

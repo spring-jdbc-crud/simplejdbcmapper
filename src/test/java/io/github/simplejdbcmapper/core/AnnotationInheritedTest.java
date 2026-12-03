@@ -32,7 +32,7 @@ class AnnotationInheritedTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void annotationOrderInheritedAuditProperty_Test() {
+  void GivenInheritedAnnotatedAuditProperties_WhenMapping_ThenMappingHasAuditProperties() {
     TableMapping tableMapping = sjmSupport.getTableMapping(OrderInheritedAudit.class);
     List<String> mappedProperties =
         Arrays.asList(
@@ -51,8 +51,7 @@ class AnnotationInheritedTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void annotationOrderInheritedAudit_Test() {
-
+  void GivenInheritedAnnotatedAuditProperties_WhenInsert_ThenAuditPropertiesAreSaved() {
     OrderInheritedAudit obj = new OrderInheritedAudit();
     obj.setOrderDate(LocalDateTime.now());
     obj.setCustomerId(2);
@@ -85,7 +84,7 @@ class AnnotationInheritedTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void annotationOrderInheritedColumn_Test() {
+  void GivenPropertyWithColumnAnnotationIsInherited_WhenMapping_ThenMappingHasInheritedProperty() {
     TableMapping tableMapping = sjmSupport.getTableMapping(OrderInheritedColumn.class);
     List<String> mappedProperties = Arrays.asList("id", "orderDate", "customerId", "status");
     for (String propertyName : mappedProperties) {
@@ -94,7 +93,7 @@ class AnnotationInheritedTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void annotationOrderInheritedId_Test() {
+  void GivenPropertyWithIdAnnotationIsInherited_WhenMapping_ThenMappingHasInheritedIdProperty() {
     TableMapping tableMapping = sjmSupport.getTableMapping(OrderInheritedId.class);
     List<String> mappedProperties = Arrays.asList("id", "orderDate", "customerId", "status");
     for (String propertyName : mappedProperties) {
@@ -103,7 +102,8 @@ class AnnotationInheritedTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void annotationOrderIdOverriden_failure_Test() {
+  void
+      GivenAnnotatedIdPropertyInBaseClassIsOveriddenInExtendedClassWithoutAnnotation_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -114,7 +114,7 @@ class AnnotationInheritedTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void tableAnnotationInherited_Test() {
+  void GivenTableAnnotationIsInheritedFromBaseClass_WhenMapping_ThenMappingSucceeds() {
     Assertions.assertDoesNotThrow(
         () -> sjmSupport.getTableMapping(ModelWithInheritedTableAnnotation.class));
   }

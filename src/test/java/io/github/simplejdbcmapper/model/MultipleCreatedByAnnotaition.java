@@ -5,15 +5,15 @@ import io.github.simplejdbcmapper.annotation.CreatedBy;
 import io.github.simplejdbcmapper.annotation.Id;
 import io.github.simplejdbcmapper.annotation.IdType;
 import io.github.simplejdbcmapper.annotation.Table;
-import io.github.simplejdbcmapper.annotation.UpdatedBy;
-import java.time.LocalDateTime;
 
 @Table(name = "annotation_check")
-public class ConflictAnnotation3 {
+public class MultipleCreatedByAnnotaition {
   @Id(type = IdType.AUTO_GENERATED)
   private Integer id;
 
-  @Column private String something;
+  @CreatedBy private String createdBy1;
 
-  @CreatedBy @UpdatedBy private LocalDateTime createdBy1;
+  @CreatedBy private String createdBy2;
+
+  @Column private String something;
 }

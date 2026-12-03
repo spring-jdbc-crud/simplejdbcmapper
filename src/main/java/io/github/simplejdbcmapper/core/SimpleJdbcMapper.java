@@ -734,8 +734,9 @@ public final class SimpleJdbcMapper {
    * String sql = sjm.select(Product.class).clauses("FROM product WHERE name = ?");
    * </pre>
    *
-   * <pre>
    * The above sql string will look something like:
+   *
+   * <pre>
    * SELECT id, name FROM product WHERE name = ?"
    * </pre>
    *

@@ -8,7 +8,7 @@ import java.sql.Blob;
 import java.sql.Types;
 
 @Table(name = "type_check")
-public class BlobType {
+public class JavaBlobTypePropertyWhichIsAnnotated {
   @Id(type = IdType.AUTO_GENERATED)
   private Integer id;
 

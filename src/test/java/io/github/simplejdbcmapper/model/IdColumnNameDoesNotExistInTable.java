@@ -5,7 +5,7 @@ import io.github.simplejdbcmapper.annotation.Id;
 import io.github.simplejdbcmapper.annotation.Table;
 
 @Table(name = "product")
-public class NoMatchingColumn {
+public class IdColumnNameDoesNotExistInTable {
   @Id private Integer idSomething;
 
   @Column private Double cost;

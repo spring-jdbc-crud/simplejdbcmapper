@@ -6,7 +6,7 @@ import io.github.simplejdbcmapper.annotation.IdType;
 import io.github.simplejdbcmapper.annotation.Table;
 
 @Table(name = "person")
-public class PersonWithColumnPrimitive {
+public class PersonPrimitivePropertyWhichHasColumnAnnotation {
   @Id(type = IdType.AUTO_GENERATED)
   private Integer personId;
 

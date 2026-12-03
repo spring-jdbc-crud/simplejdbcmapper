@@ -8,7 +8,7 @@ import java.sql.Clob;
 import java.sql.Types;
 
 @Table(name = "type_check")
-public class ClobType {
+public class JavaClobTypePropertyWhichIsAnnotated {
   @Id(type = IdType.AUTO_GENERATED)
   private Integer id;
 

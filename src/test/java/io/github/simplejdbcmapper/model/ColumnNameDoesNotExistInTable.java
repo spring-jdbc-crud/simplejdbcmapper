@@ -3,14 +3,13 @@ package io.github.simplejdbcmapper.model;
 import io.github.simplejdbcmapper.annotation.Column;
 import io.github.simplejdbcmapper.annotation.Id;
 import io.github.simplejdbcmapper.annotation.Table;
-import io.github.simplejdbcmapper.annotation.Version;
 
 @Table(name = "product")
-public class ModelWithVersionNotInteger {
+public class ColumnNameDoesNotExistInTable {
   @Id private Integer productId;
-  @Column private String name;
 
-  @Version private Double version;
+  @Column(name = "abc")
+  private Double cost;
 
   public Integer getProductId() {
     return productId;
@@ -20,19 +19,11 @@ public class ModelWithVersionNotInteger {
     this.productId = productId;
   }
 
-  public String getName() {
-    return name;
+  public Double getCost() {
+    return cost;
   }
 
-  public void setName(String name) {
-    this.name = name;
-  }
-
-  public Double getVersion() {
-    return version;
-  }
-
-  public void setVersion(Double version) {
-    this.version = version;
+  public void setCost(Double cost) {
+    this.cost = cost;
   }
 }

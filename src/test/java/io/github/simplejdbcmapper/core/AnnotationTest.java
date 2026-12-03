@@ -4,31 +4,31 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.simplejdbcmapper.exception.AnnotationException;
-import io.github.simplejdbcmapper.model.BlankColumnObject;
-import io.github.simplejdbcmapper.model.BlankTableObject;
-import io.github.simplejdbcmapper.model.BlobType;
-import io.github.simplejdbcmapper.model.ClobType;
-import io.github.simplejdbcmapper.model.ConflictAnnotation;
-import io.github.simplejdbcmapper.model.ConflictAnnotation2;
-import io.github.simplejdbcmapper.model.ConflictAnnotation3;
-import io.github.simplejdbcmapper.model.DuplicateCreatedByAnnotaition;
-import io.github.simplejdbcmapper.model.DuplicateCreatedOnAnnotation;
-import io.github.simplejdbcmapper.model.DuplicateIdAnnotion;
-import io.github.simplejdbcmapper.model.DuplicateUpdatedByAnnotation;
-import io.github.simplejdbcmapper.model.DuplicateUpdatedOnAnnotation;
-import io.github.simplejdbcmapper.model.DuplicateVersionAnnotation;
-import io.github.simplejdbcmapper.model.InvalidTableObject;
-import io.github.simplejdbcmapper.model.ModelWithVersionNotInteger;
-import io.github.simplejdbcmapper.model.NoIdObject;
-import io.github.simplejdbcmapper.model.NoMatchingColumn;
-import io.github.simplejdbcmapper.model.NoMatchingColumn2;
-import io.github.simplejdbcmapper.model.NoTableAnnotationModel;
-import io.github.simplejdbcmapper.model.PersonWithColumnPrimitive;
-import io.github.simplejdbcmapper.model.PersonWithOtherPrimitive;
+import io.github.simplejdbcmapper.model.AnnotationVersionNotInteger;
+import io.github.simplejdbcmapper.model.ColumnAnnotationNameHasWhitespace;
+import io.github.simplejdbcmapper.model.ColumnAnnotationNameIsBlank;
+import io.github.simplejdbcmapper.model.ColumnNameDoesNotExistInTable;
+import io.github.simplejdbcmapper.model.IdAnnotationMissing;
+import io.github.simplejdbcmapper.model.IdColumnNameDoesNotExistInTable;
+import io.github.simplejdbcmapper.model.IdPropertyWithConflictingAnnotationsIdAndVersion;
+import io.github.simplejdbcmapper.model.JavaBlobTypePropertyWhichIsAnnotated;
+import io.github.simplejdbcmapper.model.JavaClobTypePropertyWhichIsAnnotated;
+import io.github.simplejdbcmapper.model.MultipleCreatedByAnnotaition;
+import io.github.simplejdbcmapper.model.MultipleCreatedOnAnnotation;
+import io.github.simplejdbcmapper.model.MultipleIdAnnotion;
+import io.github.simplejdbcmapper.model.MultipleUpdatedByAnnotation;
+import io.github.simplejdbcmapper.model.MultipleUpdatedOnAnnotation;
+import io.github.simplejdbcmapper.model.MultipleVersionAnnotation;
+import io.github.simplejdbcmapper.model.PersonPrimitivePropertyWhichHasColumnAnnotation;
+import io.github.simplejdbcmapper.model.PersonPropertyPrimitiveWithCreatedByAnnotation;
 import io.github.simplejdbcmapper.model.PersonWithPrimitiveId;
+import io.github.simplejdbcmapper.model.PropertyWithConflictingAnnotationsCreatedByAndUpdatedBy;
+import io.github.simplejdbcmapper.model.PropertyWithConflictingAnnotationsCreatedOnAndUpdatedOn;
+import io.github.simplejdbcmapper.model.TableAnnotationMissing;
+import io.github.simplejdbcmapper.model.TableAnnotationNameHasWhitespace;
+import io.github.simplejdbcmapper.model.TableAnnotationNameIsBlank;
+import io.github.simplejdbcmapper.model.TableDoesNotExistsInDb;
 import io.github.simplejdbcmapper.model.TypeCheckPostgres;
-import io.github.simplejdbcmapper.model.WhitespaceColumnObject;
-import io.github.simplejdbcmapper.model.WhitespaceTableObject;
 import java.sql.Types;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -45,44 +45,44 @@ class AnnotationTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void noTableAnnotation_Test() {
+  void GivenTableAnnotationMissing_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(NoTableAnnotationModel.class, 1);
+              sjm.findById(TableAnnotationMissing.class, 1);
             });
     assertTrue(exception.getMessage().contains("does not have the @Table annotation"));
   }
 
   @Test
-  void invalidTable_Test() {
+  void GivenTableDoesNotExistInDb_WhenAnyCrud_ThenThrowException() {
     Assertions.assertThrows(
         Exception.class,
         () -> {
-          sjm.findById(InvalidTableObject.class, 1);
+          sjm.findById(TableDoesNotExistsInDb.class, 1);
         });
   }
 
   @Test
-  void blankTable_Test() {
+  void GivenTableAnnotationNameIsBlank_WhenMapping_ThenThrowAnnotationExeception() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(BlankTableObject.class, 1);
+              sjm.findById(TableAnnotationNameIsBlank.class, 1);
             });
     assertTrue(
         exception.getMessage().contains("@Table annotation: table name should not be blank."));
   }
 
   @Test
-  void whitespaceTable_Test() {
+  void GivenTableAnnotationNameHasWhitespace_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(WhitespaceTableObject.class, 1);
+              sjm.findById(TableAnnotationNameHasWhitespace.class, 1);
             });
     assertTrue(
         exception
@@ -91,24 +91,24 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void blankColumnName_Test() {
+  void GivenColumnAnnotationNameIsBlank_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(BlankColumnObject.class, 1);
+              sjm.findById(ColumnAnnotationNameIsBlank.class, 1);
             });
     assertTrue(
         exception.getMessage().contains("@Column annotation: column name should not be blank"));
   }
 
   @Test
-  void whitespaceColumnName_Test() {
+  void GivenColumnAnnotationNameHasWhitespace_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(WhitespaceColumnObject.class, 1);
+              sjm.findById(ColumnAnnotationNameHasWhitespace.class, 1);
             });
     assertTrue(
         exception
@@ -117,147 +117,150 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void noIdObject_Test() {
+  void GivenIdAnnotationMissing_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(NoIdObject.class, 1);
+              sjm.findById(IdAnnotationMissing.class, 1);
             });
     assertTrue(exception.getMessage().contains("@Id annotation not found"));
   }
 
   @Test
-  void noMatchingColumn_Test() {
+  void GivenIdColumnNameDoesNotExistInTable_WhenAnyCrud_ThenThrowException() {
     Assertions.assertThrows(
         Exception.class,
         () -> {
-          sjm.findById(NoMatchingColumn.class, 1);
+          sjm.findById(IdColumnNameDoesNotExistInTable.class, 1);
         });
   }
 
   @Test
-  void noMatchingColumn2_Test() {
+  void GivenColumnNameDoesNotExistInTable_WhenAnyCrud_ThenThrowException() {
     Assertions.assertThrows(
         Exception.class,
         () -> {
-          sjm.findById(NoMatchingColumn2.class, 1);
+          sjm.findById(ColumnNameDoesNotExistInTable.class, 1);
         });
   }
 
   @Test
-  void duplicateIdAnnotation_Test() {
+  void GivenMultipleIdAnnotations_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(DuplicateIdAnnotion.class, 1);
+              sjm.findById(MultipleIdAnnotion.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple @Id annotations"));
   }
 
   @Test
-  void duplicateVersionAnnotation_Test() {
+  void GivenMultipleVersionAnnotations_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(DuplicateVersionAnnotation.class, 1);
+              sjm.findById(MultipleVersionAnnotation.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple @Version annotations"));
   }
 
   @Test
-  void duplicateCreatedOnAnnotation_Test() {
+  void GivenMultipleCreatedOnAnnotations_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(DuplicateCreatedOnAnnotation.class, 1);
+              sjm.findById(MultipleCreatedOnAnnotation.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple @CreatedOn annotations"));
   }
 
   @Test
-  void duplicateCreatedByAnnotation_Test() {
+  void GivenMultipleCreatedByAnnotations_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(DuplicateCreatedByAnnotaition.class, 1);
+              sjm.findById(MultipleCreatedByAnnotaition.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple @CreatedBy annotations"));
   }
 
   @Test
-  void duplicateUpdatedOnAnnotation_Test() {
+  void GivenMultipleUpdatedOnAnnotations_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(DuplicateUpdatedOnAnnotation.class, 1);
+              sjm.findById(MultipleUpdatedOnAnnotation.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple @UpdatedOn annotations"));
   }
 
   @Test
-  void duplicateUpdatedByAnnotation_Test() {
+  void GivenMultipleUpdatedByAnnotations_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(DuplicateUpdatedByAnnotation.class, 1);
+              sjm.findById(MultipleUpdatedByAnnotation.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple @UpdatedBy annotations"));
   }
 
   @Test
-  void conflictingAnnotations_Test() {
+  void
+      GivenIdPropertyWithConflictingAnnotationsIdAndVersion_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(ConflictAnnotation.class, 1);
+              sjm.findById(IdPropertyWithConflictingAnnotationsIdAndVersion.class, 1);
             });
     assertTrue(exception.getMessage().contains("id has multiple annotations that conflict"));
   }
 
   @Test
-  void conflictingAnnotations2_Test() {
+  void
+      GivenPropertyWithConflictingAnnotationsCreatedOnAndUpdatedOn_WhenMapping_ThenThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(ConflictAnnotation2.class, 1);
+              sjm.findById(PropertyWithConflictingAnnotationsCreatedOnAndUpdatedOn.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple annotations that conflict"));
   }
 
   @Test
-  void conflictingAnnotations3_Test() {
+  void
+      GivenPropertyWithConflictingAnnotationsCreatedByAndUpdatedBy_WhenMapping_TheyThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(ConflictAnnotation3.class, 1);
+              sjm.findById(PropertyWithConflictingAnnotationsCreatedByAndUpdatedBy.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple annotations that conflict"));
   }
 
   @Test
-  void annotationVersionTypeNotInteger_Test() {
+  void GivenAnnotationVersionPropertyNotInteger_WhenMapping_ThrowAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(ModelWithVersionNotInteger.class, 1);
+              sjm.findById(AnnotationVersionNotInteger.class, 1);
             });
     assertTrue(exception.getMessage().contains("to be Integer"));
   }
 
   @Test
-  void annotation_withIdPrimitive_Test() {
-    PersonWithPrimitiveId person = new PersonWithPrimitiveId();
+  void GivenIdPropertyIsPrimitive_WhenMapping_ThenThrowAnnotationException() {
+    var person = new PersonWithPrimitiveId();
     person.setLastName("john");
     person.setFirstName("doe");
 
@@ -275,8 +278,9 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void annotation_withColumnPrimitive_Test() {
-    PersonWithColumnPrimitive person = new PersonWithColumnPrimitive();
+  void GivenPrimitivePropertyWhichHasColumnAnnotation_WhenMapping_ThenThrowAnnotationException() {
+
+    var person = new PersonPrimitivePropertyWhichHasColumnAnnotation();
     person.setLastName("john");
     person.setFirstName("doe");
     person.setBoolProperty(false);
@@ -295,8 +299,9 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void annotation_withOtherPrimitive_Test() {
-    PersonWithOtherPrimitive person = new PersonWithOtherPrimitive();
+  void
+      GivenPrimitivePropertyWhichHasCreatedByAnnotation_WhenMapping_ThenThrowAnnotationException() {
+    var person = new PersonPropertyPrimitiveWithCreatedByAnnotation();
     person.setLastName("john");
     person.setFirstName("doe");
     person.setCreatedBy(1);
@@ -315,8 +320,8 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void insert_BlobTypeTest() {
-    BlobType obj = new BlobType();
+  void GivenAnnotatedJavaTypeBlob_WhenMapping_ThenThrowAnnotatedException() {
+    var obj = new JavaBlobTypePropertyWhichIsAnnotated();
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -327,8 +332,8 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void insert_ClobTypeTest() {
-    ClobType obj = new ClobType();
+  void GivenAnnotatedJavaTypeClob_WhenMapping_ThenThrowAnnotatedException() {
+    var obj = new JavaClobTypePropertyWhichIsAnnotated();
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -339,7 +344,8 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void sqlType_override_test() {
+  void
+      GivenStringPropertySqlTypeOverriddenByLONGVARCHAR_WhenMapping_ThenMappingSqlTypeSetToLONGVARCHAR() {
     if (profile.contains("postgres")) {
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
       TableMapping tm = sjmSupport.getTableMapping(TypeCheckPostgres.class);

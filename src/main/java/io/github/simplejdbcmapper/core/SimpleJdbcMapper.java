@@ -711,6 +711,15 @@ public final class SimpleJdbcMapper {
    *                      """);
    * </pre>
    *
+   * The above sql string will look something like:
+   *
+   * <pre>
+   * SELECT o.id, o.order_date, ol.id, ol.product_id
+   * FROM orders o
+   * LEFT JOIN order_line ol ON o.id = ol.order_id
+   * ORDER BY o.id, ol.order_line_id
+   * </pre>
+   *
    * @param multiEntity the multiEntity
    * @return clauses
    */
@@ -725,6 +734,11 @@ public final class SimpleJdbcMapper {
    * String sql = sjm.select(Product.class).clauses("FROM product WHERE name = ?");
    * </pre>
    *
+   * <pre>
+   * The above sql string will look something like:
+   * SELECT id, name FROM product WHERE name = ?"
+   * </pre>
+   *
    * @param entityType the entity
    * @return clauses
    */
@@ -737,6 +751,12 @@ public final class SimpleJdbcMapper {
    *
    * <pre>
    * String sql = sjm.select(Product.class, "p").clauses("FROM product p WHERE name = ?");
+   * </pre>
+   *
+   * The above sql string will look something like:
+   *
+   * <pre>
+   * SELECT p.id, p.name FROM product p WHERE name = ?"
    * </pre>
    *
    * @param entityType the entity

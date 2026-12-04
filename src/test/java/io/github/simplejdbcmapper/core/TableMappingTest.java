@@ -24,7 +24,8 @@ class TableMappingTest extends AbstractIntegrationTest {
   private String profile;
 
   @Test
-  void schema_name_from_simplejdbcmapper_config_test() {
+  void
+      givenSjmWithSchemaConfigured_whenEntityConfiguredWithNoSchema_thenTableMappingHasSjmSchema() {
     if (!profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
@@ -34,7 +35,8 @@ class TableMappingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void schema_name_from_table_annotation_test() {
+  void
+      givenSjmWithoutSchemaConfigured_whenEntityConfiguredWithSchema_thenTableMappingHasEntitySchema() {
     if (!profile.contains("mysql") && !profile.contains("oracle")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource);
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
@@ -45,7 +47,8 @@ class TableMappingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void schema_name_overriddenby_table_annotation_test() {
+  void
+      givenSjmWithSchemaConfigured_whenEntityConfiguredWithAnotherSchema_thenTableMappingHasEntitySchema() {
     if (!profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
@@ -56,7 +59,8 @@ class TableMappingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void catalog_name_from_simplejdbcmapper_config_test() {
+  void
+      givenSjmWithCatalogConfigured_whenEntityConfiguredWithNoCatalog_thenTableMappingHasSjmCatalog() {
     if (profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, null, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
@@ -66,7 +70,8 @@ class TableMappingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void catalog_name_from_table_annotation_test() {
+  void
+      givenSjmWithoutCatalogConfigured_whenEntityConfiguredWithCatalog_thenTableMappingHasEntityCatalog() {
     if (profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource);
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
@@ -76,7 +81,8 @@ class TableMappingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void catalog_name_overriddenby_table_annotation_test() {
+  void
+      givenSjmCatalogConfigured_whenEntityConfiguredWithAnotherCatalog_thenTableMappingHasEntityCatalog() {
     if (profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, null, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
@@ -86,7 +92,7 @@ class TableMappingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void getIdColumnSqlType_test() {
+  void givenEntityWithIntegerId_whenGetTableMapping_thenIdColumnSqlTypeIsInteger() {
     if (profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, null, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
@@ -96,7 +102,7 @@ class TableMappingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void getPropertyMappingByColumnName_test() {
+  void givenAnEntity_whenGettingPropertyMappingByColumnName_thenSuccessful() {
     if (profile.contains("mysql")) {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, null, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
@@ -106,7 +112,7 @@ class TableMappingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void getDataSource_test() {
+  void givenSjm_whenSjmSupportGetDataSource_thenDataSourceRetrievalSuccessful() {
     SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, null, "schema1");
     SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
     assertNotNull(sjmSupport.getDataSource());

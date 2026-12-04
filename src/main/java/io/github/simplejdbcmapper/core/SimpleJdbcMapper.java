@@ -467,8 +467,9 @@ public final class SimpleJdbcMapper {
    * uses position indexes to retrieve the data from the query ResultSet. <b>Do not modify the
    * generated sql columns from the select() method.</b>.
    *
-   * <p>From the query ResultSet a result list is created for each entity internally. The list for
-   * each entity will be <b>Unique by ID</b>.
+   * <p><b>ResultSetExtractor ALWAYS deduplicates</b>.When the query ResultSet is processed, a
+   * result list is created for each entity that is unique by Id so that RelationshipMapper can
+   * create the object relationship graph without duplicates.
    *
    * <pre>
    * For example:

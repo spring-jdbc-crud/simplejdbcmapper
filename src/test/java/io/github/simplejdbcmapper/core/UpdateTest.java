@@ -30,7 +30,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void update_Test() throws Exception {
+  void givenAnEntity_whenUpdate_thenSuccess() throws Exception {
     Order order = sjm.findById(Order.class, 1);
     LocalDateTime prevUpdatedOn = order.getUpdatedOn();
 
@@ -67,7 +67,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void update_withIdOfTypeInteger_Test() {
+  void givenAnEntityWithIdInteger_whenUpdate_thenSuccess() {
     Product product = sjm.findById(Product.class, 6);
     Product product1 = sjm.findById(Product.class, 6);
     product1.setName("xyz");
@@ -80,7 +80,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void update_withIdOfTypeString_Test() {
+  void givenAnEntityWithIdString_whenUpdate_thenSuccess() {
     Person person = sjm.findById(Person.class, "person101");
     person.setLastName("new name");
     sjm.update(person);
@@ -91,7 +91,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void update_throwsOptimisticLockingException_Test() {
+  void givenAnEntityWithVersioning_whenUpdateWithStaleVersion_thenOptimisticLockingException() {
     Order order = sjm.findById(Order.class, 2);
     order.setVersion(order.getVersion() - 1);
     Assertions.assertThrows(
@@ -102,7 +102,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void update_withNullVersion_Test() {
+  void givenAnEntityWithVersioning_whenUpdateWillNullVersion_thenException() {
     Order order = sjm.findById(Order.class, 2);
     order.setVersion(null);
     Exception exception =
@@ -116,7 +116,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void update_nullObjectFailure_Test() {
+  void givenANullEntity_whenUpdate_thenIllegalArgumentException() {
     Exception exception =
         Assertions.assertThrows(
             IllegalArgumentException.class,
@@ -127,7 +127,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void update_nullIdFailure_Test() {
+  void givenAnEntity_whenUpdateWithNullId_thenIllegalArgumentException() {
     Customer customer = sjm.findById(Customer.class, 1);
     customer.setId(null);
     Exception exception =
@@ -140,7 +140,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void update_nonDatabaseProperty_Test() {
+  void givenEntityWithNonDatabaseProperty_whenUpdate_thenSuccess() {
     Person person = sjm.findById(Person.class, "person101");
     person.setSomeNonDatabaseProperty("xyz");
     sjm.update(person);
@@ -153,7 +153,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void updateSpecificProperties_IdAndAutoAssign_failure() {
+  void givenAnEntity_whenUpdateSpecificPropertiesIncludesIdProperty_thenException() {
     Order order = sjm.findById(Order.class, 1);
 
     Exception exception =
@@ -163,8 +163,13 @@ class UpdateTest extends AbstractIntegrationTest {
               sjm.updateSpecificProperties(order, "id");
             });
     assertTrue(exception.getMessage().contains("cannot be updated"));
+  }
 
-    exception =
+  @Test
+  void
+      givenAnEntityWithAuditProperties_whenUpdateSpecificPropertiesIncludesAuditProperties_thenException() {
+    Order order = sjm.findById(Order.class, 1);
+    Exception exception =
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
@@ -206,7 +211,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void updateSpecificProperties_invalidProperty_failure() {
+  void givenAnEntity_whenUpdateSpecificPropertiesWithNonExistantProperty_thenException() {
     Order order = sjm.findById(Order.class, 1);
     Exception exception =
         Assertions.assertThrows(
@@ -226,7 +231,8 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void updateSpecificProperties_emptyAndNull_failure() {
+  void
+      givenAnEntity_whenUpdateSpecificPropertiesWithArrayNullOrEmpty_thenIllegalArgumentException() {
     Order order = sjm.findById(Order.class, 1);
     Exception exception =
         Assertions.assertThrows(
@@ -246,7 +252,8 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void updateSpecificProperties_duplicateProperty_failure() {
+  void
+      givenAnEntity_whenUpdateSpecificPropertiesWithDuplicatePropertyNames_thenIllegalArgumentException() {
     Order order = sjm.findById(Order.class, 1);
 
     Exception exception =
@@ -259,7 +266,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void updateSpecificProperties_success() throws Exception {
+  void givenAnEntity_whenUpdateSpecificProperties_thenSuccess() throws Exception {
     Customer customer = sjm.findById(Customer.class, 4);
 
     customer.setLastName("bbb");

@@ -26,7 +26,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void given2RelatedEntities_whenAddingEachEntityToRelationshipMapper_thenSuccess() {
+  void given2RelatedEntityClasses_whenAddingEachEntityResultToRelationshipMapper_thenSuccess() {
     List<OrderLine> orderLines = sjm.findAll(OrderLine.class);
     List<Product> products = sjm.findAll(Product.class);
 
@@ -41,7 +41,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenARelationshipMapper_whenAddingSameEntity_thenDuplicateFailure() {
+  void givenARelationshipMapper_whenAddingSameEntityClassMultipleTimes_thenDuplicateFailure() {
     List<Product> products = new ArrayList<>();
 
     RelationshipMapper relMapper = new RelationshipMapper();
@@ -57,7 +57,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenARelationshipMapper_whenAddingNullEntityToRelationshipMapper_thenException() {
+  void givenNullEntityClass_whenAddingItToRelationshipMapper_thenException() {
     RelationshipMapper relMapper = new RelationshipMapper();
     List<OrderLine> orderLines = new ArrayList<>();
     Exception exception =
@@ -70,7 +70,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenARelationshipMapper_whenAddingNullListToRelationshipMapper_thenException() {
+  void givenNullListEntityClass_whenAddingItToRelationshipMapper_thenException() {
     RelationshipMapper relMapper = new RelationshipMapper();
     Exception exception =
         Assertions.assertThrows(
@@ -82,7 +82,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenARelationshipMapper_whenAddingNullIdToRelationshipMapper_thenException() {
+  void givenNullId_whenAddingItToRelationshipMapper_thenException() {
     RelationshipMapper relMapper = new RelationshipMapper();
     List<OrderLine> orderLines = new ArrayList<>();
     Exception exception =
@@ -95,8 +95,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void
-      givenAMultiEntityAndARelationship_whenAssemblingRelationshipWithRelationshipMapper_thenSuccess() {
+  void givenValidDetails_whenAssemblingToOneFromQueryResults_thenSuccess() {
     MultiEntity multiEntity =
         new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol").add(Product.class, "p");
 
@@ -131,7 +130,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenARelationshipMapper_whenValidating_thenAppropriateExceptionsAreThrown() {
+  void givenInvalidDetails_whenAssemblingRelationships_thenException() {
     MultiEntity multiEntity =
         new MultiEntity()
             .add(Order.class, "o")
@@ -230,7 +229,8 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenARelationshipMapper_whenTryingToGetPropertyIdOfAnEntityNotInItsResults_thenException() {
+  void
+      givenAnEntityNotInQueryResults_whenTryingToGetPropertyIdOfItFromRelationshipMapper_thenException() {
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
     String sql =

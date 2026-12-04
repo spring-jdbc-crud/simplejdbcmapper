@@ -22,7 +22,7 @@ class RelationshipTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void givenCreatingToOneRelationShip_whenTypeEntityIsNull_thenException() {
+  void givenEntityIsNull_whenConstructingToOne_thenException() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -33,7 +33,7 @@ class RelationshipTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenCreatingToOneRelationship_whenJoinOnOrPopulatePropertiesDoNotExist_thenException() {
+  void givenJoinOnOrPopulatePropertiesDoNotExist_whenConstructingToOne_thenException() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -63,8 +63,7 @@ class RelationshipTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void
-      givenToOneRelationship_whenInvalidAssignmentOfRelatedObj_thenExceptionsThrownAppropriately() {
+  void givenInvalidRelatedObj_whenConstructingAndAssemblingToOne_thenException() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -103,7 +102,7 @@ class RelationshipTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenCreatingToManyRelationship_whenJoinOnOrPopulatePropertiesDoNotExist_thenException() {
+  void givenJoinOnOrPopulatePropertiesDoNotExist_whenConstructingToMany_thenException() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -133,8 +132,7 @@ class RelationshipTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void
-      givenToManyRelationship_whenInvalidAssignmentOfRelatedObj_thenExceptionsThrownAppropriately() {
+  void givenInvalidRelatedObj_whenConstructingAndAssemblingToMany_thenExceptions() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -173,7 +171,7 @@ class RelationshipTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenToManyThroughRelationship_whenThroughTypeEntityIsNull_thenException() {
+  void givenThroughTypeEntityClassIsNull_whenConstuctingToManyThrough_thenException() {
     List<Employee> employees = sjm.findAll(Employee.class);
     List<Skill> skills = sjm.findAll(Skill.class);
     List<EmployeeSkill> employeeSkillList = sjm.findAll(EmployeeSkill.class);
@@ -195,8 +193,7 @@ class RelationshipTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void
-      givenToManyThroughRelationship_whenAssemblingARelationshipForAnEntityNotPartOfTheQueryResults_thenException() {
+  void givenEntityTypeNotInQueryResults_whenAssemblingToManyWithThatEntity_thenException() {
     List<Employee> employees = sjm.findAll(Employee.class);
     List<Skill> skills = sjm.findAll(Skill.class);
     List<EmployeeSkill> employeeSkillList = sjm.findAll(EmployeeSkill.class);

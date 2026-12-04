@@ -150,7 +150,7 @@ class ToManyThroughTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenValidDetails_whenConstructingToManyThrough_thenSuccess() {
+  void givenValidDetails_whenConstructingToManyThroughFromQueryResults_thenSuccess() {
 
     MultiEntity multiEntity =
         new MultiEntity()
@@ -238,7 +238,7 @@ class ToManyThroughTest extends AbstractIntegrationTest {
 
   @Test
   void
-      givenResultListsWhichHaveEntriesThatAreNotInitialized_whenAssemblingToManyThrough_thenStillSuccess() {
+      givenEntityResultListsWithUnInitializedEntities_whenAssemblingToManyThrough_thenStillSuccess() {
 
     MultiEntity multiEntity =
         new MultiEntity()

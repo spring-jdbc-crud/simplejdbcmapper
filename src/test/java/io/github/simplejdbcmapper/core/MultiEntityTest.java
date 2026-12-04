@@ -74,7 +74,7 @@ class MultiEntityTest extends AbstractIntegrationTest {
   }
 
   void
-      givenMultipleEntitiesWithSameTableAlias_whenMultiEntityAdd_thenExceptionDueToDuplicationTableAlias() {
+      givenMultipleEntitiesWithSameTableAlias_whenMultiEntityAdd_thenExceptionDueToDuplicateTableAlias() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -86,7 +86,7 @@ class MultiEntityTest extends AbstractIntegrationTest {
 
   @Test
   void
-      givenOnlyOneEntryInMultiEntity_whenGetSqlColumns_thenExceptionIndicationThereShouldBeAtLeast2Entities() {
+      givenOnlyOneEntryInMultiEntity_whenGetSqlColumns_thenExceptionIndicatingThereShouldBeAtLeast2Entities() {
     MultiEntity me = new MultiEntity().add(Order.class, "t1");
     Exception exception =
         Assertions.assertThrows(
@@ -100,7 +100,7 @@ class MultiEntityTest extends AbstractIntegrationTest {
 
   @Test
   void
-      givenMultipleEntitiesWithSameClass_whenAddMultiEntity_thenExceptionIndicationDuplicateEntityType() {
+      givenMultipleEntity_whenAddingSameClassMultipleTimes_thenExceptionIndicatingDuplicateEntityType() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,

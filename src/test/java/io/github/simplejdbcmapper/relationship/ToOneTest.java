@@ -284,7 +284,7 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenEntityResultListsWhichHaveUnInitializedEntities_whenAssemblingToOne_thenStillSuccess() {
+  void givenEntityResultListsWithUnInitializedEntities_whenAssemblingToOne_thenStillSuccess() {
     User user1 = new User();
     user1.setId(1);
     user1.setName("user1");
@@ -336,7 +336,7 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenValidDetails_whenAssemblingToOneFromQuery_thenSuccess() {
+  void givenValidDetails_whenAssemblingToOneFromQueryResults_thenSuccess() {
     MultiEntity multiEntity = new MultiEntity().add(OrderLine.class, "ol").add(Product.class, "p");
 
     String sql =
@@ -395,7 +395,7 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenQueryReturnsNoResults_whenAssemblingToManyRelationship_thenStillSuccess() {
+  void givenQueryReturnsNoResults_whenAssemblingToOneRelationship_thenStillSuccess() {
     MultiEntity multiEntity = new MultiEntity().add(OrderLine.class, "ol").add(Product.class, "p");
 
     String sql =

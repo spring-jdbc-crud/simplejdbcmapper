@@ -102,7 +102,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenAnEntityWithVersioning_whenUpdateWillNullVersion_thenException() {
+  void givenAnEntityWithVersioning_whenUpdateWithNullVersion_thenException() {
     Order order = sjm.findById(Order.class, 2);
     order.setVersion(null);
     Exception exception =

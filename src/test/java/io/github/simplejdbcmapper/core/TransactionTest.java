@@ -39,7 +39,7 @@ class TransactionTest extends AbstractIntegrationTest {
 
   @Test
   @Transactional
-  void mapping_creation_within_transaction_test() {
+  void givenEntities_whenUsedWithinTransactionalAnnotation_thenSuccess() {
     Customer cust = sjm.findById(Customer.class, 1);
     assertNotNull(cust);
     sjm.update(cust);

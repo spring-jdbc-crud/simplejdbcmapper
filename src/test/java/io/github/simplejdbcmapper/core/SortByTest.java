@@ -10,14 +10,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 class SortByTest extends AbstractIntegrationTest {
 
   @Test
-  void SortBy_success_test() {
+  void givenValidInputs_whenSortByConstructed_thenSuccess() {
     Assertions.assertDoesNotThrow(() -> new SortBy("someProperty"));
     Assertions.assertDoesNotThrow(() -> new SortBy("someProperty", "ASC"));
     Assertions.assertDoesNotThrow(() -> new SortBy("someProperty", "DESC"));
   }
 
   @Test
-  void SortBy_failure_test() {
+  void givenInvalidInputs_whenSortByConstructed_thenIllegalArgumentException() {
     Exception exception =
         Assertions.assertThrows(
             IllegalArgumentException.class,

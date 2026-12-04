@@ -20,7 +20,7 @@ class NonDefaultNamingModelTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void findById_Test() {
+  void givenNonDefaultNamingEntity_whenFindById_thenSuccess() {
     NonDefaultNamingProduct prod = sjm.findById(NonDefaultNamingProduct.class, 1);
 
     assertEquals(1, prod.getId());
@@ -34,7 +34,7 @@ class NonDefaultNamingModelTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findAll_Test() {
+  void givenNonDefaultNamingEntity_whenFindAll_thenSuccess() {
     List<NonDefaultNamingProduct> list = sjm.findAll(NonDefaultNamingProduct.class);
 
     NonDefaultNamingProduct prod = list.get(0);
@@ -43,7 +43,7 @@ class NonDefaultNamingModelTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void insert_Test() {
+  void givenNonDefaultNamingEntity_whenInsert_thenSuccess() {
     NonDefaultNamingProduct prod = new NonDefaultNamingProduct();
     prod.setId(1005);
     prod.setProductName("hat");
@@ -60,7 +60,7 @@ class NonDefaultNamingModelTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void update_Test() {
+  void givenNonDefaultNamingEntity_whenUpdate_thenSuccess() {
     NonDefaultNamingProduct product = new NonDefaultNamingProduct();
     product.setId(1010);
     product.setProductName("hat");

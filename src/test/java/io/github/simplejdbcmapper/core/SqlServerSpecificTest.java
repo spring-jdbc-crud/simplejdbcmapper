@@ -39,7 +39,7 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void insert_TypeCheckSqlServerTest() {
+  void givenEntityWithSqlServerDbColumns_whenInsert_thenSuccess() {
     TypeCheckSqlServer iObj = new TypeCheckSqlServer();
 
     var localDateVal = LocalDate.now();
@@ -91,7 +91,7 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void update_TypeCheckSqlServerTest() {
+  void givenEntityWithSqlServerDbColumns_whenUpdate_thenSuccess() {
     TypeCheckSqlServer iObj = new TypeCheckSqlServer();
     sjm.insert(iObj);
 

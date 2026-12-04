@@ -95,19 +95,19 @@ class InsertOperation {
 <span class="fc bfc" id="L95" title="All 2 branches covered.">    if (tableMapping.hasAutoAssignProperties()) {</span>
 <span class="fc" id="L96">      PropertyMapping createdOnPropMapping = tableMapping.getCreatedOnPropertyMapping();</span>
 <span class="pc bpc" id="L97" title="1 of 4 branches missed.">      if (createdOnPropMapping != null &amp;&amp; sjmSupport.getRecordAuditedOnSupplier() != null) {</span>
-<span class="nc" id="L98">        ew.setPropertyValue(createdOnPropMapping, sjmSupport.getRecordAuditedOnSupplier().get());</span>
+<span class="fc" id="L98">        ew.setPropertyValue(createdOnPropMapping, sjmSupport.getRecordAuditedOnSupplier().get());</span>
       }
 <span class="fc" id="L100">      PropertyMapping updatedOnPropMapping = tableMapping.getUpdatedOnPropertyMapping();</span>
 <span class="pc bpc" id="L101" title="1 of 4 branches missed.">      if (updatedOnPropMapping != null &amp;&amp; sjmSupport.getRecordAuditedOnSupplier() != null) {</span>
-<span class="nc" id="L102">        ew.setPropertyValue(updatedOnPropMapping, sjmSupport.getRecordAuditedOnSupplier().get());</span>
+<span class="fc" id="L102">        ew.setPropertyValue(updatedOnPropMapping, sjmSupport.getRecordAuditedOnSupplier().get());</span>
       }
 <span class="fc" id="L104">      PropertyMapping createdByPropMapping = tableMapping.getCreatedByPropertyMapping();</span>
 <span class="pc bpc" id="L105" title="2 of 4 branches missed.">      if (createdByPropMapping != null &amp;&amp; sjmSupport.getRecordAuditedBySupplier() != null) {</span>
-<span class="nc" id="L106">        ew.setPropertyValue(createdByPropMapping, sjmSupport.getRecordAuditedBySupplier().get());</span>
+<span class="fc" id="L106">        ew.setPropertyValue(createdByPropMapping, sjmSupport.getRecordAuditedBySupplier().get());</span>
       }
 <span class="fc" id="L108">      PropertyMapping updatedByPropMapping = tableMapping.getUpdatedByPropertyMapping();</span>
 <span class="pc bpc" id="L109" title="1 of 4 branches missed.">      if (updatedByPropMapping != null &amp;&amp; sjmSupport.getRecordAuditedBySupplier() != null) {</span>
-<span class="nc" id="L110">        ew.setPropertyValue(updatedByPropMapping, sjmSupport.getRecordAuditedBySupplier().get());</span>
+<span class="fc" id="L110">        ew.setPropertyValue(updatedByPropMapping, sjmSupport.getRecordAuditedBySupplier().get());</span>
       }
 <span class="fc" id="L112">      PropertyMapping versionPropMapping = tableMapping.getVersionPropertyMapping();</span>
 <span class="fc bfc" id="L113" title="All 2 branches covered.">      if (versionPropMapping != null) {</span>
@@ -146,4 +146,4 @@ class InsertOperation {
 <span class="fc" id="L146">    return simpleJdbcInsert;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main d3f26cb91efdab9ac4ca7db968da2af0d505a1dd 2026-11-30T01:31:45</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 521049acae39db72e9f30ab48e97b279dcef372c 2026-12-04T21:41:48</div></body></html>

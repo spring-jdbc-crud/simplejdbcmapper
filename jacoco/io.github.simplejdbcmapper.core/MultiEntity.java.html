@@ -54,8 +54,8 @@ import org.springframework.util.Assert;
 
   private void checkDuplicates(Class&lt;?&gt; entityType, String tableAlias) {
 <span class="fc bfc" id="L56" title="All 2 branches covered.">    for (Map.Entry&lt;Class&lt;?&gt;, String&gt; entry : entries) {</span>
-<span class="fc bfc" id="L57" title="All 2 branches covered.">      if (entry.getValue().equals(tableAlias)) {</span>
-<span class="fc" id="L58">        throw new IllegalArgumentException(&quot;duplicate tableAlias &quot; + tableAlias);</span>
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">      if (entry.getValue().equals(tableAlias)) {</span>
+<span class="nc" id="L58">        throw new IllegalArgumentException(&quot;duplicate tableAlias &quot; + tableAlias);</span>
       }
 <span class="fc bfc" id="L60" title="All 2 branches covered.">      if (entry.getKey() == entityType) {</span>
 <span class="fc" id="L61">        throw new IllegalArgumentException(&quot;duplicate entityType &quot; + entityType);</span>
@@ -63,4 +63,4 @@ import org.springframework.util.Assert;
 <span class="fc" id="L63">    }</span>
 <span class="fc" id="L64">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main d3f26cb91efdab9ac4ca7db968da2af0d505a1dd 2026-11-30T01:31:45</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 521049acae39db72e9f30ab48e97b279dcef372c 2026-12-04T21:41:48</div></body></html>

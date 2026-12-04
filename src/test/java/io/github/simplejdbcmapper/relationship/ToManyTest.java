@@ -25,7 +25,7 @@ class ToManyTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void toMany_joinOn_validation_test() {
+  void givenInvalidRelationshipDetails_whenConstructingToManyRelationship_thenExceptions() {
     List<Order> orders = sjm.findAll(Order.class);
     List<OrderLine> orderLines = sjm.findAll(OrderLine.class);
 
@@ -67,7 +67,7 @@ class ToManyTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toMany_joinOn_propertyTypeCheck_test() {
+  void givenJoinOnPropertyTypesNotSame_whenConstructingToManyRelationship_thenException() {
     List<Order> orders = sjm.findAll(Order.class);
     List<OrderLineOrderIdInteger> orderLines = new ArrayList<>();
 
@@ -90,7 +90,7 @@ class ToManyTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toMany_populate_validation_test() {
+  void givenInvalidPopulateDetails_whenConstructingToManyRelationship_thenException() {
 
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
@@ -145,7 +145,7 @@ class ToManyTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void OrderToManyOrderLines_success() {
+  void givenValidRelationshipDetails_whenConstructingToManyRelationship_thenSuccess() {
 
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
@@ -186,7 +186,7 @@ class ToManyTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toMany_with_MultiEntityPositionSwitched_test_success() {
+  void givenMultiEntityArrayOrderIsSwitched_whenConstructingToManyRelationship_theSuccess() {
 
     // OrderLine first then Order
     MultiEntity multiEntity = new MultiEntity().add(OrderLine.class, "ol").add(Order.class, "o");
@@ -229,7 +229,7 @@ class ToManyTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toMany_withNoResultRecords_Test() {
+  void givenQueryReturnsNoResults_whenAssemblingToManyRelationship_thenStillSuccess() {
 
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
@@ -264,7 +264,8 @@ class ToManyTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void ToMany_null_entry_tests() {
+  void
+      givenResultListsThatHaveNullEntriesInRelationshipMapper_whenAssemblingToManyRelationship_thenStillSuccess() {
 
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
@@ -299,7 +300,8 @@ class ToManyTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void ToMany_NoPropertyValues_entry_tests() {
+  void
+      givenResultListsWhichHaveEntitiesWhoseValuesAreNotSetInRelationshipMapper_whenAssemblingToManyRelationship_thenStillSuccess() {
 
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
@@ -337,7 +339,7 @@ class ToManyTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void OrderToManyOrderLinesWhichHasOneProduct_success() {
+  void givenValidQueryResults_whenAssemblingToManyAndToOneRelationship_theSuccess() {
     MultiEntity multiEntity =
         new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol").add(Product.class, "p");
 

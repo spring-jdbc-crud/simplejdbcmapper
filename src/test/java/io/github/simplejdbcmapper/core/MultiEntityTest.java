@@ -15,7 +15,7 @@ class MultiEntityTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void MultiEntity_test() {
+  void givenEntityIsNull_whenMultiEntityAdd_thenException() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -23,24 +23,33 @@ class MultiEntityTest extends AbstractIntegrationTest {
               new MultiEntity().add(null, "t1");
             });
     assertTrue(exception.getMessage().contains("entityType must not be null"));
+  }
 
-    exception =
+  @Test
+  void givenTableAliasIsNull_whenMultiEntityAdd_thenException() {
+    Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
               new MultiEntity().add(Order.class, null);
             });
     assertTrue(exception.getMessage().contains("tableAlias has no value"));
+  }
 
-    exception =
+  @Test
+  void givenTableAliasIsBlank_whenMultiEntityAdd_thenException() {
+    Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
               new MultiEntity().add(Order.class, "  ");
             });
     assertTrue(exception.getMessage().contains("tableAlias has no value"));
+  }
 
-    exception =
+  @Test
+  void givenTableAliasIsNotAphaNumericOrIncludeUnderscore_whenMultiEntityAdd_thenException() {
+    Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
@@ -50,8 +59,11 @@ class MultiEntityTest extends AbstractIntegrationTest {
         exception
             .getMessage()
             .contains("tableAlias should be alphanumberic and can include underscore"));
+  }
 
-    exception =
+  @Test
+  void givenTableAliasStartsWithNumber_whenMultiEntityAdd_thenException() {
+    Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
@@ -59,18 +71,24 @@ class MultiEntityTest extends AbstractIntegrationTest {
             });
     assertTrue(
         exception.getMessage().contains("tableAlias should start with an alphabet or underscore"));
+  }
 
-    // no duplicate table aliases
-    exception =
+  void
+      givenMultipleEntitiesWithSameTableAlias_whenMultiEntityAdd_thenExceptionDueToDuplicationTableAlias() {
+    Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
               new MultiEntity().add(Order.class, "t1").add(OrderLine.class, "t1");
             });
     assertTrue(exception.getMessage().contains("duplicate tableAlias"));
+  }
 
+  @Test
+  void
+      givenOnlyOneEntryInMultiEntity_whenGetSqlColumns_thenExceptionIndicationThereShouldBeAtLeast2Entities() {
     MultiEntity me = new MultiEntity().add(Order.class, "t1");
-    exception =
+    Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
@@ -78,8 +96,12 @@ class MultiEntityTest extends AbstractIntegrationTest {
             });
     assertTrue(
         exception.getMessage().contains("MultiEntity should have 2 or more entities configured"));
+  }
 
-    exception =
+  @Test
+  void
+      givenMultipleEntitiesWithSameClass_whenAddMultiEntity_thenExceptionIndicationDuplicateEntityType() {
+    Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
@@ -87,7 +109,10 @@ class MultiEntityTest extends AbstractIntegrationTest {
             });
 
     assertTrue(exception.getMessage().contains("duplicate entityType"));
+  }
 
+  @Test
+  void GivenMultiEntityWithDifferentClassesAndValidTableAliases_whenMultiEntityAdd_thenSuccess() {
     assertDoesNotThrow(() -> {
       new MultiEntity().add(Order.class, "t1_").add(OrderLine.class, "_t2");
     });

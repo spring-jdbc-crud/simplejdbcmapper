@@ -14,6 +14,7 @@ import io.github.simplejdbcmapper.model.Order;
 import io.github.simplejdbcmapper.model.OrderLine;
 import io.github.simplejdbcmapper.model.Product;
 import io.github.simplejdbcmapper.model.Skill;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -25,7 +26,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void type_test() {
+  void given2RelatedEntities_whenAddingEachEntityToRelationshipMapper_thenSuccess() {
     List<OrderLine> orderLines = sjm.findAll(OrderLine.class);
     List<Product> products = sjm.findAll(Product.class);
 
@@ -37,6 +38,14 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
     assertDoesNotThrow(() -> {
       relMapper.addEntityResult(Product.class, products, "id");
     });
+  }
+
+  @Test
+  void givenARelationshipMapper_whenAddingSameEntity_thenDuplicateFailure() {
+    List<Product> products = new ArrayList<>();
+
+    RelationshipMapper relMapper = new RelationshipMapper();
+    relMapper.addEntityResult(Product.class, products, "id");
 
     Exception exception =
         Assertions.assertThrows(
@@ -48,10 +57,9 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void addEntityResult_test() {
+  void givenARelationshipMapper_whenAddingNullEntityToRelationshipMapper_thenException() {
     RelationshipMapper relMapper = new RelationshipMapper();
-    List<OrderLine> orderLines = sjm.findAll(OrderLine.class);
-
+    List<OrderLine> orderLines = new ArrayList<>();
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -59,16 +67,25 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
               relMapper.addEntityResult(null, orderLines, "id");
             });
     assertTrue(exception.getMessage().contains("entityType must not be null"));
+  }
 
-    exception =
+  @Test
+  void givenARelationshipMapper_whenAddingNullListToRelationshipMapper_thenException() {
+    RelationshipMapper relMapper = new RelationshipMapper();
+    Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
               relMapper.addEntityResult(OrderLine.class, null, "id");
             });
     assertTrue(exception.getMessage().contains("list must not be null"));
+  }
 
-    exception =
+  @Test
+  void givenARelationshipMapper_whenAddingNullIdToRelationshipMapper_thenException() {
+    RelationshipMapper relMapper = new RelationshipMapper();
+    List<OrderLine> orderLines = new ArrayList<>();
+    Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
@@ -78,7 +95,8 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void assemble_success_test() {
+  void
+      givenAMultiEntityAndARelationship_whenAssemblingRelationshipWithRelationshipMapper_thenSuccess() {
     MultiEntity multiEntity =
         new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol").add(Product.class, "p");
 
@@ -113,7 +131,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void assemble_validation_test() {
+  void givenARelationshipMapper_whenValidating_thenAppropriateExceptionsAreThrown() {
     MultiEntity multiEntity =
         new MultiEntity()
             .add(Order.class, "o")
@@ -212,7 +230,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void idPropertyName_test() {
+  void givenARelationshipMapper_whenTryingToGetPropertyIdOfAnEntityNotInItsResults_thenException() {
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
     String sql =

@@ -24,7 +24,7 @@ class CachingTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void findByIdCache_test() {
+  void GivenFindByIdCache_WhenFindByIdWithSameAndDifferentClasses_ThenCacheCountIsAccurate() {
     FindOperation fo = TestUtils.getFindOperation(sjm);
     SimpleCache<Class<?>, String> cache = TestUtils.getFindByIdSqlCache(fo);
     cache.clear();
@@ -40,7 +40,7 @@ class CachingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void insertCache_test() {
+  void GivenInsertCache_WhenInsertWithSameAndDifferentClasses_ThenCacheCountIsAccurate() {
     InsertOperation io = TestUtils.getInsertOperation(sjm);
     SimpleCache<Class<?>, SimpleJdbcInsert> cache = TestUtils.getInsertSqlCache(io);
     cache.clear();
@@ -71,7 +71,7 @@ class CachingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void updateCache_test() {
+  void GivenUpdateCache_WhenUpdateWithSameAndDifferentClasses_ThenCacheCountIsAccurate() {
     UpdateOperation uo = TestUtils.getUpdateOperation(sjm);
     SimpleCache<Class<?>, SqlAndParams> cache = TestUtils.getUpdateSqlCache(uo);
     cache.clear();
@@ -108,7 +108,8 @@ class CachingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void updateSpecificPropertiesCache_test() {
+  void
+      GivenUpdateSpecificPropertiesCache_WhenUpdateWithSameAndDifferentProperties_TheCacheCountIsAccurate() {
     UpdateOperation uo = TestUtils.getUpdateOperation(sjm);
     SimpleCache<String, SqlAndParams> cache = TestUtils.getUpdateSpecificPropertiesSqlCache(uo);
     cache.clear();
@@ -150,7 +151,8 @@ class CachingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void sqlColumnsCache_test() {
+  void
+      GivenColumnsCache_WhenGettingSqlColumnsWithSameAndDifferentClasses_ThenCacheCountIsAccurate() {
     SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(sjm);
     SqlColumnsProvider scp = TestUtils.getSqlColumnsProvider(sjms);
 
@@ -171,7 +173,8 @@ class CachingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void sqlColumnsAliasCache_test() {
+  void
+      GivenSqlColumnsAliasCache_WhenGettingSqlColumnsWithSameAndDiffentClassesWithSameAndDifferentAliases_ThenCacheCountIsAccurate() {
     SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(sjm);
     SqlColumnsProvider scp = TestUtils.getSqlColumnsProvider(sjms);
     SimpleCache<String, String> cache = TestUtils.getSqlColumnsAliasCache(scp);
@@ -194,7 +197,8 @@ class CachingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void deleteSqlCache_test() {
+  void
+      GivenDeleteCache_WhenDeletingWithClassOrIdWithSameAndDifferentClasses_ThenCacheCountIsAccurate() {
     DeleteOperation dop = TestUtils.getDeleteOperation(sjm);
     SimpleCache<Class<?>, String> cache = TestUtils.getDeleteSqlCache(dop);
     cache.clear();
@@ -217,7 +221,8 @@ class CachingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void tableMappingCache_test() {
+  void
+      GivenTableMappingCache_WhenCrudOperationsWithSameAndDifferentClasses_ThenCacheCountIsAccurate() {
     SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(sjm);
     TableMappingProvider tmpr = TestUtils.getTableMappingProvider(sjms);
     SimpleCache<Class<?>, TableMapping> cache = TestUtils.getTableMappingCache(tmpr);
@@ -258,7 +263,7 @@ class CachingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void Cache_common_test() {
+  void GivenSimpleCache_WhenPutAndRemove_ThenCacheCountIsAccurate() {
     // cache capacity 2
     SimpleCache<String, String> cache = new SimpleCache<>(2);
     cache.put("key1", "value1");

@@ -19,7 +19,7 @@ class RelationshipMapperExtractorTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void resultSetExtractor_plus_multientity_processing_test() {
+  void givenMultiEnties_whenUsingResultSetExtractor_thenExtractionOfEachEntityIsAccurate() {
 
     MultiEntity multiEntity =
         new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol").add(Product.class, "p");
@@ -45,6 +45,30 @@ class RelationshipMapperExtractorTest extends AbstractIntegrationTest {
     assertEquals("order last col", orders.get(0).getLastMappedCol());
     assertEquals("orderline last col", orderLines.get(0).getLastMappedCol());
     assertEquals("product last col", products.get(0).getLastMappedCol());
+  }
+
+  @Test
+  void givenMultiEnties_whenUsingResultSetExtractor_thenEachEntityListIsUniqueById() {
+
+    MultiEntity multiEntity =
+        new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol").add(Product.class, "p");
+
+    String sql =
+        """
+        SELECT %s
+        FROM orders o
+        LEFT JOIN order_line ol ON  o.id = ol.order_id
+        LEFT JOIN product p ON ol.product_id = p.id
+        WHERE o.id <= 4
+        """
+            .formatted(sjm.getSqlColumns(multiEntity));
+
+    RelationshipMapper relationshipMapper =
+        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+
+    List<Order> orders = relationshipMapper.getList(Order.class);
+    List<OrderLine> orderLines = relationshipMapper.getList(OrderLine.class);
+    List<Product> products = relationshipMapper.getList(Product.class);
 
     // check extractor only returns unique ids.
     Set<Long> seen = new HashSet<>();

@@ -23,7 +23,7 @@ class ToManyThroughTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void toManythrough_through_validation_test() {
+  void givenInvalidThroughDetails_whenConstructingToManyThrough_thenException() {
     List<Employee> employees = sjm.findAll(Employee.class);
     List<Skill> skills = sjm.findAll(Skill.class);
     List<EmployeeSkill> employeeSkillList = sjm.findAll(EmployeeSkill.class);
@@ -101,7 +101,7 @@ class ToManyThroughTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toManythrough_setProperty_validation_test() {
+  void givenInvalidPopulateDetails_whenConstructingToManyThrough_thenException() {
     List<Employee> employees = sjm.findAll(Employee.class);
     List<Skill> skills = sjm.findAll(Skill.class);
     List<EmployeeSkill> employeeSkillList = sjm.findAll(EmployeeSkill.class);
@@ -135,7 +135,7 @@ class ToManyThroughTest extends AbstractIntegrationTest {
             });
     assertTrue(exception.getMessage().contains("Invalid argument. Property name"));
 
-    // type mismatch ie property exits but of different type
+    // type mismatch ie property last name exits but its not a list
     exception =
         Assertions.assertThrows(
             Exception.class,
@@ -150,7 +150,7 @@ class ToManyThroughTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void employeeToManySkillsThroughIntermediateTable_success() {
+  void givenValidDetails_whenConstructingToManyThrough_thenSuccess() {
 
     MultiEntity multiEntity =
         new MultiEntity()
@@ -194,7 +194,7 @@ class ToManyThroughTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toManyThrough_null_entries_test() {
+  void givenResultListsThatHaveNullEntries_whenAssemblingToManyThrough_thenStillSuccess() {
 
     MultiEntity multiEntity =
         new MultiEntity()
@@ -237,7 +237,8 @@ class ToManyThroughTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void ToManyThrough_no_propertyValues_entry_test() {
+  void
+      givenResultListsWhichHaveEntriesThatAreNotInitialized_whenAssemblingToManyThrough_thenStillSuccess() {
 
     MultiEntity multiEntity =
         new MultiEntity()
@@ -279,7 +280,7 @@ class ToManyThroughTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void ToManyThrough_NoRecords_test() {
+  void givenQueryThatReturnsEmptyList_whenAssemblingToManyThrough_thenStillSuccess() {
 
     MultiEntity multiEntity =
         new MultiEntity()
@@ -323,7 +324,8 @@ class ToManyThroughTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toManyThrough_typeMismatch_Employee_Id_TO_EmployeeSkill_employeeId_test() {
+  void
+      givenTypeMismatchBetweenMainObjIdAndThroughObjCorrespondingForeignKey_whenConstructingToManyThrough_thenException() {
     MultiEntity multiEntity =
         new MultiEntity()
             .add(Employee.class, "emp")
@@ -361,7 +363,8 @@ class ToManyThroughTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toManyThrough_typeMismatch_Skill_Id_TO_EmployeeSkill_skillId_test() {
+  void
+      givenTypeMismatchBetweenRelatedObjIdAndThroughObjCorrespondingForeignKey_whenConstructingToManyThrough_thenException() {
     MultiEntity multiEntity =
         new MultiEntity()
             .add(Employee.class, "emp")

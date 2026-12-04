@@ -32,7 +32,7 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void getBeanFriendlySqlColumns_test() {
+  void givenEntityWithNonDefaultNaming_whenUsingGetBeanFriendlySqlColumns_thenSuccess() {
     NonDefaultNamingProduct p = new NonDefaultNamingProduct();
     p.setId(9812);
     p.setProductName("test9812");
@@ -64,7 +64,8 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void getBeanFriendlySqlColumns_withTableAlias_test() {
+  void
+      givenEntityWithNonDefaultNaming_whenUsingGetBeanFriendlySqlColumnsWithTableAlias_thenSuccess() {
     NonDefaultNamingProduct p = new NonDefaultNamingProduct();
     p.setId(9900);
     p.setProductName("test9900");
@@ -96,7 +97,7 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void getBeanFriendlySqlColumns_IllegalArgs_test() {
+  void givenSomeInvalidValues_whenGetBeanFriendlySqlColumns_thenException() {
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
@@ -122,7 +123,7 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void getSqlColumns_test() {
+  void givenAnEntity_whenUsingGetSqlColumns_thenSuccessfull() {
     NonDefaultNamingProduct p = new NonDefaultNamingProduct();
     p.setId(5461);
     p.setProductName("test5461");
@@ -157,7 +158,7 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void getSqlColumns_IllegalArgs_test() {
+  void givenSomeInvalidValues_whenGetSqlColumns_thenException() {
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
@@ -183,7 +184,7 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void getSqlColumns_withTableAlias_test() {
+  void givenAnEntity_whenUsingGetSqlColumnsWithAlias_thenSuccessfull() {
     NonDefaultNamingProduct p = new NonDefaultNamingProduct();
     p.setId(7190);
     p.setProductName("test7190");
@@ -218,7 +219,8 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void setRecordAuditedBySupplier_resetting_failure() {
+  void
+      givenSjmWithRecordAuditedBySupplierConfigured_whenResettingAuditedBySupplier_thenException() {
     SimpleJdbcMapper m = new SimpleJdbcMapper(dataSource);
     Supplier<String> supplier = () -> "tester";
     m.setRecordAuditedBySupplier(supplier);
@@ -230,7 +232,8 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void setRecordAuditedOnSupplier_resetting_failure() {
+  void
+      givenSjmWithRecordAuditedOnSupplierConfigured_whenResettingAuditedOnSupplier_thenException() {
     SimpleJdbcMapper m = new SimpleJdbcMapper(dataSource);
     Supplier<LocalDateTime> supplier = LocalDateTime::now;
     m.setRecordAuditedOnSupplier(supplier);
@@ -242,7 +245,7 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void setConversionService_resetting_failure() {
+  void givenSjmWithConversionServiceConfigured_whenResettingConversionService_thenException() {
     SimpleJdbcMapper m = new SimpleJdbcMapper(dataSource);
     DefaultConversionService dcs = new DefaultConversionService();
     m.setConversionService(dcs);
@@ -254,7 +257,7 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void getSchemaName_test() {
+  void givenSjmConfiguredWithSchemaName_whenGetSchemaName_thenSchemaNameAccurate() {
     if (profile.contains("oracle")) {
       SimpleJdbcMapper sjm1 = new SimpleJdbcMapper(dataSource, "schema1");
       assertEquals("schema1", sjm1.getSchemaName());
@@ -262,7 +265,7 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void getCatalogName_test() {
+  void givenSjmConfiguredWithCatalogName_whenGetCatalogName_thenCatalogNameAccurate() {
     if (profile.contains("mysql")) {
       SimpleJdbcMapper sjm1 = new SimpleJdbcMapper(dataSource, null, "schema1");
       assertEquals("schema1", sjm1.getCatalogName());
@@ -270,33 +273,35 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void getFullyQualifiedTableName_test() {
+  void
+      givenEntityConfiguredWithCatalogSchemaAndTable_whenGetFullyQualifiedTableName_thenFullyQualifiedNameIsAccurate() {
     assertEquals(
         "CATALOG1.SCHEMA2.company", sjm.getFullyQualifiedTableName(FullyQualifiedTableName.class));
   }
 
   @Test
-  void getConversionService_test() {
+  void givenSjm_whenGetConversionService_thenAlwaysReturnsTheConversionService() {
     SimpleJdbcMapper sjm1 = new SimpleJdbcMapper(dataSource);
     assertNotNull(sjm1.getConversionService());
   }
 
   @Test
-  void getNamedParameterJdbcTemplate_test() {
+  void givenSjm_whenGetNameParameterJdbcTEmplate_thenAlwayReturnTheNamedParameterJdbcTemplate() {
     assertNotNull(sjm.getNamedParameterJdbcTemplate());
   }
 
   @Test
-  void getPropertyToColumnMappings_Test() {
+  void
+      givenSjm_whenGetPropertyToColumnMappingsIsInvokedWithAnEntity_thenReturnsAMapWithPropertyAndDbColumnNames() {
     Map<String, String> map = sjm.getPropertyToColumnMappings(Product.class);
     assertEquals(10, map.size());
     assertTrue(map.containsKey("cost"));
   }
 
-  // Order of tests causing problem. Address it another day. It works when run on
-  // its own
+  // Commented out since this can only be run on its own and not with
+  // other tests due to test ordering. Address later
   // @Test
-  void close_Test() {
+  void givenSimpleJdbcMapper_whenSjmIsClosed_thenAllSjmReferencesAreSetToNull() {
     sjm.close();
     assertNull(TestUtils.getSimpleJdbcMapperSupport(sjm));
     assertNull(TestUtils.getFindOperation(sjm));

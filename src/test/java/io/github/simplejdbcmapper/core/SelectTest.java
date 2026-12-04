@@ -59,7 +59,6 @@ public class SelectTest extends AbstractIntegrationTest {
 
     Assertions.assertThrows(
         IllegalArgumentException.class,
-        
         () -> {
           sjm.select(Product.class).hint("  ");
         });

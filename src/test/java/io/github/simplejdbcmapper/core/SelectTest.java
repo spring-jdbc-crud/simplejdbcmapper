@@ -20,7 +20,7 @@ public class SelectTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void select_constructor_failure() {
+  void givenANullOrEmptySqlString_whenConstructing_thenIllegalArgumentException() {
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
@@ -35,7 +35,7 @@ public class SelectTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void select_clause_failure() {
+  void givenANullOrEmptyClauses_whenInvokingClauses_thenIllegalArgumentException() {
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
@@ -50,7 +50,7 @@ public class SelectTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void select_hint_failure() {
+  void givenNullOrEmptyHint_whenInvokingHint_theIllegalArgumentException() {
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
@@ -59,13 +59,14 @@ public class SelectTest extends AbstractIntegrationTest {
 
     Assertions.assertThrows(
         IllegalArgumentException.class,
+        
         () -> {
           sjm.select(Product.class).hint("  ");
         });
   }
 
   @Test
-  void select_hint_success() {
+  void givenAHint_whenSelectWithClauses_thenStringHasHintsPlacedAccurately() {
     String sql =
         sjm.select(Product.class)
             .hint("/*+ INDEX(product_idx) */")
@@ -76,7 +77,7 @@ public class SelectTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void select_mutliEntity_success() {
+  void givenMultiEntityAndClauses_whenSelectWithClauses_thenSqlIsAccurate() {
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
     String sql =
@@ -104,7 +105,7 @@ public class SelectTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void select_singleEntity_success() {
+  void givenSingleEntityAndClauses_whenSelectWithClauses_thenSqlIsAccurate() {
     String sql = sjm.select(Product.class).clauses("FROM product WHERE id = ?");
 
     List<Product> products =
@@ -114,7 +115,7 @@ public class SelectTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void select_singleEntityAlias_success() {
+  void givenSingleEntityWithAliasAndClauses_whenSelectWithClauses_thenSqlIsAccurate() {
     String sql = sjm.select(Product.class, "p").clauses("FROM product p WHERE id = ?");
 
     Assertions.assertDoesNotThrow(

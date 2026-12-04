@@ -6,8 +6,8 @@ import io.github.simplejdbcmapper.annotation.Table;
 import java.sql.Types;
 import java.time.OffsetDateTime;
 
-@Table(name = "id_sqltype_overridden")
-public class IdSqlTypeOverridden {
+@Table(name = "id_offsetdatetime")
+public class ModelWithIdOffsetDateTime {
 
   @Id
   @Column(sqlType = Types.TIMESTAMP_WITH_TIMEZONE)

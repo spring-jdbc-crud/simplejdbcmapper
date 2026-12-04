@@ -10,7 +10,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest
 class ResultSetProcessingTypeTest extends AbstractIntegrationTest {
   @Test
-  void resultSetProcessingType_fromClass_Test() {
+  void
+      givenJavaType_whenGettingCorrespondingResultSetProcessingType_thenResultSetProprocessingTypeIsAccurate() {
 
     assertEquals(
         ResultSetProcessingType.STRING,

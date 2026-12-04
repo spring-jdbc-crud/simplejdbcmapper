@@ -25,7 +25,7 @@ class ToOneTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void toOne_joinOn_validation_test() {
+  void givenInvalidJoinOnDetails_whenConstructingToOne_thenExceptions() {
     List<OrderLine> orderLines = sjm.findAll(OrderLine.class);
     List<Product> products = sjm.findAll(Product.class);
 
@@ -67,7 +67,7 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toOne_joinOn_propertyTypeCheck_test() {
+  void givenJoinOnPropertyTypesNotSame_whenConstructingToOne_thenExceptions() {
     User user1 = new User();
     user1.setId(1);
     user1.setName("user1");
@@ -100,7 +100,7 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toOne_setProperty_validation_test() {
+  void givenInvalidPopulateDetails_whenConstructingToOne_thenExceptions() {
     List<OrderLine> orderLines = sjm.findAll(OrderLine.class);
     List<Product> products = sjm.findAll(Product.class);
 
@@ -138,7 +138,7 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toOne_UserProfile_both_way_test() {
+  void givenValidDetails_whenConstructionToOneInEitherDirection_thenSuccess() {
     User user1 = new User();
     user1.setId(1);
     user1.setName("user1");
@@ -195,7 +195,7 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toOne_NullEntry_test() {
+  void givenEntityResultListsThatHaveNullEntries_whenAssemblingToOne_thenStillSuccess() {
     User user1 = new User();
     user1.setId(1);
     user1.setName("user1");
@@ -250,7 +250,7 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toOne_PopulatePropertyExistsButWrongType_test() {
+  void givenPopulatePropertyExistsButOfWrongType_whenConstuctingToOne_thenException() {
     User user1 = new User();
     user1.setId(1);
     user1.setName("user1");
@@ -284,7 +284,7 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toOne_PropertyNull_test() {
+  void givenEntityResultListsWhichHaveUnInitializedEntities_whenAssemblingToOne_thenStillSuccess() {
     User user1 = new User();
     user1.setId(1);
     user1.setName("user1");
@@ -336,7 +336,7 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toOne_integration_test() {
+  void givenValidDetails_whenAssemblingToOneFromQuery_thenSuccess() {
     MultiEntity multiEntity = new MultiEntity().add(OrderLine.class, "ol").add(Product.class, "p");
 
     String sql =
@@ -365,7 +365,7 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toOne_withMultiEntityPositionSwitched_test() {
+  void givenMultiEntityArrayOrderIsSwitched_whenConstructingToOne_thenSuccess() {
     // Product first then Orderline
     MultiEntity multiEntity = new MultiEntity().add(Product.class, "p").add(OrderLine.class, "ol");
 
@@ -395,7 +395,7 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toOne_NoResults_test() {
+  void givenQueryReturnsNoResults_whenAssemblingToManyRelationship_thenStillSuccess() {
     MultiEntity multiEntity = new MultiEntity().add(OrderLine.class, "ol").add(Product.class, "p");
 
     String sql =

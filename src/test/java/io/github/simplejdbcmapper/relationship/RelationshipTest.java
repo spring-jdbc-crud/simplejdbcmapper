@@ -22,7 +22,7 @@ class RelationshipTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void relationship_type_test() {
+  void givenCreatingToOneRelationShip_whenTypeEntityIsNull_thenException() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -33,7 +33,7 @@ class RelationshipTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toOne_invalidProperty_test() {
+  void givenCreatingToOneRelationship_whenJoinOnOrPopulatePropertiesDoNotExist_thenException() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -63,7 +63,8 @@ class RelationshipTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toOne_relatedObj_test() {
+  void
+      givenToOneRelationship_whenInvalidAssignmentOfRelatedObj_thenExceptionsThrownAppropriately() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -102,7 +103,7 @@ class RelationshipTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toMany_invalidProperty_test() {
+  void givenCreatingToManyRelationship_whenJoinOnOrPopulatePropertiesDoNotExist_thenException() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -132,7 +133,8 @@ class RelationshipTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toMany_relatedObj_test() {
+  void
+      givenToManyRelationship_whenInvalidAssignmentOfRelatedObj_thenExceptionsThrownAppropriately() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -171,7 +173,7 @@ class RelationshipTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void toManyThrough_intermediateType_test() {
+  void givenToManyThroughRelationship_whenThroughTypeEntityIsNull_thenException() {
     List<Employee> employees = sjm.findAll(Employee.class);
     List<Skill> skills = sjm.findAll(Skill.class);
     List<EmployeeSkill> employeeSkillList = sjm.findAll(EmployeeSkill.class);
@@ -190,13 +192,26 @@ class RelationshipTest extends AbstractIntegrationTest {
                   .through(null, "employeeId", "skillId");
             });
     assertTrue(exception.getMessage().contains("throughType must not be null"));
+  }
+
+  @Test
+  void
+      givenToManyThroughRelationship_whenAssemblingARelationshipForAnEntityNotPartOfTheQueryResults_thenException() {
+    List<Employee> employees = sjm.findAll(Employee.class);
+    List<Skill> skills = sjm.findAll(Skill.class);
+    List<EmployeeSkill> employeeSkillList = sjm.findAll(EmployeeSkill.class);
+
+    RelationshipMapper relMapper = new RelationshipMapper();
+    relMapper.addEntityResult(Employee.class, employees, "id");
+    relMapper.addEntityResult(Skill.class, skills, "id");
+    relMapper.addEntityResult(EmployeeSkill.class, employeeSkillList, "id");
 
     Relationship empToManySkill =
         Relationship.type(Employee.class)
             .toMany(Skill.class)
             .through(Order.class, "employeeId", "skillId")
             .populate("skills");
-    exception =
+    Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {

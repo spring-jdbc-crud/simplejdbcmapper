@@ -45,7 +45,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void GivenTableAnnotationMissing_WhenMapping_ThenThrowAnnotationException() {
+  void givenTableAnnotationMissing_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -56,7 +56,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenTableDoesNotExistInDb_WhenAnyCrud_ThenThrowException() {
+  void givenTableDoesNotExistInDb_whenAnyCrud_thenException() {
     Assertions.assertThrows(
         Exception.class,
         () -> {
@@ -65,7 +65,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenTableAnnotationNameIsBlank_WhenMapping_ThenThrowAnnotationExeception() {
+  void givenTableAnnotationNameIsBlank_whenMapping_thenAnnotationExeception() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -77,7 +77,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenTableAnnotationNameHasWhitespace_WhenMapping_ThenThrowAnnotationException() {
+  void givenTableAnnotationNameHasWhitespace_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -91,7 +91,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenColumnAnnotationNameIsBlank_WhenMapping_ThenThrowAnnotationException() {
+  void givenColumnAnnotationNameIsBlank_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -103,7 +103,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenColumnAnnotationNameHasWhitespace_WhenMapping_ThenThrowAnnotationException() {
+  void givenColumnAnnotationNameHasWhitespace_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -117,7 +117,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenIdAnnotationMissing_WhenMapping_ThenThrowAnnotationException() {
+  void givenIdAnnotationMissing_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -128,7 +128,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenIdColumnNameDoesNotExistInTable_WhenAnyCrud_ThenThrowException() {
+  void givenIdColumnNameDoesNotExistInTable_whenAnyCrud_thenException() {
     Assertions.assertThrows(
         Exception.class,
         () -> {
@@ -137,7 +137,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenColumnNameDoesNotExistInTable_WhenAnyCrud_ThenThrowException() {
+  void givenColumnNameDoesNotExistInTable_whenAnyCrud_thenException() {
     Assertions.assertThrows(
         Exception.class,
         () -> {
@@ -146,7 +146,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenMultipleIdAnnotations_WhenMapping_ThenThrowAnnotationException() {
+  void givenMultipleIdAnnotations_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -157,7 +157,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenMultipleVersionAnnotations_WhenMapping_ThenThrowAnnotationException() {
+  void givenMultipleVersionAnnotations_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -168,7 +168,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenMultipleCreatedOnAnnotations_WhenMapping_ThenThrowAnnotationException() {
+  void givenMultipleCreatedOnAnnotations_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -179,7 +179,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenMultipleCreatedByAnnotations_WhenMapping_ThenThrowAnnotationException() {
+  void givenMultipleCreatedByAnnotations_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -190,7 +190,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenMultipleUpdatedOnAnnotations_WhenMapping_ThenThrowAnnotationException() {
+  void givenMultipleUpdatedOnAnnotations_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -201,7 +201,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenMultipleUpdatedByAnnotations_WhenMapping_ThenThrowAnnotationException() {
+  void givenMultipleUpdatedByAnnotations_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -212,8 +212,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void
-      GivenIdPropertyWithConflictingAnnotationsIdAndVersion_WhenMapping_ThenThrowAnnotationException() {
+  void givenIdPropertyWithConflictingAnnotationsIdAndVersion_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -225,7 +224,7 @@ class AnnotationTest extends AbstractIntegrationTest {
 
   @Test
   void
-      GivenPropertyWithConflictingAnnotationsCreatedOnAndUpdatedOn_WhenMapping_ThenThrowAnnotationException() {
+      givenPropertyWithConflictingAnnotationsCreatedOnAndUpdatedOn_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -237,7 +236,7 @@ class AnnotationTest extends AbstractIntegrationTest {
 
   @Test
   void
-      GivenPropertyWithConflictingAnnotationsCreatedByAndUpdatedBy_WhenMapping_TheyThrowAnnotationException() {
+      givenPropertyWithConflictingAnnotationsCreatedByAndUpdatedBy_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -248,7 +247,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenAnnotationVersionPropertyNotInteger_WhenMapping_ThrowAnnotationException() {
+  void givenAnnotationVersionPropertyNotInteger_whenMapping_thenAnnotationException() {
     Exception exception =
         Assertions.assertThrows(
             AnnotationException.class,
@@ -259,7 +258,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenIdPropertyIsPrimitive_WhenMapping_ThenThrowAnnotationException() {
+  void givenIdPropertyIsPrimitive_whenMapping_thenAnnotationException() {
     var person = new PersonWithPrimitiveId();
     person.setLastName("john");
     person.setFirstName("doe");
@@ -278,7 +277,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenPrimitivePropertyWhichHasColumnAnnotation_WhenMapping_ThenThrowAnnotationException() {
+  void givenPrimitivePropertyWhichHasColumnAnnotation_whenMapping_thenAnnotationException() {
 
     var person = new PersonPrimitivePropertyWhichHasColumnAnnotation();
     person.setLastName("john");
@@ -299,8 +298,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void
-      GivenPrimitivePropertyWhichHasCreatedByAnnotation_WhenMapping_ThenThrowAnnotationException() {
+  void givenPrimitivePropertyWhichHasCreatedByAnnotation_whenMapping_thenAnnotationException() {
     var person = new PersonPropertyPrimitiveWithCreatedByAnnotation();
     person.setLastName("john");
     person.setFirstName("doe");
@@ -320,7 +318,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenAnnotatedJavaTypeBlob_WhenMapping_ThenThrowAnnotatedException() {
+  void givenAnnotatedJavaTypeBlob_whenMapping_thenAnnotatedException() {
     var obj = new JavaBlobTypePropertyWhichIsAnnotated();
     Exception exception =
         Assertions.assertThrows(
@@ -332,7 +330,7 @@ class AnnotationTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenAnnotatedJavaTypeClob_WhenMapping_ThenThrowAnnotatedException() {
+  void givenAnnotatedJavaTypeClob_whenMapping_thenAnnotatedException() {
     var obj = new JavaClobTypePropertyWhichIsAnnotated();
     Exception exception =
         Assertions.assertThrows(
@@ -345,7 +343,7 @@ class AnnotationTest extends AbstractIntegrationTest {
 
   @Test
   void
-      GivenStringPropertySqlTypeOverriddenByLONGVARCHAR_WhenMapping_ThenMappingSqlTypeSetToLONGVARCHAR() {
+      givenStringPropertySqlTypeOverriddenByLONGVARCHAR_whenMapping_thenMappingSqlTypeSetToLONGVARCHAR() {
     if (profile.contains("postgres")) {
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
       TableMapping tm = sjmSupport.getTableMapping(TypeCheckPostgres.class);

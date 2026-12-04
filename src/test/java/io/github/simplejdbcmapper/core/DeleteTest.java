@@ -16,7 +16,7 @@ class DeleteTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void GivenAnExistingObjInDb_WhenDeleteByObject_TheDeleteSuccessfull() {
+  void givenAnExistingObjInDb_whenDeleteByObject_thenDeleteSuccessfull() {
     Product product = sjm.findById(Product.class, 4);
     int cnt = sjm.delete(product);
     assertEquals(1, cnt);
@@ -26,7 +26,7 @@ class DeleteTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenNullObj_WhenDeleting_ThenThrowsIllegalArgumentException() {
+  void givenNullObj_whenDeleting_thenIllegalArgumentException() {
     Exception exception =
         Assertions.assertThrows(
             IllegalArgumentException.class,
@@ -37,7 +37,7 @@ class DeleteTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenAnExistingObjectsId_WhenDeletingThatObjWithId_ThenDeleteSuccessfull() {
+  void givenAnExistingObjectsId_whenDeletingThatObjWithId_thenDeleteSuccessfull() {
     int cnt = sjm.deleteById(Product.class, 5);
     assertEquals(1, cnt);
 
@@ -46,7 +46,7 @@ class DeleteTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GiveAnNullId_WhenDeletingObjWithNullId_ThenDeleteCountIsZero() {
+  void GiveAnNullId_whenDeletingObjWithNullId_thenDeleteCountIsZero() {
     int cnt = sjm.deleteById(Product.class, null);
     assertEquals(0, cnt);
   }

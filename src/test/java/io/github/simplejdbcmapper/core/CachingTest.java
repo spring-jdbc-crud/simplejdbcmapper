@@ -24,7 +24,7 @@ class CachingTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void GivenFindByIdCache_WhenFindByIdWithSameAndDifferentClasses_ThenCacheCountIsAccurate() {
+  void givenFindByIdCache_whenFindByIdWithSameAndDifferentClasses_thenCacheCountIsAccurate() {
     FindOperation fo = TestUtils.getFindOperation(sjm);
     SimpleCache<Class<?>, String> cache = TestUtils.getFindByIdSqlCache(fo);
     cache.clear();
@@ -40,7 +40,7 @@ class CachingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenInsertCache_WhenInsertWithSameAndDifferentClasses_ThenCacheCountIsAccurate() {
+  void givenInsertCache_whenInsertWithSameAndDifferentClasses_thenCacheCountIsAccurate() {
     InsertOperation io = TestUtils.getInsertOperation(sjm);
     SimpleCache<Class<?>, SimpleJdbcInsert> cache = TestUtils.getInsertSqlCache(io);
     cache.clear();
@@ -71,7 +71,7 @@ class CachingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenUpdateCache_WhenUpdateWithSameAndDifferentClasses_ThenCacheCountIsAccurate() {
+  void givenUpdateCache_whenUpdateWithSameAndDifferentClasses_thenCacheCountIsAccurate() {
     UpdateOperation uo = TestUtils.getUpdateOperation(sjm);
     SimpleCache<Class<?>, SqlAndParams> cache = TestUtils.getUpdateSqlCache(uo);
     cache.clear();
@@ -109,7 +109,7 @@ class CachingTest extends AbstractIntegrationTest {
 
   @Test
   void
-      GivenUpdateSpecificPropertiesCache_WhenUpdateWithSameAndDifferentProperties_TheCacheCountIsAccurate() {
+      givenUpdateSpecificPropertiesCache_whenUpdateWithSameAndDifferentProperties_TheCacheCountIsAccurate() {
     UpdateOperation uo = TestUtils.getUpdateOperation(sjm);
     SimpleCache<String, SqlAndParams> cache = TestUtils.getUpdateSpecificPropertiesSqlCache(uo);
     cache.clear();
@@ -152,7 +152,7 @@ class CachingTest extends AbstractIntegrationTest {
 
   @Test
   void
-      GivenColumnsCache_WhenGettingSqlColumnsWithSameAndDifferentClasses_ThenCacheCountIsAccurate() {
+      givenColumnsCache_whenGettingSqlColumnsWithSameAndDifferentClasses_thenCacheCountIsAccurate() {
     SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(sjm);
     SqlColumnsProvider scp = TestUtils.getSqlColumnsProvider(sjms);
 
@@ -174,7 +174,7 @@ class CachingTest extends AbstractIntegrationTest {
 
   @Test
   void
-      GivenSqlColumnsAliasCache_WhenGettingSqlColumnsWithSameAndDiffentClassesWithSameAndDifferentAliases_ThenCacheCountIsAccurate() {
+      givenSqlColumnsAliasCache_whenGettingSqlColumnsWithSameAndDiffentClassesWithSameAndDifferentAliases_thenCacheCountIsAccurate() {
     SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(sjm);
     SqlColumnsProvider scp = TestUtils.getSqlColumnsProvider(sjms);
     SimpleCache<String, String> cache = TestUtils.getSqlColumnsAliasCache(scp);
@@ -198,7 +198,7 @@ class CachingTest extends AbstractIntegrationTest {
 
   @Test
   void
-      GivenDeleteCache_WhenDeletingWithClassOrIdWithSameAndDifferentClasses_ThenCacheCountIsAccurate() {
+      givenDeleteCache_whenDeletingWithClassOrIdWithSameAndDifferentClasses_thenCacheCountIsAccurate() {
     DeleteOperation dop = TestUtils.getDeleteOperation(sjm);
     SimpleCache<Class<?>, String> cache = TestUtils.getDeleteSqlCache(dop);
     cache.clear();
@@ -222,7 +222,7 @@ class CachingTest extends AbstractIntegrationTest {
 
   @Test
   void
-      GivenTableMappingCache_WhenCrudOperationsWithSameAndDifferentClasses_ThenCacheCountIsAccurate() {
+      givenTableMappingCache_whenCrudOperationsWithSameAndDifferentClasses_thenCacheCountIsAccurate() {
     SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(sjm);
     TableMappingProvider tmpr = TestUtils.getTableMappingProvider(sjms);
     SimpleCache<Class<?>, TableMapping> cache = TestUtils.getTableMappingCache(tmpr);
@@ -263,7 +263,7 @@ class CachingTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenSimpleCache_WhenPutAndRemove_ThenCacheCountIsAccurate() {
+  void givenSimpleCache_whenPutAndRemove_thenCacheCountIsAccurate() {
     // cache capacity 2
     SimpleCache<String, String> cache = new SimpleCache<>(2);
     cache.put("key1", "value1");

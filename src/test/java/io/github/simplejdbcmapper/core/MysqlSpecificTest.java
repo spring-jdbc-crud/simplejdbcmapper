@@ -39,7 +39,7 @@ class MysqlSpecificTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void insert_TypeCheckMysqlTest() {
+  void givenMysqlSpecificDbColumns_whenInsert_thenSuccess() {
     TypeCheckMysql iObj = new TypeCheckMysql();
 
     var localDateVal = LocalDate.now();
@@ -100,7 +100,7 @@ class MysqlSpecificTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void update_TypeCheckMysqlTest() {
+  void givenMysqlSpecificDbColumns_whenUpdate_thenSuccess() {
     TypeCheckMysql iObj = new TypeCheckMysql();
     sjm.insert(iObj);
     TypeCheckMysql uObj = sjm.findById(TypeCheckMysql.class, iObj.getId());

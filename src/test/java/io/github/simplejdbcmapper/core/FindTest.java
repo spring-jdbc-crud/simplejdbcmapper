@@ -30,7 +30,7 @@ class FindTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void findById_Test() {
+  void givenId_whenFindById_thenFindSuccessfull() {
     Order order = sjm.findById(Order.class, 1);
 
     assertNotNull(order.getId());
@@ -43,14 +43,14 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findById_idNull_Test() {
+  void givenNullId_whenFindById_thenReturnedObjectIsNull() {
     Order order = sjm.findById(Order.class, null);
 
     assertNull(order);
   }
 
   @Test
-  void findById_databaseView_Test() {
+  void givenExistingDbObjId_whenFindByIdFromView_thenObjectFound() {
     PersonView pv = sjm.findById(PersonView.class, "person101");
 
     assertNotNull(pv.getPersonId());
@@ -59,7 +59,7 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findAll_Test() {
+  void givenAClass_whenFindAll_thenAllRecordsFound() {
     List<Order> orders = sjm.findAll(Order.class);
     assertTrue(orders.size() >= 2);
 
@@ -70,7 +70,7 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findAll_WithOrderBy_success_Test() {
+  void givenAClass_whenFindAllOrderedByDifferentSortAndColumns_thenAllRecordsCorrectlySorted() {
     List<Order> orders = sjm.findAll(Order.class, new SortBy("status"));
     assertTrue(orders.size() >= 2);
     for (int idx = 0; idx < orders.size(); idx++) {
@@ -115,7 +115,7 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findAll_WithOrderBy_failure_Test() {
+  void givenANonExistantSortProperty_whenFindAll_thenThrowIllegalArgumentException() {
     SortBy sb = new SortBy("xyz");
     Exception exception =
         Assertions.assertThrows(
@@ -127,13 +127,13 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findByPropertyValue_sucess_Test() {
+  void givenAPropertyNameAndValue_whenFindByPropertyValue_thenSuccess() {
     List<OrderLine> orderLines = sjm.findByPropertyValue(OrderLine.class, "orderId", 1);
     assertEquals(2, orderLines.size());
   }
 
   @Test
-  void findByPropertyValue_OrderBy_success_Test() {
+  void givenASortProperty_whenFindByPropertyValue_thenSuccess() {
     List<OrderLine> orderLines =
         sjm.findByPropertyValue(OrderLine.class, "orderId", 1, new SortBy("productId"));
     assertEquals(2, orderLines.size());
@@ -149,7 +149,7 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findByPropertyValue_WithOrderBy_failure_Test() {
+  void givenANonExistantSortProperty_whenFindByPropertyValue_thenIllegalArgmentException() {
     SortBy sortBy = new SortBy("xyz");
     Exception exception =
         Assertions.assertThrows(
@@ -161,7 +161,7 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findByPropertyValue_nullPropertyName_Test() {
+  void givenANullPropertyName_whenFindByPropertyValue_ThenIllegalArgumentException() {
     Exception exception =
         Assertions.assertThrows(
             IllegalArgumentException.class,
@@ -172,7 +172,7 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findByPropertyValue_nullClazz_Test() {
+  void giveANullClass_whenFindByPropertyValue_thenIllegalArgumentException() {
     Exception exception =
         Assertions.assertThrows(
             IllegalArgumentException.class,
@@ -183,13 +183,13 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findByPropertyValue_nullPropertyValue_Test() {
+  void givenANullPropertyValue_whenFindByPropertyValue_thenNoRecordsReturned() {
     List<Customer> list = sjm.findByPropertyValue(Customer.class, "firstName", null);
     assertEquals(1, list.size());
   }
 
   @Test
-  void findByPropertyValue_InvalidProperty_Test() {
+  void givenNonExistantProperty_whenFindByPropertyValue_thenMapperException() {
     Exception exception =
         Assertions.assertThrows(
             MapperException.class,
@@ -200,14 +200,14 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findByPropertyValues_success_Test() {
+  void givenArrayOfPropertyValues_whenFindByPropertyValues_thenSuccess() {
     Integer[] orderIds = {1, 2, 3};
     List<Order> orders = sjm.findByPropertyValues(Order.class, "id", Arrays.asList(orderIds));
     assertEquals(3, orders.size());
   }
 
   @Test
-  void findByPropertyValues_withSortBy_success_Test() {
+  void givenDifferentSortPropertyAndDirection_whenGetPropertyValues_thenSuccess() {
     Integer[] orderIds = {1, 2, 3};
     List<Order> orders =
         sjm.findByPropertyValues(
@@ -225,7 +225,7 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findByPropertyValues_WithOrderBy_failure_Test() {
+  void givenNonExistantSortProperty_whenFindByPropertyValues_thenMapperException() {
     Integer[] orderIds = {1, 2, 3};
     SortBy sb1 = new SortBy("id");
     SortBy sb2 = new SortBy("xyz");
@@ -240,7 +240,7 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findByPropertyValues_nullPropertyName_Test() {
+  void giveNullPropertyName_whenFindByPropertyValues_thenIllegalArgumentException() {
     Set<Integer> set = new HashSet<>();
     Exception exception =
         Assertions.assertThrows(
@@ -252,7 +252,7 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findByPropertyValues_nullPropertyValues_Test() {
+  void givenNullForPropertyValuesArray_whenFindByPropertyValues_thenIllegalArgumentException() {
     Exception exception =
         Assertions.assertThrows(
             IllegalArgumentException.class,
@@ -263,14 +263,15 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findByPropertyValues_emptyPropertyValues_Test() {
+  void givenEmptyPropertyValuesArray_whenFindByPropertyValues_thenNoRecordsReturned() {
     List<OrderLine> lines =
         sjm.findByPropertyValues(OrderLine.class, "orderId", new ArrayList<Integer>());
     assertEquals(0, lines.size());
   }
 
   @Test
-  void findByPropertyValues_ofWhichSomeAreNull_Test() {
+  void
+      givenPropertyValuesArrayWhichHaveSomeNulls_whenFindByPropertyValues_thenReturnsAppropriateRecords() {
     String[] descriptions = {null, "some description", null};
     List<Product> products =
         sjm.findByPropertyValues(
@@ -281,7 +282,8 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findByPropertyValues_ofWhichHasOnlyNull_Test() {
+  void
+      givePropertyValuesArrayWithOnlyOneValueWhichIsNull_whenFindByPropertyValues_thenNoRecordsReturned() {
     String[] descriptions = {null};
     List<Product> products =
         sjm.findByPropertyValues(Product.class, "description", Arrays.asList(descriptions));
@@ -289,7 +291,7 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void findByPropertyValuesInvalidProperty_Test() {
+  void givenNonExistantPropertyName_whenFindByPropertyValues_thenMapperExeption() {
     Integer[] orderIds = {1, 2, 3};
 
     List<Integer> list = Arrays.asList(orderIds);
@@ -303,7 +305,7 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void find_ConvertorMissing_Test() {
+  void givenConvertorMissingForJavaPropertyType_whenGetMapping_thenMapperException() {
     Exception exception =
         Assertions.assertThrows(
             MapperException.class,
@@ -314,7 +316,7 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void find_noDefaultConstructor_Test() {
+  void givenClassWithNoDefaultConstructor_whenGetMapping_thenMapperException() {
     Exception exception =
         Assertions.assertThrows(
             MapperException.class,
@@ -325,7 +327,8 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void find_typeMismatch_Test() {
+  void
+      givenAPropertyWhoseJavaTypeDoesNotMatchDatabaseColumnType_whenFindById_thenMapperException() {
     Exception exception =
         Assertions.assertThrows(
             MapperException.class,

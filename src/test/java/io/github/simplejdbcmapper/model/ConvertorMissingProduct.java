@@ -8,6 +8,7 @@ import io.github.simplejdbcmapper.annotation.Table;
 public class ConvertorMissingProduct {
   @Id private Integer id;
 
+  // There is no converter for char[]
   @Column private char[] name;
 
   public Integer getId() {

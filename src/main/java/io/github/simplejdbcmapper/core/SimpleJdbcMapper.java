@@ -257,8 +257,10 @@ public final class SimpleJdbcMapper {
    * retrieve the data from the query ResultSet.
    *
    * <pre>
-   *    {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class<?> entityType)} or
+   *    {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class<?> entityType)}
    *    {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class<?> entityType, String tableAlias)}
+   *    {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#getSqlColumns(Class<?> entityType)}
+   *    {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#getSqlColumns(Class<?> entityType, String tableAlias)}
    * </pre>
    *
    * <p>It will handle the cases where the column to property mappings do not follow the underscore
@@ -463,9 +465,9 @@ public final class SimpleJdbcMapper {
   /**
    * The ResultSetExtractor for multiple entities. The results are returned in {@link
    * io.github.simplejdbcmapper.relationship.RelationshipMapper}. It expects the sql to be generated
-   * using {@link #select(MultiEntity)}. The sql columns need to be in a specific order since it
-   * uses position indexes to retrieve the data from the query ResultSet. <b>Do not modify the
-   * generated sql columns from the select() method.</b>.
+   * using {@link #select(MultiEntity)} or {@link #getSqlColumns(MultiEntity)}. The sql columns need
+   * to be in a specific order since it uses position indexes to retrieve the data from the query
+   * ResultSet. <b>Do not modify the generated sql columns from the select() method.</b>.
    *
    * <p><b>ResultSetExtractor ALWAYS deduplicates</b>.When the query ResultSet is processed, a
    * result list is created for each entity that is unique by Id so that RelationshipMapper can

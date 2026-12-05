@@ -51,8 +51,9 @@
     <li class="sidebar-header-2"><a href="#blob-clob-mapping">BLOB CLOB mapping</a></li>
     <li class="sidebar-header-2"><a href="#enum-mapping">Enum mapping</a></li>
     <li class="sidebar-header-2"><a href="#configuration-for-auto-assigning-createdby-updateby-createdon-updatedon">Configuration for auto assigning @CreatedBy, @UpdateBy, @CreatedOn, @UpdatedOn</a></li>
-    <li class="sidebar-header-2"><a href="#accessing-jdbcclient-jdbctemplate">Accessing JdbcClient JdbcTemplate</a></li>
+    <li class="sidebar-header-2"><a href="#accessing-jdbctemplate-jdbcclient">Accessing JdbcTemplate JdbcClient</a></li>
     <li class="sidebar-header-2"><a href="#custom-converters">Custom converters</a></li>
+    <li class="sidebar-header-2"><a href="#sonarqube-s2077-issue">SonarQube s2077 issue</a></li>
     <li class="sidebar-header-2"><a href="#logging">Logging</a></li>
     <li class="sidebar-header-2"><a href="#limitations">Limitations</a></li>
     <li class="sidebar-header-2"><a href="#upgrading-to-2x-from-1x">Upgrading to 2.x from 1.x</a></li>
@@ -63,13 +64,11 @@
 <p>A small library that simplifies Spring JdbcTemplate CRUD operations and relationship queries by making them less verbose.  </p>
 <p>Just by using three annotations @Table, @Id and @Column on the models used with JdbcTemplate, you get single line CRUD and an API to assemble relationships from your SQL queries. Since you have access to JdbcTemplate all its features are also available to you.</p>
 <p><strong>New Feature Alert:</strong> <a href="#assembling-relationships-from-sql-queries">Relationships can be assembled from your  SQL queries.</a></p>
-
 <p>
 	<a href="https://github.com/spring-jdbc-crud/simplejdbcmapper">Github</a> |
 	<a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/index.html">Javadoc</a> |
 	<a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper">Demo Application</a>
-</p>	
-
+</p>
 <h2 id="features"><a class="header-link" href="#features"></a>Features</h2>
 <ol class="list">
 <li>One liners for CRUD. All it takes is to use the 3 annotations @Table, @Id and @Column.</li>
@@ -77,6 +76,7 @@
 <li>Simple configuration similar to JdbcTemplate/JdbClient configuration.</li>
 <li>No need to write custom row mappers for your queries by using the library&#39;s EntityRowMapper.</li>
 <li>Manage your transactions using Spring as the library uses JdbcTemplate for all database interactions.</li>
+<li>The library has a specific feature set; CRUD and assembling relationships. For everything else use JdbcTemplate/JdbcClient. For example, queries with aggregations/projections use JdbcTemplate/JdbcClient with Spring&#39;s SimplePropertyRowMapper.</li>
 <li>To view the SQL use Spring logging (See <a href="#logging">logging</a>).</li>
 <li>Tests are run against PostgreSQL, MySQL, Oracle, SQLServer. Should work with other databases.
 <a href="https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml"><img src="https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI simplejdbcmapper"></a></li>
@@ -152,15 +152,15 @@
  sjm.deleteById(Product.class, <span class="hljs-number">5</span>);
  
  <span class="hljs-comment">// Custom query</span>
- String sql = sjm.select(Product.class).clauses(<span class="hljs-string1">&quot;FROM product WHERE sku = ?&quot;</span>)
+ String sql = <span class="hljs-string1">&quot;SELECT %s FROM product WHERE sku = ?&quot;</span>.formatted(sjm.getSqlColumns(Product.class));
  <span class="hljs-comment">// Use Spring&#x27;s JdbcTemplate and library&#x27;s EntityRowMapper to get the results for the above sql</span>
  List&lt;Product&gt; products = sjm.getJdbcTemplate().query(sql, sjm.entityRowMapper(Product.class), <span class="hljs-string1">&quot;someSku&quot;</span>);
  
- <span class="hljs-comment">// Accessing the underlying JdbcClient, JdbcTemplate and NamedParameterJdbcTemplate. </span>
- JdbcClient jdbcClient = sjm.getJdbcClient();
+ <span class="hljs-comment">// Accessing the underlying JdbcTemplate and NamedParameterJdbcTemplate, JdbcClient. </span>
  JdbcTemplate jdbcTemplate = sjm.getJdbcTemplate();
  NamedParameterJdbcTemplate namedParameterJdbcTemplate = sjm.getNamedParameterJdbcTemplate();
- 
+ JdbcClient jdbcClient = sjm.getJdbcClient();
+
  <span class="hljs-comment">// See relationships section on how to assemble relationships from your SQL queries.</span>
  
  <span class="hljs-comment">// Thats all folks. Happy coding!!!</span></code></pre><h2 id="jdk-and-spring-version-requirements"><a class="header-link" href="#jdk-and-spring-version-requirements"></a>JDK and Spring version requirements</h2>
@@ -169,7 +169,7 @@
 <h2 id="spring-bean-configuration-for-simplejdbcmapper"><a class="header-link" href="#spring-bean-configuration-for-simplejdbcmapper"></a>Spring bean configuration for SimpleJdbcMapper</h2>
 <p>SimpleJdbcMapper should always be prepared in a Spring application context and given to services as a bean reference. It maintains state for example it caches insert/update SQL etc.</p>
 <p><strong>Note: An instance of SimpleJdbcMapper is thread safe once configured.</strong></p>
-<p>Examples for different databases below. Depending on the versions of springboot/database/driver, there could be some differences to the properties. The properties are same as datasource properties used to configure Spring JdbcClient/JdbcTemplate.</p>
+<p>Examples for different databases below. Depending on the versions of springboot/database/driver, there could be some differences to the properties. The properties are same as datasource properties used to configure Spring JdbcTemplate.</p>
 <p><strong>PostgreSQL</strong></p>
 <pre class="hljs"><code># application.properties
 spring.datasource.jdbc-url=jdbc:postgresql:<span class="hljs-comment">//HOST:PORT/SCHEMA_NAME</span>
@@ -186,8 +186,10 @@ spring.datasource.driver-<span class="hljs-class"><span class="hljs-keyword">cla
   }
 
  <span class="hljs-meta">@Bean</span>
-  <span class="hljs-keyword">public</span> SimpleJdbcMapper simpleJdbcMapper(DataSource dataSource) {
-    <span class="hljs-keyword">return</span> new SimpleJdbcMapper(dataSource, SCHEMA_NAME);
+  <span class="hljs-keyword">public</span> SimpleJdbcMapper simpleJdbcMapper(DataSource dataSource) {  
+    <span class="hljs-keyword">return</span> new SimpleJdbcMapper(dataSource);
+    <span class="hljs-comment">// or </span>
+    <span class="hljs-comment">//return new SimpleJdbcMapper(dataSource, SCHEMA_NAME);</span>
   }
   </code></pre><p><strong>MySQL</strong></p>
 <pre class="hljs"><code># application.properties
@@ -206,7 +208,9 @@ spring.datasource.driver-<span class="hljs-class"><span class="hljs-keyword">cla
 
  <span class="hljs-meta">@Bean</span>
   <span class="hljs-keyword">public</span> SimpleJdbcMapper simpleJdbcMapper(DataSource dataSource) {
-    <span class="hljs-keyword">return</span> new SimpleJdbcMapper(dataSource, <span class="hljs-literal">null</span>, DATABASE_NAME); <span class="hljs-comment">// For mysql, database is synonymous with catalog</span>
+    <span class="hljs-keyword">return</span> new SimpleJdbcMapper(dataSource);
+    <span class="hljs-comment">// or </span>
+    <span class="hljs-comment">// return new SimpleJdbcMapper(dataSource, null, DATABASE_NAME); // For mysql, database is synonymous with catalog</span>
   }
 </code></pre><p><strong>Oracle</strong></p>
 <pre class="hljs"><code># application.properties
@@ -225,7 +229,9 @@ spring.datasource.driver-<span class="hljs-class"><span class="hljs-keyword">cla
   
  <span class="hljs-meta">@Bean</span>
   <span class="hljs-keyword">public</span> SimpleJdbcMapper simpleJdbcMapper(DataSource dataSource) {   
-   <span class="hljs-keyword">return</span> new SimpleJdbcMapper(dataSource, SCHEMA_NAME);
+    <span class="hljs-keyword">return</span> new SimpleJdbcMapper(dataSource);
+   <span class="hljs-comment">// or </span>
+   <span class="hljs-comment">//return new SimpleJdbcMapper(dataSource, SCHEMA_NAME);</span>
   }
 </code></pre><p><strong>SQLServer</strong></p>
 <pre class="hljs"><code># application.properties
@@ -244,7 +250,10 @@ spring.datasource.driver-<span class="hljs-class"><span class="hljs-keyword">cla
   
  <span class="hljs-meta">@Bean</span>
   <span class="hljs-keyword">public</span> SimpleJdbcMapper simpleJdbcMapper(DataSource dataSource) {
-    <span class="hljs-keyword">return</span> new SimpleJdbcMapper(dataSource, SCHEMA_NAME);
+    <span class="hljs-keyword">return</span> new SimpleJdbcMapper(dataSource);
+    <span class="hljs-comment">// or </span>
+    <span class="hljs-comment">//return new SimpleJdbcMapper(dataSource, SCHEMA_NAME);</span>
+    <span class="hljs-comment">//return new SimpleJdbcMapper(dataSource, CATALOG_NAME, SCHEMA_NAME);</span>
   }
   </code></pre><h2 id="annotations"><a class="header-link" href="#annotations"></a>Annotations</h2>
 <p>Using the 3 annotations @Table, @Id and @Column you get single line CRUD and also will be able to assemble relationships from SQL queries. Other annotations are for audit fields and optimistic locking.</p>
@@ -370,6 +379,8 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
 }</code></pre><h2 id="assembling-relationships-from-sql-queries"><a class="header-link" href="#assembling-relationships-from-sql-queries"></a>Assembling relationships from SQL queries</h2>
 <p>An implementation of the relationship examples below and other features of the library are available in the <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper">Demo Application</a>. It has an embedded h2 database with tables populated. There is no configuration required and is simple to install and run.  </p>
 <p><strong>No hidden queries are issued to assemble relationships by the library.</strong></p>
+<p>When constructing the SQL <strong>always</strong> use the library methods <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity)">getSqlColumns()</a> or <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity)">select()</a> to get the columns for the SELECT statement.</p>
+<p>If you are using SonarQube for static code analysis in your project, you will need to use <strong>select().clauses()</strong> when constructing the SQL string. See <a href="#sonarqube-s2077-issue">SonarQube s2077 issue</a>.</p>
 <h3 id="1tomany-relationship"><a class="header-link" href="#1tomany-relationship"></a>1.ToMany relationship:</h3>
 <ul class="list">
 <li><p>Order has many OrderLine</p>
@@ -383,42 +394,39 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
      Order.class     | orders     | &quot;o&quot;
      OrderLine.class | order_line | &quot;ol&quot;
   */</span>
-  MultiEntity multiEntity = new MultiEntity().add(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;o&quot;</span>).add(OrderLine.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;ol&quot;</span>);
+  MultiEntity multiEntity = new MultiEntity().add(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;o&quot;</span>)
+                                             .add(OrderLine.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;ol&quot;</span>);
   
-  <span class="hljs-comment">// Using java text blocks for clauses makes the queries more readable.</span>
-  String sql = sjm.select(multiEntity)
-                  .clauses(
-                     <span class="hljs-string1">&quot;&quot;</span>&quot;
-                       FROM orders o
-                       LEFT JOIN order_line ol <span class="hljs-keyword">ON</span> o.id = ol.order_id
-                       WHERE o.total_amount &gt;= ?
-                       <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> o.order_date <span class="hljs-keyword">DESC</span>, ol.id
-                     <span class="hljs-string1">&quot;&quot;</span>&quot;);
+  <span class="hljs-comment">// Using java text blocks makes the queries more readable.</span>
+  String sql = <span class="hljs-string1">&quot;&quot;</span>&quot;
+                 SELECT %s
+                 FROM orders o
+                 LEFT JOIN order_line ol <span class="hljs-keyword">ON</span> o.id = ol.order_id
+                 WHERE o.total_amount &gt;= ?
+                 <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> o.order_date <span class="hljs-keyword">DESC</span>, ol.id
+               <span class="hljs-string1">&quot;&quot;</span>&quot;.formatted(sjm.getSqlColumns(multiEntity));
                       
    <span class="hljs-comment">// Use JdbcTemplate with the library&#x27;s ResultSetExtractor to execute the query. RelationshipMapper holds the query results.</span>
-   RelationshipMapper relationshipMapper = sjm.getJdbcTemplate().<span class="hljs-keyword">query</span>(sql, sjm.resultSetExtractor(multiEntity), someAmount); 
+   RelationshipMapper relationshipMapper = sjm.getJdbcTemplate()
+                                              .<span class="hljs-keyword">query</span>(sql, sjm.resultSetExtractor(multiEntity), someAmount); 
    
    <span class="hljs-comment">// Define the toMany relationship between Order and OrderLine.</span>
    <span class="hljs-comment">// A Relationship is thread safe. Generally you would want to define it once for example as a &#x27;static final&#x27; variable </span>
    <span class="hljs-comment">// and use it where ever appropriate (the demo application has an example of this).</span>
    <span class="hljs-comment">// In these examples relationships are defined as local variables for clarity.</span>
-   Relationship orderToManyOrderLine = Relationship.<span class="hljs-keyword">type</span>(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>).toMany(OrderLine.<span class="hljs-keyword">class</span>).joinOn(<span class="hljs-string1">&quot;id&quot;</span>, <span class="hljs-string1">&quot;orderId&quot;</span>).populate(<span class="hljs-string1">&quot;orderLines&quot;</span>);
+   Relationship orderToManyOrderLine = Relationship.<span class="hljs-keyword">type</span>(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>)
+                                                   .toMany(OrderLine.<span class="hljs-keyword">class</span>)
+                                                   .joinOn(<span class="hljs-string1">&quot;id&quot;</span>, <span class="hljs-string1">&quot;orderId&quot;</span>)
+                                                   .populate(<span class="hljs-string1">&quot;orderLines&quot;</span>);
 
    <span class="hljs-comment">// Assemble the relationship from the query results. getList() returns the orders</span>
-   <span class="hljs-keyword">List</span>&lt;<span class="hljs-keyword">Order</span>&gt; orders = relationshipMapper.assemble(orderToManyOrderLine).getList(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>);
-  </code></pre><ol class="list">
-<li>The <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#resultSetExtractor%28io.github.simplejdbcmapper.core.MultiEntity%29">ResultSetExtractor</a> expects columns to be in a specific order since it uses position indexes to retrieve data from the ResultSet. **Do not modify the sql columns ** returned from the select() method.</li>
+   <span class="hljs-keyword">List</span>&lt;<span class="hljs-keyword">Order</span>&gt; orders = relationshipMapper.assemble(orderToManyOrderLine)
+                                          .getList(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>);</code></pre><ol class="list">
+<li>The <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#resultSetExtractor%28io.github.simplejdbcmapper.core.MultiEntity%29">ResultSetExtractor</a> expects columns to be in a specific order since it uses position indexes to retrieve data from the ResultSet. <strong>Do not modify the sql columns</strong> returned from the <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity)">getSqlColumns()</a> or <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity)">select()</a> methods.</li>
 <li><a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/RelationshipMapper.html">RelationshipMapper</a> holds the query results and works with the information provided by the Relationship to assemble the relationship tree. No hidden queries are issued to assemble relationships.   </li>
-<li>A <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/Relationship.html">Relationship</a> is thread safe. This allows you to define a relationship once (for example as a &#39;static final&#39; constant variable) and use it with different query results which have the same relationship.</li>
-<li>Constructing the SQL queries as shown below will get flagged by static code analysis platforms (SonarQube etc) as an issue.  Since the code dynamically constructs or concatenates SQL queries, these platforms will flag it as an SQL injection risk (even though the SQL columns are generated from mapping information and not user provided values). To avoid this you have to use select().clauses() as the example above.</li>
+<li>A <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/Relationship.html">Relationship</a> is thread safe. This allows you to define a relationship once for example as a &#39;static final&#39; variable and use it with different query results which have the same relationship.</li>
 </ol>
-<pre class="hljs"><code><span class="hljs-built_in">String</span> sql = <span class="hljs-string1">&quot;&quot;&quot;
-      SELECT %s
-      FROM orders o
-      LEFT JOIN order_line ol ON  o.id = ol.order_id
-      WHERE o.total_amount &gt;= ?
-      ORDER BY o.order_date DESC, ol.id
-   &quot;&quot;&quot;</span>.formatted(sjm.getSqlColumns(multiEntity));</code></pre><h3 id="2multiple-relationships-with-one-query-toone-and-tomany"><a class="header-link" href="#2multiple-relationships-with-one-query-toone-and-tomany"></a>2.Multiple relationships with one query (toOne and toMany)</h3>
+<h3 id="2multiple-relationships-with-one-query-toone-and-tomany"><a class="header-link" href="#2multiple-relationships-with-one-query-toone-and-tomany"></a>2.Multiple relationships with one query (toOne and toMany)</h3>
 <ul class="list">
 <li>Order has many OrderLine   </li>
 <li>OrderLine has one Product</li>
@@ -426,29 +434,38 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
 <p>Note: You can assemble as many relationships as your query supports. This example is for 2 relationships.</p>
 <p>Entities: <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper/blob/main/src/main/java/io/github/springcrudsimplejdbcmapper/model/Order.java">Order</a>, <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper/blob/main/src/main/java/io/github/springcrudsimplejdbcmapper/model/OrderLine.java">OrderLine</a>, <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper/blob/main/src/main/java/io/github/springcrudsimplejdbcmapper/model/Product.java">Product</a></p>
 <pre class="hljs"><code>  <span class="hljs-comment">// Define the multiple mapped entities you want to select. Make sure the table aliases match that in query.</span>
-  MultiEntity multiEntity = new MultiEntity().add(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;o&quot;</span>).add(OrderLine.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;ol&quot;</span>).add(Product.<span class="hljs-keyword">class</span>,<span class="hljs-string1">&quot;p&quot;</span>);
-  
-  String sql = sjm.select(multiEntity)
-                  .clauses(
-                     <span class="hljs-string1">&quot;&quot;</span>&quot;
-                       FROM orders o
-                       LEFT JOIN order_line ol <span class="hljs-keyword">ON</span>  o.id = ol.order_id
-                       LEFT JOIN product p <span class="hljs-keyword">ON</span> ol.product_id = p.id
-                       WHERE o.total_amount &gt;= ? 
-                       <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> o.order_date <span class="hljs-keyword">DESC</span>, ol.id
-                     <span class="hljs-string1">&quot;&quot;</span>&quot;);
+  MultiEntity multiEntity = new MultiEntity().add(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;o&quot;</span>)
+                                             .add(OrderLine.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;ol&quot;</span>)
+                                             .add(Product.<span class="hljs-keyword">class</span>,<span class="hljs-string1">&quot;p&quot;</span>);
+                                             
+  String sql = <span class="hljs-string1">&quot;&quot;</span>&quot;
+                 SELECT %s
+                 FROM orders o
+                 LEFT JOIN order_line ol <span class="hljs-keyword">ON</span>  o.id = ol.order_id
+                 LEFT JOIN product p <span class="hljs-keyword">ON</span> ol.product_id = p.id
+                 WHERE o.total_amount &gt;= ? 
+                 <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> o.order_date <span class="hljs-keyword">DESC</span>, ol.id
+               <span class="hljs-string1">&quot;&quot;</span>&quot;.formatted(sjm.getSqlColumns(multiEntity));
 
   <span class="hljs-comment">// Use JdbcTemplate with the library&#x27;s ResultSetExtractor to execute the query. RelationshipMapper holds the query results.</span>
-  RelationshipMapper relationshipMapper = sjm.getJdbcTemplate().<span class="hljs-keyword">query</span>(sql, sjm.resultSetExtractor(multiEntity), someAmount);
+  RelationshipMapper relationshipMapper = sjm.getJdbcTemplate()
+                                             .<span class="hljs-keyword">query</span>(sql, sjm.resultSetExtractor(multiEntity), someAmount);
   
   <span class="hljs-comment">// Define the toOne relationship between OrderLine and Product.</span>
-  Relationship orderLineToOneProduct = Relationship.<span class="hljs-keyword">type</span>(OrderLine.<span class="hljs-keyword">class</span>).toOne(Product.<span class="hljs-keyword">class</span>).joinOn(<span class="hljs-string1">&quot;productId&quot;</span>, <span class="hljs-string1">&quot;id&quot;</span>).populate(<span class="hljs-string1">&quot;product&quot;</span>);
+  Relationship orderLineToOneProduct = Relationship.<span class="hljs-keyword">type</span>(OrderLine.<span class="hljs-keyword">class</span>)
+                                                   .toOne(Product.<span class="hljs-keyword">class</span>)
+                                                   .joinOn(<span class="hljs-string1">&quot;productId&quot;</span>, <span class="hljs-string1">&quot;id&quot;</span>)
+                                                   .populate(<span class="hljs-string1">&quot;product&quot;</span>);
   
   <span class="hljs-comment">// Define the toMany relationship between order and orderLine.</span>
-  Relationship orderToManyOrderLine = Relationship.<span class="hljs-keyword">type</span>(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>).toMany(OrderLine.<span class="hljs-keyword">class</span>).joinOn(<span class="hljs-string1">&quot;id&quot;</span>, <span class="hljs-string1">&quot;orderId&quot;</span>).populate(<span class="hljs-string1">&quot;orderLines&quot;</span>);
+  Relationship orderToManyOrderLine = Relationship.<span class="hljs-keyword">type</span>(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>)
+                                                  .toMany(OrderLine.<span class="hljs-keyword">class</span>)
+                                                  .joinOn(<span class="hljs-string1">&quot;id&quot;</span>, <span class="hljs-string1">&quot;orderId&quot;</span>)
+                                                  .populate(<span class="hljs-string1">&quot;orderLines&quot;</span>);
   
   <span class="hljs-comment">// Assemble the relationships. getList() returns the orders.</span>
-  <span class="hljs-keyword">List</span>&lt;<span class="hljs-keyword">Order</span>&gt; orders = relationshipMapper.assemble(orderLineToOneProduct, orderToManyOrderLine).getList(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>);</code></pre><h3 id="3tomany-relationship-through-an-intermediate-table-one-side-of-many-to-many"><a class="header-link" href="#3tomany-relationship-through-an-intermediate-table-one-side-of-many-to-many"></a>3.ToMany relationship through an intermediate table (one side of many to many)</h3>
+  <span class="hljs-keyword">List</span>&lt;<span class="hljs-keyword">Order</span>&gt; orders = relationshipMapper.assemble(orderLineToOneProduct, orderToManyOrderLine)
+                                         .getList(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>);</code></pre><h3 id="3tomany-relationship-through-an-intermediate-table-one-side-of-many-to-many"><a class="header-link" href="#3tomany-relationship-through-an-intermediate-table-one-side-of-many-to-many"></a>3.ToMany relationship through an intermediate table (one side of many to many)</h3>
 <ul class="list">
 <li><p>Employee has many Skill through intermediate table &#39;employee_skill&#39;.  </p>
 <p>Entities: <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper/blob/main/src/main/java/io/github/springcrudsimplejdbcmapper/model/Employee.java">Employee</a>, <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper/blob/main/src/main/java/io/github/springcrudsimplejdbcmapper/model/EmployeeSkill.java">EmployeeSkill</a>, <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper/blob/main/src/main/java/io/github/springcrudsimplejdbcmapper/model/Skill.java">Skill</a></p>
@@ -456,25 +473,31 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
 </ul>
 <pre class="hljs"><code>  <span class="hljs-comment">// Define the multiple mapped entities you want to select.The intermediate table employee_skill corresponds to mapped EmployeeSkill class </span>
   <span class="hljs-comment">// needs to be selected also.</span>
-  <span class="hljs-type">MultiEntity</span> multiEntity = <span class="hljs-keyword">new</span> <span class="hljs-type">MultiEntity</span>().add(<span class="hljs-type">Employee</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;emp&quot;</span>).add(<span class="hljs-type">EmployeeSkill</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;es&quot;</span>).add(<span class="hljs-type">Skill</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;s&quot;</span>);
-  
-  <span class="hljs-type">String</span> sql = sjm.select(multiEntity)
-                  .clauses(
-                     <span class="hljs-string1">&quot;&quot;&quot;
-                       FROM employee emp
-                       LEFT JOIN  employee_skill es ON emp.id = es.employee_id
-                       LEFT JOIN skill s ON es.skill_id = s.id
-                       ORDER BY emp.id, s.id
-                     &quot;&quot;&quot;</span>);
+  <span class="hljs-type">MultiEntity</span> multiEntity = <span class="hljs-keyword">new</span> <span class="hljs-type">MultiEntity</span>().add(<span class="hljs-type">Employee</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;emp&quot;</span>)
+                                             .add(<span class="hljs-type">EmployeeSkill</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;es&quot;</span>)
+                                             .add(<span class="hljs-type">Skill</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;s&quot;</span>);
+                                             
+  <span class="hljs-type">String</span> sql = <span class="hljs-string1">&quot;&quot;&quot;
+                 SELECT %s
+                 FROM employee emp
+                 LEFT JOIN  employee_skill es ON emp.id = es.employee_id
+                 LEFT JOIN skill s ON es.skill_id = s.id
+                 ORDER BY emp.id, s.id
+               &quot;&quot;&quot;</span>.formatted(sjm.getSqlColumns(multiEntity));
  
     <span class="hljs-comment">// Use JdbcTemplate with the library&#x27;s ResultSetExtractor to execute the query. RelationshipMapper holds the query results.</span>
-    <span class="hljs-type">RelationshipMapper</span> relationshipMapper = sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+    <span class="hljs-type">RelationshipMapper</span> relationshipMapper = sjm.getJdbcTemplate()
+                                               .query(sql, sjm.resultSetExtractor(multiEntity));
     
     <span class="hljs-comment">// Define the toMany relationship between Employee and Skill through the intermediate class EmployeeSkill.</span>
-    <span class="hljs-type">Relationship</span> employeeToManySkill = 
-                     <span class="hljs-type">Relationship</span>.<span class="hljs-keyword">type</span>(<span class="hljs-type">Employee</span>.<span class="hljs-keyword">class</span>).toMany(<span class="hljs-type">Skill</span>.<span class="hljs-keyword">class</span>).through(<span class="hljs-type">EmployeeSkill</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;employeeId&quot;</span>, <span class="hljs-string1">&quot;skillId&quot;</span>).populate(<span class="hljs-string1">&quot;skills&quot;</span>);
-                     
-    <span class="hljs-type">List</span>&lt;<span class="hljs-type">Employee</span>&gt; employees = relationshipMapper.assemble(employeeToManySkill).getList(<span class="hljs-type">Employee</span>.<span class="hljs-keyword">class</span>);                 </code></pre><h3 id="4using-multiple-queries-to-populate-relationships"><a class="header-link" href="#4using-multiple-queries-to-populate-relationships"></a>4.Using multiple queries to populate relationships.</h3>
+    <span class="hljs-type">Relationship</span> employeeToManySkill = <span class="hljs-type">Relationship</span>.<span class="hljs-keyword">type</span>(<span class="hljs-type">Employee</span>.<span class="hljs-keyword">class</span>)
+                                                   .toMany(<span class="hljs-type">Skill</span>.<span class="hljs-keyword">class</span>)
+                                                   .through(<span class="hljs-type">EmployeeSkill</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;employeeId&quot;</span>, <span class="hljs-string1">&quot;skillId&quot;</span>)
+                                                   .populate(<span class="hljs-string1">&quot;skills&quot;</span>);
+    
+    <span class="hljs-comment">// Assemble the relationship and getList() returns the orders</span>
+    <span class="hljs-type">List</span>&lt;<span class="hljs-type">Employee</span>&gt; employees = relationshipMapper.assemble(employeeToManySkill)
+                                                 .getList(<span class="hljs-type">Employee</span>.<span class="hljs-keyword">class</span>);                 </code></pre><h3 id="4using-multiple-queries-to-populate-relationships"><a class="header-link" href="#4using-multiple-queries-to-populate-relationships"></a>4.Using multiple queries to populate relationships.</h3>
 <p><a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/RelationshipMapper.html">RelationshipMapper</a> is agnostic of the source of the data. Results from multiple queries can be used to populate relationships. </p>
 <ul class="list">
 <li>Order paginated list       - 1st query</li>
@@ -483,52 +506,58 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
 <p>From the results of these 2 queries the relationships can be assembled.</p>
 <p>Entities: <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper/blob/main/src/main/java/io/github/springcrudsimplejdbcmapper/model/Order.java">Order</a>, <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper/blob/main/src/main/java/io/github/springcrudsimplejdbcmapper/model/OrderLine.java">OrderLine</a>, <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper/blob/main/src/main/java/io/github/springcrudsimplejdbcmapper/model/Product.java">Product</a></p>
 <pre class="hljs"><code>  <span class="hljs-comment">// The paginated query. Note the PAGINATED SYNTAX is different for different databases. Use the one for your database.</span>
- <span class="hljs-type">String</span> orderSql = sjm.select(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>)
-                      .clauses(
-                         <span class="hljs-string1">&quot;&quot;&quot;
-                           FROM orders
-                           ORDER BY orders.id
-                           OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
-                         &quot;&quot;&quot;</span>);
+ <span class="hljs-type">String</span> orderSql = <span class="hljs-string1">&quot;&quot;&quot;
+                     SELECT %s
+                     FROM orders
+                     ORDER BY orders.id
+                     OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
+                   &quot;&quot;&quot;</span>.formatted(sjm.getSqlColumns(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>));
 
   <span class="hljs-comment">// For a single entity use EntityRowMapper with JdbcTemplate to get the results.</span>
-  <span class="hljs-type">List</span>&lt;<span class="hljs-type">Order</span>&gt; orders = sjm.getJdbcTemplate().query(orderSql, sjm.entityRowMapper(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>), <span class="hljs-number">0</span>, <span class="hljs-number">10</span>);
-
-  <span class="hljs-comment">// Get the order id list</span>
-  <span class="hljs-type">List</span>&lt;<span class="hljs-type">Integer</span>&gt; orderIds = orders.stream().map(<span class="hljs-type">Order</span>::getId).toList();
+  <span class="hljs-type">List</span>&lt;<span class="hljs-type">Order</span>&gt; orders = sjm.getJdbcTemplate()
+                          .query(orderSql, sjm.entityRowMapper(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>), <span class="hljs-number">0</span>, <span class="hljs-number">10</span>);
 
   <span class="hljs-comment">// Define the multiple mapped entities you want to select for the 2nd query. Make sure the table aliases match that in query.</span>
-  <span class="hljs-type">MultiEntity</span> multiEntity = <span class="hljs-keyword">new</span> <span class="hljs-type">MultiEntity</span>().add(<span class="hljs-type">OrderLine</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;ol&quot;</span>).add(<span class="hljs-type">Product</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;p&quot;</span>);
+  <span class="hljs-type">MultiEntity</span> multiEntity = <span class="hljs-keyword">new</span> <span class="hljs-type">MultiEntity</span>().add(<span class="hljs-type">OrderLine</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;ol&quot;</span>)
+                                             .add(<span class="hljs-type">Product</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;p&quot;</span>);
   
   <span class="hljs-comment">// 2nd query. Get the corresponding OrderLine/Product for the order ids. For the IN clause we have to use a named parameter.</span>
-  <span class="hljs-type">String</span> sql = sjm.select(multiEntity)
-                  .clauses(
-                     <span class="hljs-string1">&quot;&quot;&quot;
-                       FROM order_line ol
-                       LEFT JOIN product p ON ol.product_id = p.id
-                       WHERE ol.order_id IN (:orderIds)
-                       ORDER BY ol.id
-                     &quot;&quot;&quot;</span>);
+  <span class="hljs-type">String</span> sql = <span class="hljs-string1">&quot;&quot;&quot;
+                 SELCT %s
+                 FROM order_line ol
+                 LEFT JOIN product p ON ol.product_id = p.id
+                 WHERE ol.order_id IN (:orderIds)
+                 ORDER BY ol.id
+              &quot;&quot;&quot;</span>.formatted(sjm.getSqlColumns(multiEntity));
       
-  <span class="hljs-comment">// Create the named parameter for NamedParameterJdbcTemplate</span>
-  <span class="hljs-type">MapSqlParameterSource</span> param = <span class="hljs-keyword">new</span> <span class="hljs-type">MapSqlParameterSource</span>().addValue(<span class="hljs-string1">&quot;orderIds&quot;</span>, orderIds);
+  <span class="hljs-comment">// Create the named parameter for the orderIds</span>
+  <span class="hljs-type">MapSqlParameterSource</span> param = <span class="hljs-keyword">new</span> <span class="hljs-type">MapSqlParameterSource</span>().addValue(<span class="hljs-string1">&quot;orderIds&quot;</span>, orders.stream()
+                                                                                       .map(<span class="hljs-type">Order</span>::getId)
+                                                                                       .toList());
   
-  <span class="hljs-comment">// Since its a named parameter query we need to use NamedParameterJdbcTemplate to execute the query. relationshipMapper holds query results</span>
-  <span class="hljs-type">RelationshipMapper</span> relationshipMapper = sjm.getNamedParameterJdbcTemplate().query(sql, param, sjm.resultSetExtractor(multiEntity));
+  <span class="hljs-comment">// Since query uses a named parameter we need to use NamedParameterJdbcTemplate to execute the query. relationshipMapper holds query results</span>
+  <span class="hljs-type">RelationshipMapper</span> relationshipMapper = sjm.getNamedParameterJdbcTemplate()
+                                             .query(sql, param, sjm.resultSetExtractor(multiEntity));
 
   <span class="hljs-comment">// relationshipMapper has results of OrderLine and Product from query above.</span>
   <span class="hljs-comment">// Add orders list from the first query to the relationshipMapper so that we can assemble a relationship from it.</span>
   relationshipMapper.addEntityResult(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>, orders, <span class="hljs-string1">&quot;id&quot;</span>);
 
   <span class="hljs-comment">// Define the toOne relationship between OrderLine and Product</span>
-  <span class="hljs-type">Relationship</span> orderLineToOneProduct = <span class="hljs-type">Relationship</span>.<span class="hljs-keyword">type</span>(<span class="hljs-type">OrderLine</span>.<span class="hljs-keyword">class</span>).toOne(<span class="hljs-type">Product</span>.<span class="hljs-keyword">class</span>).joinOn(<span class="hljs-string1">&quot;productId&quot;</span>, <span class="hljs-string1">&quot;id&quot;</span>).populate(<span class="hljs-string1">&quot;product&quot;</span>);
+  <span class="hljs-type">Relationship</span> orderLineToOneProduct = <span class="hljs-type">Relationship</span>.<span class="hljs-keyword">type</span>(<span class="hljs-type">OrderLine</span>.<span class="hljs-keyword">class</span>)
+                                                   .toOne(<span class="hljs-type">Product</span>.<span class="hljs-keyword">class</span>)
+                                                   .joinOn(<span class="hljs-string1">&quot;productId&quot;</span>, <span class="hljs-string1">&quot;id&quot;</span>)
+                                                   .populate(<span class="hljs-string1">&quot;product&quot;</span>);
 
   <span class="hljs-comment">// Define the toMany relationship between Order and OrderLine.</span>
-  <span class="hljs-type">Relationship</span> orderToManyOrderLine = <span class="hljs-type">Relationship</span>.<span class="hljs-keyword">type</span>(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>).toMany(<span class="hljs-type">OrderLine</span>.<span class="hljs-keyword">class</span>).joinOn(<span class="hljs-string1">&quot;id&quot;</span>, <span class="hljs-string1">&quot;orderId&quot;</span>).populate(<span class="hljs-string1">&quot;orderLines&quot;</span>);
+  <span class="hljs-type">Relationship</span> orderToManyOrderLine = <span class="hljs-type">Relationship</span>.<span class="hljs-keyword">type</span>(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>)
+                                                  .toMany(<span class="hljs-type">OrderLine</span>.<span class="hljs-keyword">class</span>)
+                                                  .joinOn(<span class="hljs-string1">&quot;id&quot;</span>, <span class="hljs-string1">&quot;orderId&quot;</span>)
+                                                  .populate(<span class="hljs-string1">&quot;orderLines&quot;</span>);
   
   <span class="hljs-comment">// Assemble the relationships and getList() returns the orders</span>
-  orders = relationshipMapper.assemble(orderLineToOneProduct, orderToManyOrderLine).getList(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>);
-   </code></pre><h2 id="blob-clob-mapping"><a class="header-link" href="#blob-clob-mapping"></a>BLOB CLOB mapping</h2>
+  orders = relationshipMapper.assemble(orderLineToOneProduct, orderToManyOrderLine)
+                             .getList(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>);</code></pre><h2 id="blob-clob-mapping"><a class="header-link" href="#blob-clob-mapping"></a>BLOB CLOB mapping</h2>
 <ul class="list">
 <li> Binary large object database columns should always be mapped to java type <strong>byte[]</strong>.<br>No other java type is supported. The &#39;sqlType&#39; attribute of the @Column annotation with the following values are considered as Binary Large Objects by SimpleJdbcMapper:<br>Types.BLOB<br>Types.ARRAY<br>Types.LONGVARBINARY<br>Types.VARBINARY  </li>
 </ul>
@@ -582,10 +611,10 @@ private String clobData;
     simpleJdbcMapper.setRecordAuditedBySupplier(() -&gt; <span class="hljs-string1">&quot;tester&quot;</span>);
     simpleJdbcMapper.setRecordAuditedOnSupplier(() -&gt; LocalDateTime.now());
     <span class="hljs-keyword">return</span> simpleJdbcMapper;
-}</code></pre><h2 id="accessing-jdbcclient-jdbctemplate"><a class="header-link" href="#accessing-jdbcclient-jdbctemplate"></a>Accessing JdbcClient JdbcTemplate</h2>
-<pre class="hljs"><code> <span class="hljs-keyword">JdbcClient </span><span class="hljs-keyword">jdbcClient </span>= sjm.getJdbcClient();
- <span class="hljs-keyword">JdbcTemplate </span><span class="hljs-keyword">jdbcTemplate </span>= sjm.getJdbcTemplate();
- NamedParameterJdbcTemplate namedParameterJdbcTemplate = sjm.getNamedParameterJdbcTemplate();</code></pre><p>There is no requirement that you have to use the underlying JdbcClient/JdbcTemplate for your SQL queries. You can create your own JdbcClient/JdbcTemplate and use it. </p>
+}</code></pre><h2 id="accessing-jdbctemplate-jdbcclient"><a class="header-link" href="#accessing-jdbctemplate-jdbcclient"></a>Accessing JdbcTemplate JdbcClient</h2>
+<pre class="hljs"><code> <span class="hljs-keyword">JdbcTemplate </span><span class="hljs-keyword">jdbcTemplate </span>= sjm.getJdbcTemplate();
+ NamedParameterJdbcTemplate namedParameterJdbcTemplate = sjm.getNamedParameterJdbcTemplate();
+ <span class="hljs-keyword">JdbcClient </span><span class="hljs-keyword">jdbcClient </span>= sjm.getJdbcClient();</code></pre><p>There is no requirement that you have to use the underlying JdbcTemplate for your SQL queries. You can create your own JdbcTemplate and use it. </p>
 <h2 id="custom-converters"><a class="header-link" href="#custom-converters"></a>Custom converters</h2>
 <p>An <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/AttributeConverter.html">AttributeConverter</a> transforms a Java type (T) into a database-compatible column representation (U) and back again.</p>
 <p>It is the responsibility of the converter writer to specify the correct java type for the corresponding database column for use by the JDBC driver. </p>
@@ -594,7 +623,25 @@ private String clobData;
 <pre class="hljs"><code><span class="hljs-meta">@Column(converter = YourImplementationOfAttributeConverter.class)</span></code></pre><p>An example of converting a Product object into json and storing it in a &#39;jsonb&#39; database column (postgres database) and reading it back:</p>
 <p>Converter: <a href="https://github.com/spring-jdbc-crud/simplejdbcmapper/blob/main/src/test/java/io/github/simplejdbcmapper/core/ProductToJsonPostgresConverter.java">ProductToJsonPostgresConverter</a><br>Entity: <a href="https://github.com/spring-jdbc-crud/simplejdbcmapper/blob/main/src/test/java/io/github/simplejdbcmapper/model/JsonbData.java">JsonbData</a>, <a href="https://github.com/spring-jdbc-crud/simplejdbcmapper/blob/main/src/test/java/io/github/simplejdbcmapper/model/Product.java">Product</a></p>
 <p>Table definition:<br>CREATE TABLE jsonb_data (<br>    id serial NOT NULL,<br>    product_json jsonb,<br>    CONSTRAINT jsonb_data_pk PRIMARY KEY (id)<br>);</p>
-<h2 id="logging"><a class="header-link" href="#logging"></a>Logging</h2>
+<h2 id="sonarqube-s2077-issue"><a class="header-link" href="#sonarqube-s2077-issue"></a>SonarQube s2077 issue</h2>
+<p>If you are using SonarQube for static code analysis, the SQL below will cause SonarQube to trigger a s2077 issue. Since the code is dynamically constructing the SQL query, SonarQube flags it as an SQL injection risk even though the SQL columns are constructed from mapping information and not user provided input.</p>
+<pre class="hljs"><code> <span class="hljs-built_in">String</span> <span class="hljs-variable">sql</span> <span class="hljs-operator">=</span> <span class="hljs-string1">&quot;SELECT %s FROM product WHERE sku = ?&quot;</span><span class="hljs-operator">.</span><span class="hljs-variable">formatted</span><span class="hljs-punctuation">(</span><span class="hljs-variable">sjm</span><span class="hljs-operator">.</span><span class="hljs-variable">getSqlColumns</span><span class="hljs-punctuation">(</span><span class="hljs-built_in">Product</span><span class="hljs-operator">.</span><span class="hljs-variable">class</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><span class="hljs-operator">;</span>
+ <span class="hljs-built_in">List</span><span class="hljs-operator">&lt;</span><span class="hljs-built_in">Product</span><span class="hljs-operator">&gt;</span> <span class="hljs-variable">products</span> <span class="hljs-operator">=</span> <span class="hljs-variable">sjm</span><span class="hljs-operator">.</span><span class="hljs-variable">getJdbcTemplate</span><span class="hljs-punctuation">(</span><span class="hljs-punctuation">)</span><span class="hljs-operator">.</span><span class="hljs-variable">query</span><span class="hljs-punctuation">(</span><span class="hljs-variable">sql</span><span class="hljs-operator">,</span> <span class="hljs-variable">sjm</span><span class="hljs-operator">.</span><span class="hljs-variable">entityRowMapper</span><span class="hljs-punctuation">(</span><span class="hljs-built_in">Product</span><span class="hljs-operator">.</span><span class="hljs-variable">class</span><span class="hljs-punctuation">)</span><span class="hljs-operator">,</span> <span class="hljs-string1">&quot;someSku&quot;</span><span class="hljs-punctuation">)</span><span class="hljs-operator">;</span></code></pre><p>To avoid the SonarQube s2077 issue, construct the SQL using <strong>select().clauses()</strong> like below. S2077 is a non-interprocedural rule which means it does not track strings across different methods.</p>
+<pre class="hljs"><code> <span class="hljs-comment">// will NOT cause issue s2077</span>
+ String sql = sjm.select(<span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Product</span>.</span></span><span class="hljs-keyword">class</span>)
+                 .clauses(<span class="hljs-string1">&quot;FROM product WHERE sku = ?&quot;</span>);
+ List&lt;Product&gt; products = sjm.get<span class="hljs-constructor">JdbcTemplate()</span>.query(sql, sjm.entity<span class="hljs-constructor">RowMapper(Product.<span class="hljs-params">class</span>)</span>, <span class="hljs-string1">&quot;someSku&quot;</span>);</code></pre><p>Relationship SQL construction will look something like below:</p>
+<pre class="hljs"><code>  MultiEntity multiEntity = <span class="hljs-keyword">new</span> MultiEntity().add(Order.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;o&quot;</span>)
+                                             .add(OrderLine.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;ol&quot;</span>);  
+  <span class="hljs-comment">// will NOT cause issue s2077</span>
+  String sql = sjm.select(multiEntity)
+                  .clauses(
+                    <span class="hljs-string1">&quot;&quot;&quot;
+                      FROM orders o
+                      LEFT JOIN order_line ol ON o.id = ol.order_id
+                      WHERE o.total_amount &gt;= ?
+                      ORDER BY o.order_date DESC, ol.id
+                   &quot;&quot;&quot;</span>);</code></pre><h2 id="logging"><a class="header-link" href="#logging"></a>Logging</h2>
 <p>Uses the same logging configurations as Spring. In application.properties:</p>
 <pre class="hljs"><code><span class="hljs-comment"># log the SQL</span>
 <span class="hljs-attr">logging.level.org.springframework.jdbc.core.JdbcTemplate</span>=TRACE
@@ -610,19 +657,19 @@ private String clobData;
 <li>Table/column names with spaces not supported (i.e no support for quoted table/column names).</li>
 <li>Primitives not supported in mappings. Use the corresponding java wrapper classes in your mappings.</li>
 </ol>
-<p>Use JdbcTemplate/JdbcClient directly to handle these cases.</p>
+<p>Use JdbcTemplate directly to handle these cases.</p>
 <h2 id="upgrading-to-2x-from-1x"><a class="header-link" href="#upgrading-to-2x-from-1x"></a>Upgrading to 2.x from 1.x</h2>
 <p>The 2.x release has removed the dependency on database table column meta-data for mapping totally.</p>
 <p>Difference from 1.x:  </p>
 <ol class="list">
 <li>SimpleJdbcMapper tries to infer the correct SQL type from the Java types but for some rare cases it cannot; mostly byte[] and database driver specific java types. In these cases explicitly declaring the SQL type is a best practice to ensure correctness, improve performance, and correctly handle NULL values. See documentation on @Column(sqlType=&quot;somesqltype&quot;) and BLOB/CLOB mapping further above on how to figure out and set the SQL type value.</li>
-<li>Since 2.x does not use the database table column meta data, it cannot provide  detailed messages on what went wrong with a mapping. Mapping issues will surface through sql errors thrown, which is similar to what happens when using JdbcTemplate/JdbcClient directly.</li>
+<li>Since 2.x does not use the database table column meta data, it cannot provide  detailed messages on what went wrong with a mapping. Mapping issues will surface through sql errors thrown, which is similar to what happens when using JdbcTemplate directly.</li>
 <li>Primitives not supported. Use corresponding java wrapper classes in your mappings</li>
 </ol>
 <p>Generally the upgrade should be straight forward since API remains the same.  </p>
 <h2 id="troubleshooting"><a class="header-link" href="#troubleshooting"></a>TroubleShooting</h2>
 <p>1.<strong>Connection issues:</strong></p>
-<p>Try to connect to the database using Spring JdbcClient or JdbcTemplate without the SimpleJdbcMapper and issue a simple query. The datasource configuration parameters are exactly the same.</p>
+<p>Try to connect to the database using Spring JdbcTemplate without the SimpleJdbcMapper and issue a simple query. The datasource configuration parameters are exactly the same.</p>
 <pre class="hljs"><code></code></pre>      </div>
     </div>
   </div>

@@ -19,7 +19,8 @@ class RelationshipMapperExtractorTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
-  void givenMultiEnties_whenUsingResultSetExtractor_thenExtractionOfEachEntityIsAccurate() {
+  void
+      givenMultiEntity_whenUsingResultSetExtractor_thenExtractionUsingEntityRowMapperAndItsOffsetIsAccurate() {
 
     MultiEntity multiEntity =
         new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol").add(Product.class, "p");
@@ -48,7 +49,7 @@ class RelationshipMapperExtractorTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenMultiEnties_whenUsingResultSetExtractor_thenEachEntityListIsUniqueById() {
+  void givenMultiEntity_whenUsingResultSetExtractor_thenEachEntityListIsUniqueById() {
 
     MultiEntity multiEntity =
         new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol").add(Product.class, "p");

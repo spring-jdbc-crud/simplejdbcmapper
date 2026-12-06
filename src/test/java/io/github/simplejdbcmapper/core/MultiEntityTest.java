@@ -112,7 +112,7 @@ class MultiEntityTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void GivenMultiEntityWithDifferentClassesAndValidTableAliases_whenMultiEntityAdd_thenSuccess() {
+  void givenMultiEntityWithDifferentClassesAndValidTableAliases_whenMultiEntityAdd_thenSuccess() {
     assertDoesNotThrow(() -> {
       new MultiEntity().add(Order.class, "t1_").add(OrderLine.class, "_t2");
     });

@@ -11,9 +11,10 @@ import com.tngtech.archunit.library.dependencies.SliceAssignment;
 import com.tngtech.archunit.library.dependencies.SliceIdentifier;
 import org.junit.jupiter.api.Test;
 
-class ArchitectureCycleTest extends AbstractIntegrationTest {
+class ArchitectureCycleTest {
   @Test
-  void packagesShouldBeFreeOfCycles() {
+  void
+      givenAllPackagesOfLibrary_whenImplementingLibraryFeatures_thenThereShouldNotBeAnyCyclicalDependenciesBetweenThePackages() {
     JavaClasses importedClasses =
         new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
@@ -27,7 +28,8 @@ class ArchitectureCycleTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void classesShouldBeFreeOfCycles() {
+  void
+      givenAllClassesOfTheLibraryExcludingRelationshipInnerClasses_whenImplementingLibraryFeatures_thenThereShouldNotBeAnyCyclicalDependenciesBetweenTheClasses() {
     JavaClasses importedClasses =
         new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)

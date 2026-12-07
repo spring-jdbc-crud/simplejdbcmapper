@@ -31,6 +31,7 @@ public interface QueryFluent {
      *
      * @param clauses The clauses
      * @return String The sql string
+     * @since 2.6.0
      */
     String clauses(String clauses);
 
@@ -48,6 +49,7 @@ public interface QueryFluent {
      *
      * @param hint The hint
      * @return Clauses the clauses
+     * @since 2.6.0
      */
     Clauses hint(String hint);
   }
@@ -63,6 +65,7 @@ public interface QueryFluent {
      *
      * @param clauses The clauses
      * @return String The sql string
+     * @since 2.6.0
      */
     String clauses(String clauses);
   }

@@ -12,7 +12,7 @@
 
 	<groupId>io.github.spring-jdbc-crud</groupId>
 	<artifactId>simplejdbcmapper</artifactId>
-	<version>2.6.0</version>
+	<version>2.6.1-SNAPSHOT</version>
 	<name>simplejdbcmapper</name>
 	<description>
 		A library that simplifies Spring JdbcTemplate/JdbcClient CRUD operations
@@ -268,6 +268,38 @@
 							<goal>check</goal>
 						</goals>
 						<phase>validate</phase>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>flatten-maven-plugin</artifactId>
+				<version>1.10.1</version>
+				<configuration>
+					<!-- Updates the POM reference during build so
+					install/deploy uses the flattened POM -->
+					<updatePomFile>true</updatePomFile>
+					<!-- 'oss' or 'defaults' both automatically strip test
+					dependencies -->
+					<flattenMode>oss</flattenMode>
+				</configuration>
+				<executions>
+					<!-- Generate flattened POM during process-resources -->
+					<execution>
+						<id>flatten</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>flatten</goal>
+						</goals>
+					</execution>
+					<!-- Clean up generated .flattened-pom.xml on mvn clean -->
+					<execution>
+						<id>flatten.clean</id>
+						<phase>clean</phase>
+						<goals>
+							<goal>clean</goal>
+						</goals>
 					</execution>
 				</executions>
 			</plugin>

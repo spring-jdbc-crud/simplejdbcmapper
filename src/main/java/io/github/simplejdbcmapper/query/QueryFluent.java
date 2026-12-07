@@ -17,6 +17,7 @@ package io.github.simplejdbcmapper.query;
  * Fluent api to generate query
  *
  * @author Antony Joseph
+ * @since 2.6.0
  */
 public interface QueryFluent {
   /** The query interface */

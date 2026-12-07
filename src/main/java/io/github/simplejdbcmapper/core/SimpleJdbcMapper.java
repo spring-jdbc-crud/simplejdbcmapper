@@ -725,6 +725,7 @@ public final class SimpleJdbcMapper {
    *
    * @param multiEntity the multiEntity
    * @return clauses
+   * @since 2.6.0
    */
   public QueryFluent.Query select(MultiEntity multiEntity) {
     return simpleJdbcMapperSupport.select(multiEntity);
@@ -745,6 +746,7 @@ public final class SimpleJdbcMapper {
    *
    * @param entityType the entity
    * @return clauses
+   * @since 2.6.0
    */
   public QueryFluent.Query select(Class<?> entityType) {
     return simpleJdbcMapperSupport.select(entityType);
@@ -765,6 +767,7 @@ public final class SimpleJdbcMapper {
    *
    * @param entityType the entity
    * @return clauses
+   * @since 2.6.0
    */
   public QueryFluent.Query select(Class<?> entityType, String tableAlias) {
     return simpleJdbcMapperSupport.select(entityType, tableAlias);

@@ -19,6 +19,7 @@ import org.springframework.util.StringUtils;
  * Creates the SQL query
  *
  * @author Antony Joseph
+ * @since 2.6.0
  */
 public class Select implements QueryFluent.Query, QueryFluent.Clauses {
   private final String sqlColumns;

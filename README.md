@@ -740,9 +740,10 @@ CREATE TABLE jsonb_data (
 );
  
 ## SonarQube s2077 issue 
-If you are using SonarQube for static code analysis, the SQL below will cause SonarQube to trigger a s2077 issue. Since the code is dynamically constructing the SQL query, SonarQube flags it as an SQL injection risk even though the SQL columns are constructed from mapping information and not user provided input.
+If you are using SonarQube for static code analysis, the SQL below will cause SonarQube to trigger a s2077 issue. Since the code is dynamically constructing the SQL query, SonarQube flags it as an SQL injection risk **even though the SQL columns are constructed from mapping information and not user provided input**.
 
 ```
+ // causes issue s2077
  String sql = "SELECT %s FROM product WHERE sku = ?".formatted(sjm.getSqlColumns(Product.class));
  List<Product> products = sjm.getJdbcTemplate().query(sql, sjm.entityRowMapper(Product.class), "someSku");
 ```

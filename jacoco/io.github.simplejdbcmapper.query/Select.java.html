@@ -19,35 +19,36 @@ import org.springframework.util.StringUtils;
  * Creates the SQL query
  *
  * @author Antony Joseph
+ * @since 2.6.0
  */
 public class Select implements QueryFluent.Query, QueryFluent.Clauses {
   private final String sqlColumns;
-<span class="fc" id="L25">  private String hint = &quot;&quot;;</span>
+<span class="fc" id="L26">  private String hint = &quot;&quot;;</span>
 
-<span class="fc" id="L27">  public Select(String sqlColumns) {</span>
-<span class="fc bfc" id="L28" title="All 2 branches covered.">    if (!StringUtils.hasText(sqlColumns)) {</span>
-<span class="fc" id="L29">      throw new IllegalArgumentException(&quot;sqlColumns should not be empty&quot;);</span>
+<span class="fc" id="L28">  public Select(String sqlColumns) {</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">    if (!StringUtils.hasText(sqlColumns)) {</span>
+<span class="fc" id="L30">      throw new IllegalArgumentException(&quot;sqlColumns should not be empty&quot;);</span>
     }
-<span class="fc" id="L31">    this.sqlColumns = sqlColumns;</span>
-<span class="fc" id="L32">  }</span>
+<span class="fc" id="L32">    this.sqlColumns = sqlColumns;</span>
+<span class="fc" id="L33">  }</span>
 
   public QueryFluent.Clauses hint(String hint) {
-<span class="fc bfc" id="L35" title="All 2 branches covered.">    if (!StringUtils.hasText(hint)) {</span>
-<span class="fc" id="L36">      throw new IllegalArgumentException(&quot;hint should not be empty&quot;);</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">    if (!StringUtils.hasText(hint)) {</span>
+<span class="fc" id="L37">      throw new IllegalArgumentException(&quot;hint should not be empty&quot;);</span>
     }
-<span class="fc" id="L38">    this.hint = hint;</span>
-<span class="fc" id="L39">    return this;</span>
+<span class="fc" id="L39">    this.hint = hint;</span>
+<span class="fc" id="L40">    return this;</span>
   }
 
   public String clauses(String clauses) {
-<span class="fc bfc" id="L43" title="All 2 branches covered.">    if (!StringUtils.hasText(clauses)) {</span>
-<span class="fc" id="L44">      throw new IllegalArgumentException(&quot;clauses should not be empty&quot;);</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">    if (!StringUtils.hasText(clauses)) {</span>
+<span class="fc" id="L45">      throw new IllegalArgumentException(&quot;clauses should not be empty&quot;);</span>
     }
-<span class="fc" id="L46">    return &quot;&quot;&quot;</span>
+<span class="fc" id="L47">    return &quot;&quot;&quot;</span>
     SELECT %s %s
     %s
     &quot;&quot;&quot;
-<span class="fc" id="L50">        .formatted(hint, sqlColumns, clauses);</span>
+<span class="fc" id="L51">        .formatted(hint, sqlColumns, clauses);</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 3b7eaf3b972a8dcdc7c15c677139e0f03cef8e59 2026-12-07T04:55:55</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 76cd3b4f502d17cd9385dbaa30997f84d6f7aa9f 2026-12-07T17:50:07</div></body></html>

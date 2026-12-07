@@ -725,9 +725,10 @@ public final class SimpleJdbcMapper {
    *
    * @param multiEntity the multiEntity
    * @return clauses
+   * @since 2.6.0
    */
   public QueryFluent.Query select(MultiEntity multiEntity) {
-<span class="fc" id="L730">    return simpleJdbcMapperSupport.select(multiEntity);</span>
+<span class="fc" id="L731">    return simpleJdbcMapperSupport.select(multiEntity);</span>
   }
 
   /**
@@ -745,9 +746,10 @@ public final class SimpleJdbcMapper {
    *
    * @param entityType the entity
    * @return clauses
+   * @since 2.6.0
    */
   public QueryFluent.Query select(Class&lt;?&gt; entityType) {
-<span class="fc" id="L750">    return simpleJdbcMapperSupport.select(entityType);</span>
+<span class="fc" id="L752">    return simpleJdbcMapperSupport.select(entityType);</span>
   }
 
   /**
@@ -765,9 +767,10 @@ public final class SimpleJdbcMapper {
    *
    * @param entityType the entity
    * @return clauses
+   * @since 2.6.0
    */
   public QueryFluent.Query select(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="fc" id="L770">    return simpleJdbcMapperSupport.select(entityType, tableAlias);</span>
+<span class="fc" id="L773">    return simpleJdbcMapperSupport.select(entityType, tableAlias);</span>
   }
 
   /**
@@ -777,12 +780,12 @@ public final class SimpleJdbcMapper {
    * is invoked automatically.
    */
   public void close() {
-<span class="fc" id="L780">    simpleJdbcMapperSupport = null;</span>
-<span class="fc" id="L781">    insertOperation = null;</span>
-<span class="fc" id="L782">    findOperation = null;</span>
-<span class="fc" id="L783">    updateOperation = null;</span>
-<span class="fc" id="L784">    deleteOperation = null;</span>
-<span class="fc" id="L785">    logger.info(&quot;SimpleJdbcMapper shutdown completed. {}&quot;, this);</span>
-<span class="fc" id="L786">  }</span>
+<span class="fc" id="L783">    simpleJdbcMapperSupport = null;</span>
+<span class="fc" id="L784">    insertOperation = null;</span>
+<span class="fc" id="L785">    findOperation = null;</span>
+<span class="fc" id="L786">    updateOperation = null;</span>
+<span class="fc" id="L787">    deleteOperation = null;</span>
+<span class="fc" id="L788">    logger.info(&quot;SimpleJdbcMapper shutdown completed. {}&quot;, this);</span>
+<span class="fc" id="L789">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 3b7eaf3b972a8dcdc7c15c677139e0f03cef8e59 2026-12-07T04:55:55</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 76cd3b4f502d17cd9385dbaa30997f84d6f7aa9f 2026-12-07T17:50:07</div></body></html>

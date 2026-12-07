@@ -70,7 +70,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenNullListEntityClass_whenAddingItToRelationshipMapper_thenException() {
+  void givenNullForEntityResultList_whenAddingItToRelationshipMapper_thenException() {
     RelationshipMapper relMapper = new RelationshipMapper();
     Exception exception =
         Assertions.assertThrows(
@@ -82,7 +82,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenNullId_whenAddingItToRelationshipMapper_thenException() {
+  void givenNullIdPropertyName_whenAddingItToRelationshipMapper_thenException() {
     RelationshipMapper relMapper = new RelationshipMapper();
     List<OrderLine> orderLines = new ArrayList<>();
     Exception exception =

@@ -21,7 +21,7 @@ class FindTest extends AbstractIntegrationTest {
 
   @Test
   void givenId_whenFindById_thenFindSuccessfull() {
-    Order order = sjm.findById(Order.class, 1);
+    Order order = sjm.findById(Order.class, 1l);
 
     assertNotNull(order.getId());
     assertNotNull(order.getOrderDate());

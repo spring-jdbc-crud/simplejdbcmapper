@@ -108,6 +108,7 @@ class AnnotationProcessor {
   }
 
   void validateAnnotations(List<PropertyMapping> propertyMappings, Class<?> type) {
+	validateIdAnnotations(propertyMappings, type);
     annotationTypeCheck(propertyMappings, type);
     annotationDuplicateCheck(propertyMappings, type);
     annotationConflictCheck(propertyMappings, type);
@@ -247,7 +248,7 @@ class AnnotationProcessor {
     }
   }
 
-  void validateId(List<PropertyMapping> propertyMappings, Class<?> entityType) {
+  void validateIdAnnotations(List<PropertyMapping> propertyMappings, Class<?> entityType) {
     int idCnt = 0;
     for (PropertyMapping propMapping : propertyMappings) {
       if (propMapping.hasAnnotation(Id.class)) {

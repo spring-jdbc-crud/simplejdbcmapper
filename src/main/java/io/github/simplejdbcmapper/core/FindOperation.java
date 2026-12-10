@@ -39,6 +39,20 @@ class FindOperation {
     Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
     Assert.notNull(id, "id should not be null");
     TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
+    IdDetail idDetail = tableMapping.getIdDetail();
+    if (idDetail.isCompositeId()) {
+      throw new IllegalArgumentException(
+          "%s: id is a composite id so the argument should be a map with entries of id property names and values"
+              .formatted(entityType.getSimpleName()));
+    }
+    if (id.getClass() != idDetail.getIdPropertyMappings()[0].getPropertyType()) {
+      throw new IllegalArgumentException(
+          "%s: id is not type of %s"
+              .formatted(
+                  entityType.getSimpleName(),
+                  idDetail.getIdPropertyMappings()[0].getPropertyType().getSimpleName()));
+    }
+
     String sql = findByIdSqlCache.get(entityType);
     if (sql == null) {
       String whereClause = CrudHelper.whereClauseForId(tableMapping.getIdDetail());
@@ -55,6 +69,65 @@ class FindOperation {
     try {
       MapSqlParameterSource sqlParameters =
           CrudHelper.createMapSqlParameterSourceForId(id, tableMapping.getIdDetail());
+      obj =
+          sjmSupport
+              .getNamedParameterJdbcTemplate()
+              .queryForObject(sql, sqlParameters, sjmSupport.entityRowMapper(entityType));
+
+    } catch (EmptyResultDataAccessException e) {
+      // do nothing
+    }
+    return obj;
+  }
+
+  public <T> T findById(Class<T> entityType, Map<String, Object> compositeId) {
+    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
+    Assert.notNull(compositeId, "compositeId should not be null");
+    TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
+    IdDetail idDetail = tableMapping.getIdDetail();
+    if (!idDetail.isCompositeId()) {
+      throw new IllegalArgumentException(
+          "id of %s is not a composite Id so the argument should not be a map"
+              .formatted(entityType.getSimpleName()));
+    }
+
+    if (compositeId.size() < 2) {
+      throw new IllegalArgumentException(
+          "%s: composite Id map argument should have atleast 2 entries."
+              .formatted(entityType.getSimpleName()));
+    }
+
+    for (@SuppressWarnings("rawtypes") Map.Entry entry : compositeId.entrySet()) {
+      if (!(entry.getKey() instanceof String)) {
+        throw new IllegalArgumentException(
+            "%s: compositeId map property name should be a string."
+                .formatted(
+                    entityType.getSimpleName()));
+      }
+      if(idDetail.getColumnNameByPropertyName((String)(entry.getKey())) == null) {
+          throw new IllegalArgumentException(
+                  "%s: property name %s is not part of composite id ."
+                      .formatted(
+                          entityType.getSimpleName(), entry.getKey()));
+      }
+    }
+
+    String sql = findByIdSqlCache.get(entityType);
+    if (sql == null) {
+      String whereClause = CrudHelper.whereClauseForId(tableMapping.getIdDetail());
+      sql =
+          "SELECT %s FROM %s WHERE %s"
+              .formatted(
+                  sjmSupport.getSqlColumns(entityType),
+                  tableMapping.fullyQualifiedTableName(),
+                  whereClause);
+
+      findByIdSqlCache.put(entityType, sql);
+    }
+    T obj = null;
+    try {
+      MapSqlParameterSource sqlParameters =
+          CrudHelper.createMapSqlParameterSourceForCompositeId(compositeId, tableMapping.getIdDetail());
       obj =
           sjmSupport
               .getNamedParameterJdbcTemplate()

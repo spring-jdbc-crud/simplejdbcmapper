@@ -31,7 +31,7 @@ class UpdateTest extends AbstractIntegrationTest {
 
   @Test
   void givenAnEntity_whenUpdate_thenSuccess() throws Exception {
-    Order order = sjm.findById(Order.class, 1);
+    Order order = sjm.findById(Order.class, 1l);
     LocalDateTime prevUpdatedOn = order.getUpdatedOn();
 
     Thread.sleep(1000); // provide interval so timestamps end up different
@@ -50,7 +50,7 @@ class UpdateTest extends AbstractIntegrationTest {
     }
 
     // requery and check
-    order = sjm.findById(Order.class, 1);
+    order = sjm.findById(Order.class, 1l);
     assertEquals("COMPLETE", order.getStatus());
     assertEquals(2, order.getVersion()); // version incremented
     if (sjmSupport.getRecordAuditedBySupplier() != null) {
@@ -92,7 +92,7 @@ class UpdateTest extends AbstractIntegrationTest {
 
   @Test
   void givenAnEntityWithVersioning_whenUpdateWithStaleVersion_thenOptimisticLockingException() {
-    Order order = sjm.findById(Order.class, 2);
+    Order order = sjm.findById(Order.class, 2l);
     order.setVersion(order.getVersion() - 1);
     Assertions.assertThrows(
         OptimisticLockingException.class,
@@ -103,7 +103,7 @@ class UpdateTest extends AbstractIntegrationTest {
 
   @Test
   void givenAnEntityWithVersioning_whenUpdateWithNullVersion_thenException() {
-    Order order = sjm.findById(Order.class, 2);
+    Order order = sjm.findById(Order.class, 2l);
     order.setVersion(null);
     Exception exception =
         Assertions.assertThrows(
@@ -154,7 +154,7 @@ class UpdateTest extends AbstractIntegrationTest {
 
   @Test
   void givenAnEntity_whenUpdateSpecificPropertiesIncludesIdProperty_thenException() {
-    Order order = sjm.findById(Order.class, 1);
+    Order order = sjm.findById(Order.class, 1l);
 
     Exception exception =
         Assertions.assertThrows(
@@ -168,7 +168,7 @@ class UpdateTest extends AbstractIntegrationTest {
   @Test
   void
       givenAnEntityWithAuditProperties_whenUpdateSpecificPropertiesIncludesAuditProperties_thenException() {
-    Order order = sjm.findById(Order.class, 1);
+    Order order = sjm.findById(Order.class, 1l);
     Exception exception =
         Assertions.assertThrows(
             IllegalArgumentException.class,
@@ -212,7 +212,7 @@ class UpdateTest extends AbstractIntegrationTest {
 
   @Test
   void givenAnEntity_whenUpdateSpecificPropertiesWithNonExistantProperty_thenException() {
-    Order order = sjm.findById(Order.class, 1);
+    Order order = sjm.findById(Order.class, 1l);
     Exception exception =
         Assertions.assertThrows(
             IllegalArgumentException.class,
@@ -233,7 +233,7 @@ class UpdateTest extends AbstractIntegrationTest {
   @Test
   void
       givenAnEntity_whenUpdateSpecificPropertiesWithArrayNullOrEmpty_thenIllegalArgumentException() {
-    Order order = sjm.findById(Order.class, 1);
+    Order order = sjm.findById(Order.class, 1l);
     Exception exception =
         Assertions.assertThrows(
             IllegalArgumentException.class,
@@ -254,7 +254,7 @@ class UpdateTest extends AbstractIntegrationTest {
   @Test
   void
       givenAnEntity_whenUpdateSpecificPropertiesWithDuplicatePropertyNames_thenIllegalArgumentException() {
-    Order order = sjm.findById(Order.class, 1);
+    Order order = sjm.findById(Order.class, 1l);
 
     Exception exception =
         Assertions.assertThrows(

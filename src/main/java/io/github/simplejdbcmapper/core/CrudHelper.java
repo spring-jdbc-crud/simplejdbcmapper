@@ -15,6 +15,8 @@ package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
 import java.lang.reflect.Method;
+import java.util.Map;
+
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.support.SqlBinaryValue;
 import org.springframework.jdbc.core.support.SqlCharacterValue;
@@ -106,23 +108,21 @@ class CrudHelper {
 
   static MapSqlParameterSource createMapSqlParameterSourceForId(Object id, IdDetail idDetail) {
     MapSqlParameterSource mapParameter = new MapSqlParameterSource();
-
-    for (PropertyMapping propMapping : idDetail.getIdPropertyMappings()) {
-      Object propVal = getRecordPropertyValue(id, propMapping.getPropertyName());
-      mapParameter.addValue(propMapping.getPropertyName(), propVal, propMapping.getColumnSqlType());
-    }
+    PropertyMapping propMapping = idDetail.getIdPropertyMappings()[0];
+    mapParameter.addValue(propMapping.getPropertyName(), id, propMapping.getColumnSqlType());
     return mapParameter;
   }
 
-  static Object getRecordPropertyValue(Object idRecord, String propertyName) {
-    try {
-      Method accessor = idRecord.getClass().getMethod(propertyName);
-      return accessor.invoke(idRecord);
-    } catch (NoSuchMethodException | SecurityException e) {
-      throw new IllegalArgumentException(e);
-    } catch (Exception e) {
-      throw new MapperException(e);
+  static MapSqlParameterSource createMapSqlParameterSourceForCompositeId(
+      Map<String, Object> compositeId, IdDetail idDetail) {
+    MapSqlParameterSource mapParameter = new MapSqlParameterSource();
+    for (PropertyMapping propMapping : idDetail.getIdPropertyMappings()) {
+      mapParameter.addValue(
+          propMapping.getPropertyName(),
+          compositeId.get(propMapping.getPropertyName()),
+          propMapping.getColumnSqlType());
     }
+    return mapParameter;
   }
 
   static String whereClauseForId(IdDetail idDetail) {

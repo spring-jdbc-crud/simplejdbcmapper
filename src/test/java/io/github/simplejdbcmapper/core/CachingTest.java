@@ -29,10 +29,10 @@ class CachingTest extends AbstractIntegrationTest {
     SimpleCache<Class<?>, String> cache = TestUtils.getFindByIdSqlCache(fo);
     cache.clear();
 
-    sjm.findById(Order.class, 1);
+    sjm.findById(Order.class, 1l);
     assertEquals(1, cache.size());
 
-    sjm.findById(Order.class, 2);
+    sjm.findById(Order.class, 2l);
     assertEquals(1, cache.size());
 
     sjm.findById(Customer.class, 1);

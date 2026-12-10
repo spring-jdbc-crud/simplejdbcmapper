@@ -14,6 +14,8 @@
 package io.github.simplejdbcmapper.relationship;
 
 import io.github.simplejdbcmapper.exception.MapperException;
+import io.github.simplejdbcmapper.relationship.RelationshipFluent.Populate;
+
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -28,7 +30,7 @@ import org.springframework.util.CollectionUtils;
  *
  * @author Antony Joseph
  */
-class ToMany {
+class ToMany{
   private final Class<?> mainType;
   private final Class<?> relatedType;
   private Method mainObjIdPropertyReadMethod;

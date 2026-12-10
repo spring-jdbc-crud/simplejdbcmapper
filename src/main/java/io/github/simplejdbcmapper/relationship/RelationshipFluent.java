@@ -49,6 +49,8 @@ public interface RelationshipFluent {
      * @return Populate
      */
     Populate joinOn(String mainObjJoinProperty, String relatedObjJoinProperty);
+    
+    Populate joinOn(Map<String, String> joinProperties);
   }
 
   /** The toMany interface. */
@@ -64,6 +66,8 @@ public interface RelationshipFluent {
      * @return Populate
      */
     Populate joinOn(String mainObjIdProperty, String relatedObjFkProperty);
+    
+    Populate joinOn(Map<String, String> joinProperties);
 
     /**
      * The 'through' information when defining a toMany relationship through an intermediate table

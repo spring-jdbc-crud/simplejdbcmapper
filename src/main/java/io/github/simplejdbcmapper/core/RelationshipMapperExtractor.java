@@ -75,8 +75,12 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
     Object obj = rowMapper.mapRow(rs, rowCnt);
     Object idVal = null;
     try {
-      if (entityExtractor.idDetail.getIdPropertyMappings().length > 1) {
-        idVal = CrudHelper.getRecordIdInstance(obj, entityExtractor.idDetail);
+      if (entityExtractor.idDetail.isCompositeId()) {
+        List values = new ArrayList();
+        for (PropertyMapping propMapping : entityExtractor.idDetail.getIdPropertyMappings()) {
+          values.add(propMapping.getReadMethod().invoke(obj));
+        }
+        idVal = values;
       } else {
         idVal = entityExtractor.idDetail.getIdPropertyMappings()[0].getReadMethod().invoke(obj);
       }

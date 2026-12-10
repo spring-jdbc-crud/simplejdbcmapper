@@ -13,6 +13,8 @@
  */
 package io.github.simplejdbcmapper.core;
 
+import java.util.HashMap;
+import java.util.Map;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.util.Assert;
 
@@ -33,16 +35,17 @@ class DeleteOperation {
     Assert.notNull(object, "object must not be null");
     TableMapping tableMapping = sjmSupport.getTableMapping(object.getClass());
     EntityWrapper ew = new EntityWrapper(object);
-    Class<?> recordClass = tableMapping.getIdDetail().getIdRecordClass();
-    if (recordClass == null) {
-      // single column id
+    IdDetail idDetail = tableMapping.getIdDetail();
+    if (idDetail.isCompositeId()) {
+      Map<String, Object> idMap = new HashMap<>();
+      for (PropertyMapping propMapping : idDetail.getIdPropertyMappings()) {
+        idMap.put(propMapping.getPropertyName(), ew.getPropertyValue(propMapping));
+      }
+      return deleteById(object.getClass(), idMap);
+    } else {
       return deleteById(
           object.getClass(),
           ew.getPropertyValue(tableMapping.getIdDetail().getIdPropertyMappings()[0]));
-    } else {
-      // composite id
-      Object recordInstance = CrudHelper.getRecordIdInstance(object, tableMapping.getIdDetail());
-      return deleteById(object.getClass(), recordInstance);
     }
   }
 
@@ -51,23 +54,20 @@ class DeleteOperation {
     Assert.notNull(id, "id must not be null");
     TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
 
-    Class<?> idRecordClass = tableMapping.getIdDetail().getIdRecordClass();
-    if (idRecordClass == null) {
-      // single column id
-      Class<?> propertyType =
-          tableMapping.getIdDetail().getIdPropertyMappings()[0].getPropertyType();
-      if (id.getClass()
-          != tableMapping.getIdDetail().getIdPropertyMappings()[0].getPropertyType()) {
+    IdDetail idDetail = tableMapping.getIdDetail();
+    if (idDetail.isCompositeId()) {
+      if (!(id instanceof Map)) {
         throw new IllegalArgumentException(
-            "%s: id is not type of %s"
-                .formatted(entityType.getSimpleName(), propertyType.getSimpleName()));
+            "%s: id is a composite id so the argument should be a map with with entries with  id property names and values"
+                .formatted(entityType.getSimpleName()));
       }
     } else {
-      // composite id
-      if (idRecordClass != id.getClass()) {
+      if (id.getClass() != idDetail.getIdPropertyMappings()[0].getPropertyType()) {
         throw new IllegalArgumentException(
             "%s: id is not type of %s"
-                .formatted(entityType.getSimpleName(), idRecordClass.getSimpleName()));
+                .formatted(
+                    entityType.getSimpleName(),
+                    idDetail.getIdPropertyMappings()[0].getPropertyType().getSimpleName()));
       }
     }
 

@@ -13,7 +13,6 @@
  */
 package io.github.simplejdbcmapper.core;
 
-import io.github.simplejdbcmapper.annotation.IdClass;
 import io.github.simplejdbcmapper.annotation.Table;
 import io.github.simplejdbcmapper.exception.MapperException;
 import java.beans.PropertyDescriptor;
@@ -59,15 +58,7 @@ class TableMappingProvider {
 
       List<PropertyMapping> propertyMappings = getPropertyMappings(entityType, fields);
 
-      IdClass idClassAnnotation = ap.getIdClassAnnotation(entityType);
-      ap.validateId(idClassAnnotation, propertyMappings, entityType);
-
-      Class<?> idRecordClass = null;
-      if (idClassAnnotation != null) {
-        idRecordClass = idClassAnnotation.value();
-      }
-
-      IdDetail idPropertyInfo = new IdDetail(idRecordClass, propertyMappings);
+      IdDetail idPropertyInfo = new IdDetail(propertyMappings);
 
       tableMapping =
           new TableMapping(

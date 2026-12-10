@@ -13,6 +13,8 @@
  */
 package io.github.simplejdbcmapper.relationship;
 
+import java.util.Map;
+
 /** The relationship fluent api interface. */
 public interface RelationshipFluent {
   /** The relationship type interface. */
@@ -73,7 +75,9 @@ public interface RelationshipFluent {
      * @return Populate
      */
     Populate through(
-        Class<?> throughType, String fkPropertyToMainObjId, String fkPropertyToRelatedObjId);
+        Class<?> throughType,
+        Map<String, String> mainObjIdToForeignKey,
+        Map<String, String> relatedObjIdToForeignKey);
   }
 
   /** The populate interface. */

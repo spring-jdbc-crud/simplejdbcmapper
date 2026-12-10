@@ -49,27 +49,29 @@ class FindOperation {
 
   public <T> T findById(Class<T> entityType, Object id) {
     Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
+    Assert.notNull(id, "id should not be null");
     TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
     String sql = findByIdSqlCache.get(entityType);
     if (sql == null) {
+      String whereClause = SaveHelper.whereClauseForId(tableMapping.getIdDetail());
       sql =
-          "SELECT %s FROM %s WHERE %s = ?"
+          "SELECT %s FROM %s WHERE %s"
               .formatted(
                   sjmSupport.getSqlColumns(entityType),
                   tableMapping.fullyQualifiedTableName(),
-                  tableMapping.getIdColumnName());
+                  whereClause);
+
       findByIdSqlCache.put(entityType, sql);
     }
     T obj = null;
     try {
+      MapSqlParameterSource sqlParameters =
+          SaveHelper.createMapSqlParameterSourceForId(id, tableMapping.getIdDetail());
       obj =
           sjmSupport
               .getJdbcTemplate()
-              .queryForObject(
-                  sql,
-                  sjmSupport.entityRowMapper(entityType),
-                  new SqlParameterValue(
-                      tableMapping.getIdPropertyMapping().getColumnSqlType(), getValue(id)));
+              .queryForObject(sql, sjmSupport.entityRowMapper(entityType), sqlParameters);
+
     } catch (EmptyResultDataAccessException e) {
       // do nothing
     }

@@ -13,7 +13,7 @@
  */
 package io.github.simplejdbcmapper.core;
 
-import org.springframework.jdbc.core.SqlParameterValue;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.util.Assert;
 
 /**
@@ -33,22 +33,51 @@ class DeleteOperation {
     Assert.notNull(object, "object must not be null");
     TableMapping tableMapping = sjmSupport.getTableMapping(object.getClass());
     EntityWrapper ew = new EntityWrapper(object);
-    return deleteById(object.getClass(), ew.getPropertyValue(tableMapping.getIdPropertyMapping()));
+    Class<?> recordClass = tableMapping.getIdDetail().getIdRecordClass();
+    if (recordClass == null) {
+      return deleteById(
+          object.getClass(),
+          ew.getPropertyValue(tableMapping.getIdDetail().getIdPropertyMappings()[0]));
+    } else {
+      // composite id
+      Object recordInstance = SaveHelper.getRecordIdInstance(object, tableMapping.getIdDetail());
+      return deleteById(object.getClass(), recordInstance);
+    }
   }
 
   public Integer deleteById(Class<?> entityType, Object id) {
     Assert.notNull(entityType, "entityType must not be null");
+    Assert.notNull(id, "id must not be null");
     TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
+
+    Class<?> idRecordClass = tableMapping.getIdDetail().getIdRecordClass();
+    if (idRecordClass == null) {
+      Class<?> propertyType =
+          tableMapping.getIdDetail().getIdPropertyMappings()[0].getPropertyType();
+      if (id.getClass()
+          != tableMapping.getIdDetail().getIdPropertyMappings()[0].getPropertyType()) {
+        throw new IllegalArgumentException(
+            "%s: id is not type of %s"
+                .formatted(entityType.getSimpleName(), propertyType.getClass()));
+      }
+    } else {
+      if (idRecordClass != id.getClass()) {
+        throw new IllegalArgumentException(
+            "%s: id is not type of %s"
+                .formatted(entityType.getSimpleName(), idRecordClass.getSimpleName()));
+      }
+    }
+
     String sql = deleteSqlCache.get(entityType);
     if (sql == null) {
+      String whereClause = SaveHelper.whereClauseForId(tableMapping.getIdDetail());
       sql =
-          "DELETE FROM %s WHERE %s = ?"
-              .formatted(tableMapping.fullyQualifiedTableName(), tableMapping.getIdColumnName());
+          "DELETE FROM %s WHERE %s".formatted(tableMapping.fullyQualifiedTableName(), whereClause);
+
       deleteSqlCache.put(entityType, sql);
     }
-    return sjmSupport
-        .getJdbcTemplate()
-        .update(
-            sql, new SqlParameterValue(tableMapping.getIdPropertyMapping().getColumnSqlType(), id));
+    MapSqlParameterSource sqlParameters =
+        SaveHelper.createMapSqlParameterSourceForId(id, tableMapping.getIdDetail());
+    return sjmSupport.getJdbcTemplate().update(sql, sqlParameters);
   }
 }

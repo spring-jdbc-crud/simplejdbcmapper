@@ -56,10 +56,16 @@ public class RelationshipMapper implements GetListSpec {
    * @param list the list of results with no duplicates (unique by id)
    * @param idPropertyName the id property name of the entity
    */
+  public <T> void addEntityResult(Class<T> entityType, List<T> list) {
+    Assert.notNull(entityType, "entityType must not be null");
+    Assert.notNull(list, "list must not be null");
+    checkDuplicatesForAddEntityResult(entityType);
+    results.add(new ExtractorEntityResult(entityType, list, null));
+  }
+
   public <T> void addEntityResult(Class<T> entityType, List<T> list, String idPropertyName) {
     Assert.notNull(entityType, "entityType must not be null");
     Assert.notNull(list, "list must not be null");
-    Assert.notNull(idPropertyName, "idPropertyName must not be null");
     checkDuplicatesForAddEntityResult(entityType);
     results.add(new ExtractorEntityResult(entityType, list, idPropertyName));
   }
@@ -76,17 +82,6 @@ public class RelationshipMapper implements GetListSpec {
       process(rel);
     }
     return this;
-  }
-
-  /**
-   * Get the Id property name for type.
-   *
-   * @param type The type
-   * @return String the id property name
-   */
-  public String getIdPropertyName(Class<?> type) {
-    ExtractorEntityResult result = getExtractorEntityResult(type);
-    return result.idPropertyName();
   }
 
   /**
@@ -112,13 +107,7 @@ public class RelationshipMapper implements GetListSpec {
     } else {
       // toManyThrough
       List<?> throughList = getList(rel.getThroughType());
-      rel.getToManyThrough()
-          .process(
-              mainList,
-              relatedList,
-              throughList,
-              getIdPropertyName(rel.getMainType()),
-              getIdPropertyName(rel.getRelatedType()));
+      rel.getToManyThrough().process(mainList, relatedList, throughList);
     }
   }
 

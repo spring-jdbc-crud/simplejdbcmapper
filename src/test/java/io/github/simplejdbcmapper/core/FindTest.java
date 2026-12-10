@@ -2,7 +2,6 @@ package io.github.simplejdbcmapper.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.simplejdbcmapper.exception.MapperException;
@@ -43,10 +42,15 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenNullId_whenFindById_thenReturnedObjectIsNull() {
-    Order order = sjm.findById(Order.class, null);
+  void givenNullId_whenFindById_thenIllegalArgumentException() {
 
-    assertNull(order);
+    Exception exception =
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+              Order order = sjm.findById(Order.class, null);
+            });
+    assertTrue(exception.getMessage().contains("id should not be null"));
   }
 
   @Test

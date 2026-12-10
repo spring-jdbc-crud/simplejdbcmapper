@@ -13,6 +13,7 @@
  */
 package io.github.simplejdbcmapper.relationship;
 
+import java.util.Map;
 import org.springframework.util.Assert;
 
 /**
@@ -145,12 +146,14 @@ public class Relationship {
     }
 
     public RelationshipFluent.Populate through(
-        Class<?> throughType, String fkPropertyToMainObjId, String fkPropertyToRelatedObjId) {
+        Class<?> throughType,
+        Map<String, String> mainObjIdToForeignKey,
+        Map<String, String> relatedObjIdToForeignKey) {
       this.toMany = null;
       this.throughType = throughType;
       this.relationshipType = RelationshipUtils.TO_MANY_THROUGH;
       this.toManyThrough = new ToManyThrough(mainType, relatedType);
-      toManyThrough.through(throughType, fkPropertyToMainObjId, fkPropertyToRelatedObjId);
+      toManyThrough.through(throughType, mainObjIdToForeignKey, relatedObjIdToForeignKey);
       return this;
     }
 

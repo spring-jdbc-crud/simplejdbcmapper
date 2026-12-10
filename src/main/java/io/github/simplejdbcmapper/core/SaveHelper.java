@@ -14,6 +14,8 @@
 package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.support.SqlBinaryValue;
 import org.springframework.jdbc.core.support.SqlCharacterValue;
@@ -100,6 +102,74 @@ class SaveHelper {
     } else {
       mapSqlParameterSource.addValue(
           paramName, converter.convertToDatabaseColumn(val), columnSqlType);
+    }
+  }
+
+  static MapSqlParameterSource createMapSqlParameterSourceForId(Object id, IdDetail idDetail) {
+    MapSqlParameterSource mapParameter = new MapSqlParameterSource();
+    if (idDetail.getIdRecordClass() != null) {
+      if (idDetail.getIdRecordClass() != id.getClass()) {
+        throw new IllegalArgumentException(
+            "Record type mismatch: @IdClass is %s while argument is of type %s."
+                .formatted(
+                    idDetail.getIdRecordClass().getSimpleName(), id.getClass().getSimpleName()));
+      }
+      for (PropertyMapping propMapping : idDetail.getIdPropertyMappings()) {
+        Object propVal = getRecordPropertyValue(id, propMapping.getPropertyName());
+        mapParameter.addValue(
+            propMapping.getPropertyName(), propVal, propMapping.getColumnSqlType());
+      }
+    } else {
+      PropertyMapping propMapping = idDetail.getIdPropertyMappings()[0];
+      mapParameter.addValue(propMapping.getPropertyName(), id, propMapping.getColumnSqlType());
+    }
+    return mapParameter;
+  }
+
+  static Object getRecordPropertyValue(Object idRecord, String propertyName) {
+    try {
+      Method accessor = idRecord.getClass().getMethod(propertyName);
+      return accessor.invoke(idRecord);
+    } catch (NoSuchMethodException | SecurityException e) {
+      throw new IllegalArgumentException(e);
+    } catch (Exception e) {
+      throw new MapperException(e);
+    }
+  }
+
+  static String whereClauseForId(IdDetail idDetail) {
+    int idCnt = 0;
+    StringBuilder whereClause = new StringBuilder();
+    for (String idPropertyName : idDetail.getIdPropertyNames()) {
+      if (idCnt > 0) {
+        whereClause.append(" AND ");
+      }
+      whereClause.append(idDetail.getColumnNameByPropertyName(idPropertyName));
+      whereClause.append(" = :");
+      whereClause.append(idPropertyName);
+      idCnt++;
+    }
+    return whereClause.toString();
+  }
+
+  static Object getRecordIdInstance(Object obj, IdDetail idDetail) {
+    // composite id
+    PropertyMapping[] idPropertyMappings = idDetail.getIdPropertyMappings();
+    Object[] args = new Object[idPropertyMappings.length];
+    Class<?>[] argTypes = new Class<?>[idPropertyMappings.length];
+
+    for (int i = 0; i < idPropertyMappings.length; i++) {
+      PropertyMapping propMapping = idPropertyMappings[i];
+      argTypes[i] = propMapping.getPropertyType();
+      args[i] = getRecordPropertyValue(obj, propMapping.getPropertyName());
+    }
+
+    try {
+      Constructor<?> constructor = idDetail.getIdRecordClass().getDeclaredConstructor(argTypes);
+      constructor.trySetAccessible();
+      return constructor.newInstance(args);
+    } catch (Exception e) {
+      throw new MapperException(e);
     }
   }
 

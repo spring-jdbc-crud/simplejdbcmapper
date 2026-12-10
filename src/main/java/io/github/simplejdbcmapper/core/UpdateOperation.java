@@ -14,7 +14,9 @@
 package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
+import io.github.simplejdbcmapper.exception.NoRowsAffectedException;
 import io.github.simplejdbcmapper.exception.OptimisticLockingException;
+import io.github.simplejdbcmapper.exception.TooManyRowsAffectedException;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -83,12 +85,16 @@ class UpdateOperation {
   private Integer updateInternal(
       EntityWrapper ew, SqlAndParams sqlAndParams, TableMapping tableMapping) {
     Assert.notNull(sqlAndParams, "sqlAndParams must not be null");
-    if (ew.getPropertyValue(tableMapping.getIdPropertyMapping()) == null) {
-      throw new IllegalArgumentException(
-          "Property %s.%s is the id and must not be null."
-              .formatted(
-                  tableMapping.getMappedObjType().getName(), tableMapping.getIdPropertyName()));
+
+    for (PropertyMapping propMapping : tableMapping.getIdDetail().getIdPropertyMappings()) {
+      if (ew.getPropertyValue(propMapping) == null) {
+        throw new IllegalArgumentException(
+            "Property %s.%s is id and must not be null."
+                .formatted(
+                    tableMapping.getMappedObjType().getName(), propMapping.getPropertyName()));
+      }
     }
+
     Set<String> parameters = sqlAndParams.getParams();
     populateAuditProperties(ew, tableMapping);
     MapSqlParameterSource mapSqlParameterSource =
@@ -103,11 +109,9 @@ class UpdateOperation {
               .update(sqlAndParams.getSql(), mapSqlParameterSource);
       if (cnt == 0) {
         throw new OptimisticLockingException(
-            "%s update failed due to stale data. Failed for %s = %s and %s = %s"
+            "%s update failed due to stale data. Failed for %s = %s"
                 .formatted(
                     ew.getWrappedClass().getSimpleName(),
-                    tableMapping.getIdColumnName(),
-                    ew.getPropertyValue(tableMapping.getIdPropertyMapping()),
                     tableMapping.getVersionPropertyMapping().getColumnName(),
                     ew.getPropertyValue(tableMapping.getVersionPropertyMapping())));
       }
@@ -120,6 +124,11 @@ class UpdateOperation {
           sjmSupport
               .getNamedParameterJdbcTemplate()
               .update(sqlAndParams.getSql(), mapSqlParameterSource);
+    }
+    if (cnt > 1) {
+      throw new TooManyRowsAffectedException("Update affected %d rows".formatted(cnt));
+    } else if (cnt == 0) {
+      throw new NoRowsAffectedException("Update affected no rows.");
     }
     return cnt;
   }
@@ -169,7 +178,7 @@ class UpdateOperation {
 
   private List<String> getIgnoreProperties(TableMapping tableMapping) {
     List<String> ignoreProps = new ArrayList<>();
-    ignoreProps.add(tableMapping.getIdPropertyName());
+    ignoreProps.addAll(Arrays.asList(tableMapping.getIdDetail().getIdPropertyNames()));
     PropertyMapping createdOnPropMapping = tableMapping.getCreatedOnPropertyMapping();
     if (createdOnPropMapping != null) {
       ignoreProps.add(createdOnPropMapping.getPropertyName());
@@ -246,11 +255,11 @@ class UpdateOperation {
         params.add(propMapping.getPropertyName());
       }
     }
-    sql.append(" WHERE ")
-        .append(tableMapping.getIdColumnName())
-        .append(" = :")
-        .append(tableMapping.getIdPropertyName());
-    params.add(tableMapping.getIdPropertyName());
+    String whereClause = SaveHelper.whereClauseForId(tableMapping.getIdDetail());
+
+    sql.append(whereClause);
+    params.addAll(Arrays.asList(tableMapping.getIdDetail().getIdPropertyNames()));
+
     if (versionPropMapping != null) {
       sql.append(" AND ")
           .append(versionPropMapping.getColumnName())

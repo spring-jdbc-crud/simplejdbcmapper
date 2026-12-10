@@ -15,7 +15,6 @@ package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
 import io.github.simplejdbcmapper.relationship.RelationshipMapper;
-import java.lang.reflect.Method;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -63,8 +62,7 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
     }
     RelationshipMapper relationshipMapper = new RelationshipMapper();
     for (EntityExtractor entityExtractor : entityExtractors) {
-      relationshipMapper.addEntityResult(
-          entityExtractor.entityType(), entityExtractor.result(), entityExtractor.idPropertyName());
+      relationshipMapper.addEntityResult(entityExtractor.entityType(), entityExtractor.result());
     }
     return relationshipMapper;
   }
@@ -75,9 +73,14 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
     EntityRowMapper<?> rowMapper = entityExtractor.rowMapper();
     // rowMapper will always return an object
     Object obj = rowMapper.mapRow(rs, rowCnt);
+    Object idVal = null;
     try {
-      Object id = entityExtractor.idReadMethod().invoke(obj);
-      if (id != null && entityExtractor.idSet().add(id)) {
+      if (entityExtractor.idDetail.getIdPropertyMappings().length > 1) {
+        idVal = SaveHelper.getRecordIdInstance(obj, entityExtractor.idDetail);
+      } else {
+        idVal = entityExtractor.idDetail.getIdPropertyMappings()[0].getReadMethod().invoke(obj);
+      }
+      if (idVal != null && entityExtractor.idSet().add(idVal)) {
         // unique by id
         entityExtractor.result().add(obj);
       }
@@ -94,15 +97,10 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
       Class<?> entityType = entry.getKey();
       EntityRowMapper<?> rowMapper = getEntityRowMapperInstance(entityType, offset);
       TableMapping tableMapping = tableMappingProvider.getTableMapping(entityType);
-      Method idReadMethod = tableMapping.getIdPropertyMapping().getReadMethod();
+
       entityExtractors.add(
           new EntityExtractor(
-              entityType,
-              rowMapper,
-              new ArrayList(),
-              idReadMethod,
-              tableMapping.getIdPropertyName(),
-              new HashSet()));
+              entityType, rowMapper, new ArrayList(), tableMapping.getIdDetail(), new HashSet()));
       offset += tableMapping.getPropertyMappings().length;
     }
     return entityExtractors;
@@ -122,7 +120,6 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
       Class<?> entityType,
       EntityRowMapper<?> rowMapper,
       List result,
-      Method idReadMethod,
-      String idPropertyName,
+      IdDetail idDetail,
       Set idSet) {}
 }

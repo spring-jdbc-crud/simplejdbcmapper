@@ -101,14 +101,12 @@ class FindOperation {
       if (!(entry.getKey() instanceof String)) {
         throw new IllegalArgumentException(
             "%s: compositeId map property name should be a string."
-                .formatted(
-                    entityType.getSimpleName()));
+                .formatted(entityType.getSimpleName()));
       }
-      if(idDetail.getColumnNameByPropertyName((String)(entry.getKey())) == null) {
-          throw new IllegalArgumentException(
-                  "%s: property name %s is not part of composite id ."
-                      .formatted(
-                          entityType.getSimpleName(), entry.getKey()));
+      if (idDetail.getColumnNameByPropertyName((String) (entry.getKey())) == null) {
+        throw new IllegalArgumentException(
+            "%s: property name %s is not part of composite id ."
+                .formatted(entityType.getSimpleName(), entry.getKey()));
       }
     }
 
@@ -127,7 +125,8 @@ class FindOperation {
     T obj = null;
     try {
       MapSqlParameterSource sqlParameters =
-          CrudHelper.createMapSqlParameterSourceForCompositeId(compositeId, tableMapping.getIdDetail());
+          CrudHelper.createMapSqlParameterSourceForCompositeId(
+              compositeId, tableMapping.getIdDetail());
       obj =
           sjmSupport
               .getNamedParameterJdbcTemplate()

@@ -108,7 +108,7 @@ class AnnotationProcessor {
   }
 
   void validateAnnotations(List<PropertyMapping> propertyMappings, Class<?> type) {
-	validateIdAnnotations(propertyMappings, type);
+    validateIdAnnotations(propertyMappings, type);
     annotationTypeCheck(propertyMappings, type);
     annotationDuplicateCheck(propertyMappings, type);
     annotationConflictCheck(propertyMappings, type);

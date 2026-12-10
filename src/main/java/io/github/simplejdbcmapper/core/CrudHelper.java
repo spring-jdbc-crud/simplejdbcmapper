@@ -14,9 +14,7 @@
 package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
-import java.lang.reflect.Method;
 import java.util.Map;
-
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.support.SqlBinaryValue;
 import org.springframework.jdbc.core.support.SqlCharacterValue;

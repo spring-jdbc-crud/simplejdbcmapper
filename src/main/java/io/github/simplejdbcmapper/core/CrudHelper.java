@@ -25,7 +25,7 @@ import org.springframework.jdbc.core.support.SqlCharacterValue;
  *
  * @author Antony Joseph
  */
-class SaveHelper {
+class CrudHelper {
   static void addMapSqlParameterSource(
       MapSqlParameterSource mapSqlParameterSource,
       Object val,
@@ -108,6 +108,7 @@ class SaveHelper {
   static MapSqlParameterSource createMapSqlParameterSourceForId(Object id, IdDetail idDetail) {
     MapSqlParameterSource mapParameter = new MapSqlParameterSource();
     if (idDetail.getIdRecordClass() != null) {
+      // composite id
       if (idDetail.getIdRecordClass() != id.getClass()) {
         throw new IllegalArgumentException(
             "Record type mismatch: @IdClass is %s while argument is of type %s."
@@ -120,6 +121,7 @@ class SaveHelper {
             propMapping.getPropertyName(), propVal, propMapping.getColumnSqlType());
       }
     } else {
+      // single column id
       PropertyMapping propMapping = idDetail.getIdPropertyMappings()[0];
       mapParameter.addValue(propMapping.getPropertyName(), id, propMapping.getColumnSqlType());
     }
@@ -173,5 +175,5 @@ class SaveHelper {
     }
   }
 
-  private SaveHelper() {}
+  private CrudHelper() {}
 }

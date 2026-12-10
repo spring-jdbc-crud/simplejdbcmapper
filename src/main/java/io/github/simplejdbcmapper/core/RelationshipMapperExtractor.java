@@ -76,7 +76,7 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
     Object idVal = null;
     try {
       if (entityExtractor.idDetail.getIdPropertyMappings().length > 1) {
-        idVal = SaveHelper.getRecordIdInstance(obj, entityExtractor.idDetail);
+        idVal = CrudHelper.getRecordIdInstance(obj, entityExtractor.idDetail);
       } else {
         idVal = entityExtractor.idDetail.getIdPropertyMappings()[0].getReadMethod().invoke(obj);
       }

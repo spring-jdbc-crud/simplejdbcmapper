@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.simplejdbcmapper.model.NonDefaultNamingProduct;
-import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,15 +30,6 @@ class NonDefaultNamingModelTest extends AbstractIntegrationTest {
     assertEquals(1, prod.getOptiLock());
     assertNotNull(prod.getCreatedAt());
     assertNotNull(prod.getUpdatedAt());
-  }
-
-  @Test
-  void givenNonDefaultNamingEntity_whenFindAll_thenSuccess() {
-    List<NonDefaultNamingProduct> list = sjm.findAll(NonDefaultNamingProduct.class);
-
-    NonDefaultNamingProduct prod = list.get(0);
-
-    assertNotNull(prod.getProductName());
   }
 
   @Test

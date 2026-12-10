@@ -15,7 +15,6 @@ package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.query.QueryFluent;
 import io.github.simplejdbcmapper.relationship.RelationshipMapper;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -99,67 +98,14 @@ public final class SimpleJdbcMapper {
   }
 
   /**
-   * @deprecated Instead, issue an SQL query to retrieve the data using JdbcTemplate and
-   *     EntityRowMapper
-   *     <p>Find all objects.
-   * @param <T> the type
-   * @param entityType type of object
-   * @param sortByArray optional argument. An array of SortBy objects that are used to generate the
-   *     "ORDER BY" clause
-   * @return List of objects of type T
-   */
-  @Deprecated(since = "2.5.1", forRemoval = true)
-  public <T> List<T> findAll(Class<T> entityType, SortBy... sortByArray) {
-    return findOperation.findAll(entityType, sortByArray);
-  }
-
-  /**
-   * @deprecated Instead, issue an SQL query to retrieve the data using JdbcTemplate and
-   *     EntityRowMapper
-   *     <p>Returns list of objects which match the property value. 'IS NULL' clause will be used in
-   *     the sql for a null value.
-   * @param <T> the type
-   * @param entityType type of objects to be returned
-   * @param propertyName the property name
-   * @param propertyValue the property value
-   * @param sortByArray optional argument. An array of SortBy objects that are used to generate the
-   *     "ORDER BY" clause
-   * @return a List of objects of type T
-   */
-  @Deprecated(since = "2.5.1", forRemoval = true)
-  public <T> List<T> findByPropertyValue(
-      Class<T> entityType, String propertyName, Object propertyValue, SortBy... sortByArray) {
-    return findOperation.findByPropertyValue(entityType, propertyName, propertyValue, sortByArray);
-  }
-
-  /**
-   * @deprecated Instead, issue an SQL query with JdbcTemplate and EntityRowMapper to retrieve the
-   *     data
-   *     <p>Returns list of objects which match the collection of property values. Uses an sql 'IN'
-   *     clause. Large number of values could cause query performance degradation. Also different
-   *     databases have different number/size limitations for sql 'IN" clauses.
-   *     <pre>
-   * Query is constructed in such a way that if there is a null value in the propertyValues
-   * the returned records will include records which match 'IS NULL' in the database.
-   *             </pre>
+   * Find all objects.
    *
    * @param <T> the type
-   * @param <U> the type of the property values
-   * @param entityType the type of objects to be returned
-   * @param propertyName the property name
-   * @param propertyValues the collection of property values
-   * @param sortByArray optional argument. An array of SortBy objects that are used to generate the
-   *     "ORDER BY" clause
-   * @return a List of objects of type T
+   * @param entityType type of object
+   * @return List of objects of type T
    */
-  @Deprecated(since = "2.5.1", forRemoval = true)
-  public <T, U> List<T> findByPropertyValues(
-      Class<T> entityType,
-      String propertyName,
-      Collection<U> propertyValues,
-      SortBy... sortByArray) {
-    return findOperation.findByPropertyValues(
-        entityType, propertyName, propertyValues, sortByArray);
+  public <T> List<T> findAll(Class<T> entityType) {
+    return findOperation.findAll(entityType);
   }
 
   /**
@@ -514,79 +460,6 @@ public final class SimpleJdbcMapper {
    */
   public ResultSetExtractor<RelationshipMapper> resultSetExtractor(MultiEntity multiEntity) {
     return simpleJdbcMapperSupport.resultSetExtractor(multiEntity);
-  }
-
-  /**
-   * @deprecated Instead use getSqlColumns() with EntityRowMapper to retrieve data
-   *     <p>Gets the sql columns. Works well with Spring row mappers like BeanPropertyRowMapper(),
-   *     SimplePropertyRowMapper() etc. Will create the needed column aliases where the column name
-   *     does not match the corresponding underscore case property name.
-   *     <p>It is a good practice to store this string, since every time this method is invoked the
-   *     columns have to be concatenated along with some string manipulation
-   *     <p>Will return something like below if 'name' property is mapped to 'last_name' column in
-   *     database:
-   *     <pre>
-   *             "somecolumn, someothercolumn, last_name AS name"
-   *             </pre>
-   *     Example:
-   *     <pre>
-   *             String sql = "SELECT " + sjm.getBeanFriendlySqlColumns(Product.class) + " FROM product WHERE product_name = ?";
-   *             </pre>
-   *     Using Spring's JdbcClient api for the above sql. JdbcClient is using
-   *     SimplePropertyRowMapper internally here.
-   *     <pre>
-   * {@code List<Product>} products = sjm.getJdbcClient().sql(sql).param("someProductName").query(Product.class).list();
-   * </pre>
-   *     Using Spring's JdbcTemplate api for the above sql
-   *     <pre>
-   * {@code List<Product>} products = sjm.getJdbcTemplate().query(sql, BeanPropertyRowMapper.newInstance(Product.class), "someProductName");
-   * </pre>
-   *
-   * @param entityType the type
-   * @return comma separated select column string
-   */
-  @Deprecated(since = "2.5.1", forRemoval = true)
-  public String getBeanFriendlySqlColumns(Class<?> entityType) {
-    return findOperation.getBeanFriendlySqlColumns(entityType);
-  }
-
-  /**
-   * @deprecated Instead use getSqlColumns() with EntityRowMapper to retrieve data
-   *     <p>Gets the sql columns with columns prefixed with the table alias. Works well with Spring
-   *     row mappers like BeanPropertyRowMapper(), SimplePropertyRowMapper() etc. Will prefix table
-   *     column names with the 'tableAlias.' and will create the needed column aliases where the
-   *     column name does not match the corresponding underscore case property name.
-   *     <p>Use it in your custom queries when you are doing joins and need columns corresponding to
-   *     a table alias.
-   *     <p>It is a good practice to store this string, since every time this method is invoked the
-   *     columns have to be concatenated long with some string manipulation.
-   *     <p>For tableAlias argument 't1' will return something like below if 'name' property is
-   *     mapped to 'last_name' column in database:
-   *     <pre>
-   *             "t1.somecolumn, t1.someothercolumn, t1.last_name AS name"
-   *             </pre>
-   *     Example:
-   *     <pre>
-   *             String sql = "SELECT " + sjm.getBeanFriendlySqlColumns(Product.class, "t1")
-   *             		+ " FROM product t1 WHERE t1.product_name = ?";
-   *             </pre>
-   *     Using Spring's JdbcClient api for the above sql. JdbcClient is using
-   *     SimplePropertyRowMapper internally here.
-   *     <pre>
-   * {@code List<Product>} products = sjm.getJdbcClient().sql(sql).param("someProductName").query(Product.class).list();
-   * </pre>
-   *     Using Spring's JdbcTemplate api for the above sql
-   *     <pre>
-   * {@code List<Product>} products = sjm.getJdbcTemplate().query(sql, BeanPropertyRowMapper.newInstance(Product.class), "someProductName");
-   * </pre>
-   *
-   * @param entityType the type
-   * @param tableAlias the table alias
-   * @return comma separated select column string
-   */
-  @Deprecated(since = "2.5.1", forRemoval = true)
-  public String getBeanFriendlySqlColumns(Class<?> entityType, String tableAlias) {
-    return findOperation.getBeanFriendlySqlColumns(entityType, tableAlias);
   }
 
   /**

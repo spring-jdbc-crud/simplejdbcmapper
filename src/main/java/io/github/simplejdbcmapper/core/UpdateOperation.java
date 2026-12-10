@@ -89,7 +89,7 @@ class UpdateOperation {
     for (PropertyMapping propMapping : tableMapping.getIdDetail().getIdPropertyMappings()) {
       if (ew.getPropertyValue(propMapping) == null) {
         throw new IllegalArgumentException(
-            "Property %s.%s is id and must not be null."
+            "Id properties must not be null:  %s.%s"
                 .formatted(
                     tableMapping.getMappedObjType().getName(), propMapping.getPropertyName()));
       }
@@ -156,7 +156,7 @@ class UpdateOperation {
       } else {
         PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);
         Object val = ew.getPropertyValue(propMapping);
-        SaveHelper.addMapSqlParameterSource(mapSqlParameterSource, val, propertyName, propMapping);
+        CrudHelper.addMapSqlParameterSource(mapSqlParameterSource, val, propertyName, propMapping);
       }
     }
     return mapSqlParameterSource;
@@ -255,8 +255,8 @@ class UpdateOperation {
         params.add(propMapping.getPropertyName());
       }
     }
-    String whereClause = SaveHelper.whereClauseForId(tableMapping.getIdDetail());
-
+    sql.append(" WHERE ");
+    String whereClause = CrudHelper.whereClauseForId(tableMapping.getIdDetail());
     sql.append(whereClause);
     params.addAll(Arrays.asList(tableMapping.getIdDetail().getIdPropertyNames()));
 

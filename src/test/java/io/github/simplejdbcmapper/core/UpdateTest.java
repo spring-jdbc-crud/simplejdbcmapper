@@ -136,7 +136,7 @@ class UpdateTest extends AbstractIntegrationTest {
             () -> {
               sjm.update(customer);
             });
-    assertTrue(exception.getMessage().contains("is the id and must not be null"));
+    assertTrue(exception.getMessage().contains("Id properties must not be null"));
   }
 
   @Test

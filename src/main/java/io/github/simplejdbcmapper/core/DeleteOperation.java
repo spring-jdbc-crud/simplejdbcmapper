@@ -35,12 +35,13 @@ class DeleteOperation {
     EntityWrapper ew = new EntityWrapper(object);
     Class<?> recordClass = tableMapping.getIdDetail().getIdRecordClass();
     if (recordClass == null) {
+      // single column id
       return deleteById(
           object.getClass(),
           ew.getPropertyValue(tableMapping.getIdDetail().getIdPropertyMappings()[0]));
     } else {
       // composite id
-      Object recordInstance = SaveHelper.getRecordIdInstance(object, tableMapping.getIdDetail());
+      Object recordInstance = CrudHelper.getRecordIdInstance(object, tableMapping.getIdDetail());
       return deleteById(object.getClass(), recordInstance);
     }
   }
@@ -52,15 +53,17 @@ class DeleteOperation {
 
     Class<?> idRecordClass = tableMapping.getIdDetail().getIdRecordClass();
     if (idRecordClass == null) {
+      // single column id
       Class<?> propertyType =
           tableMapping.getIdDetail().getIdPropertyMappings()[0].getPropertyType();
       if (id.getClass()
           != tableMapping.getIdDetail().getIdPropertyMappings()[0].getPropertyType()) {
         throw new IllegalArgumentException(
             "%s: id is not type of %s"
-                .formatted(entityType.getSimpleName(), propertyType.getClass()));
+                .formatted(entityType.getSimpleName(), propertyType.getSimpleName()));
       }
     } else {
+      // composite id
       if (idRecordClass != id.getClass()) {
         throw new IllegalArgumentException(
             "%s: id is not type of %s"
@@ -70,14 +73,14 @@ class DeleteOperation {
 
     String sql = deleteSqlCache.get(entityType);
     if (sql == null) {
-      String whereClause = SaveHelper.whereClauseForId(tableMapping.getIdDetail());
+      String whereClause = CrudHelper.whereClauseForId(tableMapping.getIdDetail());
       sql =
           "DELETE FROM %s WHERE %s".formatted(tableMapping.fullyQualifiedTableName(), whereClause);
 
       deleteSqlCache.put(entityType, sql);
     }
     MapSqlParameterSource sqlParameters =
-        SaveHelper.createMapSqlParameterSourceForId(id, tableMapping.getIdDetail());
-    return sjmSupport.getJdbcTemplate().update(sql, sqlParameters);
+        CrudHelper.createMapSqlParameterSourceForId(id, tableMapping.getIdDetail());
+    return sjmSupport.getNamedParameterJdbcTemplate().update(sql, sqlParameters);
   }
 }

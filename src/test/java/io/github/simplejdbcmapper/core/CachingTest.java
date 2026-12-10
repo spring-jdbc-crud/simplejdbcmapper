@@ -208,7 +208,7 @@ class CachingTest extends AbstractIntegrationTest {
     sjm.delete(ord);
     assertEquals(1, cache.size());
 
-    sjm.deleteById(Order.class, 802);
+    sjm.deleteById(Order.class, 802l);
     assertEquals(1, cache.size());
 
     Product prod = new Product();

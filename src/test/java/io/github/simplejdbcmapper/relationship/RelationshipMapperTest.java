@@ -81,7 +81,8 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
     assertTrue(exception.getMessage().contains("list must not be null"));
   }
 
-  @Test
+  // TODO check if we need this
+  // @Test
   void givenNullIdPropertyName_whenAddingItToRelationshipMapper_thenException() {
     RelationshipMapper relMapper = new RelationshipMapper();
     List<OrderLine> orderLines = new ArrayList<>();

@@ -47,7 +47,12 @@ class DeleteTest extends AbstractIntegrationTest {
 
   @Test
   void GiveAnNullId_whenDeletingObjWithNullId_thenDeleteCountIsZero() {
-    int cnt = sjm.deleteById(Product.class, null);
-    assertEquals(0, cnt);
+    Exception exception =
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+              sjm.deleteById(Product.class, null);
+            });
+    assertTrue(exception.getMessage().contains("id must not be null"));
   }
 }

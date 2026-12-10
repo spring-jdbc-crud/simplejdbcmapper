@@ -13,6 +13,7 @@
  */
 package io.github.simplejdbcmapper.relationship;
 
+import io.github.simplejdbcmapper.exception.MapperException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -20,11 +21,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
-
-import io.github.simplejdbcmapper.exception.MapperException;
 
 /**
  * This handles the toOne relationship.
@@ -85,10 +83,15 @@ class ToOne {
     List<Join> joinPropertyList = new ArrayList<>();
 
     for (Map.Entry<String, String> entry : sortedJoinProperties.entrySet()) {
-      Method firstReadMethod = RelationshipUtils.getReadMethod(mainType, entry.getKey());
-      Method secondReadMethod = RelationshipUtils.getReadMethod(relatedType, entry.getValue());
+      Method mainObjPropertyReadMethod = RelationshipUtils.getReadMethod(mainType, entry.getKey());
+      Method relatedObjPropertyReadMethod =
+          RelationshipUtils.getReadMethod(relatedType, entry.getValue());
       joinPropertyList.add(
-          new Join(entry.getKey(), entry.getValue(), firstReadMethod, secondReadMethod));
+          new Join(
+              entry.getKey(),
+              entry.getValue(),
+              mainObjPropertyReadMethod,
+              relatedObjPropertyReadMethod));
     }
     joinPropertyArray = joinPropertyList.toArray(Join[]::new);
 
@@ -107,16 +110,15 @@ class ToOne {
     }
 
     try {
-      Map<Object, U> joinPropToRelatedObjMap =
-          getJoinPropToRelatedObjMap(relatedObjList);
+      Map<Object, U> joinPropToRelatedObjMap = getJoinPropToRelatedObjMap(relatedObjList);
       for (T mainObj : mainObjList) {
         if (mainObj != null) {
-        	Object val = null;
-            if (isCompositeKey) {
-              val = getMainObjCompositeKeyValue(mainObj);
-            } else {
-              val = joinPropertyArray[0].mainObjPropertyReadMethod.invoke(mainObj);
-            }
+          Object val = null;
+          if (isCompositeKey) {
+            val = getMainObjCompositeKeyValue(mainObj);
+          } else {
+            val = joinPropertyArray[0].mainObjPropertyReadMethod.invoke(mainObj);
+          }
           U relatedObj = joinPropToRelatedObjMap.get(val);
           populateProperty(mainObj, relatedObj);
         }
@@ -160,22 +162,22 @@ class ToOne {
   }
 
   @SuppressWarnings({"rawtypes", "unchecked"})
-  private List getRelatedObjCompositeKeyValue(Object relatedObj)
-      throws IllegalAccessException, InvocationTargetException {
-    List compositeId = new ArrayList();
-    for (int i = 0; i < joinPropertyArray.length; i++) {
-      Object val = joinPropertyArray[i].relatedObjPropertyReadMethod.invoke(relatedObj);
-      compositeId.add(val);
-    }
-    return compositeId.contains(null) ? null : compositeId;
-  }
-  
-  @SuppressWarnings({"rawtypes", "unchecked"})
   private List getMainObjCompositeKeyValue(Object mainObj)
       throws IllegalAccessException, InvocationTargetException {
     List compositeId = new ArrayList();
     for (int i = 0; i < joinPropertyArray.length; i++) {
       Object val = joinPropertyArray[i].mainObjPropertyReadMethod.invoke(mainObj);
+      compositeId.add(val);
+    }
+    return compositeId.contains(null) ? null : compositeId;
+  }
+
+  @SuppressWarnings({"rawtypes", "unchecked"})
+  private List getRelatedObjCompositeKeyValue(Object relatedObj)
+      throws IllegalAccessException, InvocationTargetException {
+    List compositeId = new ArrayList();
+    for (int i = 0; i < joinPropertyArray.length; i++) {
+      Object val = joinPropertyArray[i].relatedObjPropertyReadMethod.invoke(relatedObj);
       compositeId.add(val);
     }
     return compositeId.contains(null) ? null : compositeId;

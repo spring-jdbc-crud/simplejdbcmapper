@@ -13,10 +13,9 @@
  */
 package io.github.simplejdbcmapper.relationship;
 
+import io.github.simplejdbcmapper.relationship.RelationshipFluent.Populate;
 import java.util.Map;
 import org.springframework.util.Assert;
-
-import io.github.simplejdbcmapper.relationship.RelationshipFluent.Populate;
 
 /**
  * The relationship definition. It is thread safe and can be used with different query results which
@@ -172,13 +171,13 @@ public class Relationship {
     }
 
     @Override
-  public Populate joinOn(Map<String, String> joinProperties) {
-        if (relationshipType.equals(RelationshipUtils.TO_ONE)) {
-            toOne.joinOn(joinProperties);
-          } else if (relationshipType.equals(RelationshipUtils.TO_MANY)) {
-            //toMany.joinOn(joinProperties);
-          }
-    return null;
-  }
+    public Populate joinOn(Map<String, String> joinProperties) {
+      if (relationshipType.equals(RelationshipUtils.TO_ONE)) {
+        toOne.joinOn(joinProperties);
+      } else if (relationshipType.equals(RelationshipUtils.TO_MANY)) {
+        toMany.joinOn(joinProperties);
+      }
+      return null;
+    }
   }
 }

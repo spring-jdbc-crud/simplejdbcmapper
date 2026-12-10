@@ -49,7 +49,7 @@ public interface RelationshipFluent {
      * @return Populate
      */
     Populate joinOn(String mainObjJoinProperty, String relatedObjJoinProperty);
-    
+
     Populate joinOn(Map<String, String> joinProperties);
   }
 
@@ -66,7 +66,7 @@ public interface RelationshipFluent {
      * @return Populate
      */
     Populate joinOn(String mainObjIdProperty, String relatedObjFkProperty);
-    
+
     Populate joinOn(Map<String, String> joinProperties);
 
     /**

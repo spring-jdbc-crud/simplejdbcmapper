@@ -13,29 +13,33 @@
  */
 package io.github.simplejdbcmapper.relationship;
 
-import io.github.simplejdbcmapper.exception.MapperException;
-import io.github.simplejdbcmapper.relationship.RelationshipFluent.Populate;
-
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
+
+import io.github.simplejdbcmapper.exception.MapperException;
 
 /**
  * This handles the toMany relationship.
  *
  * @author Antony Joseph
  */
-class ToMany{
+class ToMany {
   private final Class<?> mainType;
   private final Class<?> relatedType;
-  private Method mainObjIdPropertyReadMethod;
-  private Method relatedObjFkPropertyReadMethod;
+
   private Method mainObjPropertyToPopulateWriteMethod;
+
+  private Join[] joinPropertyArray;
+
+  private boolean isCompositeKey;
 
   ToMany(Class<?> mainType, Class<?> relatedType) {
     Assert.notNull(mainType, "mainType must not be null");
@@ -48,21 +52,51 @@ class ToMany{
     Assert.notNull(mainObjIdProperty, "mainObjIdProperty must not be null");
     Assert.notNull(relatedObjFkProperty, "relatedObjFkProperty must not be null");
 
-    Class<?> mainObjIdPropertyType = RelationshipUtils.getPropertyType(mainType, mainObjIdProperty);
-    Class<?> relatedObjFkPropertyType =
-        RelationshipUtils.getPropertyType(relatedType, relatedObjFkProperty);
-    if (mainObjIdPropertyType != relatedObjFkPropertyType) {
-      throw new IllegalArgumentException(
-          "Conflicting property types. Property type of %s.%s and %s.%s are not the same."
-              .formatted(
-                  mainType.getSimpleName(),
-                  mainObjIdProperty,
-                  relatedType.getSimpleName(),
-                  relatedObjFkProperty));
+    joinOn(Map.of(mainObjIdProperty, relatedObjFkProperty));
+  }
+
+  void joinOn(Map<String, String> joinProperties) {
+    Assert.notNull(joinProperties, "joinProperties must not be null");
+    if (joinProperties.size() == 0) {
+      throw new IllegalArgumentException("map for joinProperties cannot be empty");
     }
-    this.mainObjIdPropertyReadMethod = RelationshipUtils.getReadMethod(mainType, mainObjIdProperty);
-    this.relatedObjFkPropertyReadMethod =
-        RelationshipUtils.getReadMethod(relatedType, relatedObjFkProperty);
+    Map<String, String> sortedJoinProperties = new TreeMap<>(joinProperties);
+    for (Map.Entry<String, String> entry : sortedJoinProperties.entrySet()) {
+      if (entry.getKey() == null || entry.getValue() == null) {
+        throw new IllegalArgumentException(
+            "map key and value entries for joinProperties cannot be null");
+      }
+      Class<?> mainObjJoinPropertyType =
+          RelationshipUtils.getPropertyType(mainType, entry.getKey());
+      Class<?> relatedObjJoinPropertyType =
+          RelationshipUtils.getPropertyType(relatedType, entry.getValue());
+      if (mainObjJoinPropertyType != relatedObjJoinPropertyType) {
+        throw new IllegalArgumentException(
+            "Conflicting property types. Property type of %s.%s and %s.%s are not the same."
+                .formatted(
+                    mainType.getSimpleName(),
+                    entry.getKey(),
+                    relatedType.getSimpleName(),
+                    entry.getValue()));
+      }
+    }
+
+    List<Join> joinPropertyList = new ArrayList<>();
+    for (Map.Entry<String, String> entry : sortedJoinProperties.entrySet()) {
+      Method mainObjIdPropertyReadMethod =
+          RelationshipUtils.getReadMethod(mainType, entry.getKey());
+      Method relatedObjFkPropertyReadMethod =
+          RelationshipUtils.getReadMethod(relatedType, entry.getValue());
+      joinPropertyList.add(
+          new Join(
+              entry.getKey(),
+              entry.getValue(),
+              mainObjIdPropertyReadMethod,
+              relatedObjFkPropertyReadMethod));
+    }
+    joinPropertyArray = joinPropertyList.toArray(Join[]::new);
+
+    isCompositeKey = joinPropertyList.size() > 1;
   }
 
   void populate(String mainObjPropertyToPopulate) {
@@ -76,12 +110,16 @@ class ToMany{
       return;
     }
     try {
-      Map<Object, List<U>> fkToRelatedObjListMap =
-          getFkToRelatedObjListMap(relatedObjList, relatedObjFkPropertyReadMethod);
+      Map<Object, List<U>> fkToRelatedObjListMap = getFkToRelatedObjListMap(relatedObjList);
       for (T mainObj : mainObjList) {
         if (mainObj != null) {
-          Object mainObjIdPropertyValue = mainObjIdPropertyReadMethod.invoke(mainObj);
-          List<U> populaterList = fkToRelatedObjListMap.get(mainObjIdPropertyValue);
+          Object val = null;
+          if (isCompositeKey) {
+            val = getMainObjCompositeKeyValue(mainObj);
+          } else {
+            val = joinPropertyArray[0].mainObjIdPropertyReadMethod.invoke(mainObj);
+          }
+          List<U> populaterList = fkToRelatedObjListMap.get(val);
           if (populaterList == null) {
             populaterList = new ArrayList<>();
           }
@@ -107,20 +145,24 @@ class ToMany{
     }
   }
 
-  private <U> Map<Object, List<U>> getFkToRelatedObjListMap(
-      List<U> relatedObjList, Method relatedObjFkPropertyReadMethod)
+  private <U> Map<Object, List<U>> getFkToRelatedObjListMap(List<U> relatedObjList)
       throws IllegalAccessException, InvocationTargetException {
     // relatedObjFk - List of relatedObj
     Map<Object, List<U>> foreignKeyToListMap = new HashMap<>();
     for (U relatedObj : relatedObjList) {
       if (relatedObj != null) {
-        Object foreignKeyPropertyValue = relatedObjFkPropertyReadMethod.invoke(relatedObj);
-        if (foreignKeyPropertyValue != null) {
-          List<U> list = foreignKeyToListMap.get(foreignKeyPropertyValue);
+        Object val = null;
+        if (isCompositeKey) {
+          val = getRelatedObjCompositeKeyValue(relatedObj);
+        } else {
+          val = joinPropertyArray[0].relatedObjFkPropertyReadMethod.invoke(relatedObj);
+        }
+        if (val != null) {
+          List<U> list = foreignKeyToListMap.get(val);
           if (list == null) {
             list = new ArrayList<>();
             list.add(relatedObj);
-            foreignKeyToListMap.put(foreignKeyPropertyValue, list);
+            foreignKeyToListMap.put(val, list);
           } else {
             list.add(relatedObj);
           }
@@ -129,4 +171,32 @@ class ToMany{
     }
     return foreignKeyToListMap;
   }
+
+  @SuppressWarnings({"rawtypes", "unchecked"})
+  private List getMainObjCompositeKeyValue(Object mainObj)
+      throws IllegalAccessException, InvocationTargetException {
+    List compositeId = new ArrayList();
+    for (int i = 0; i < joinPropertyArray.length; i++) {
+      Object val = joinPropertyArray[i].mainObjIdPropertyReadMethod.invoke(mainObj);
+      compositeId.add(val);
+    }
+    return compositeId.contains(null) ? null : compositeId;
+  }
+
+  @SuppressWarnings({"rawtypes", "unchecked"})
+  private List getRelatedObjCompositeKeyValue(Object relatedObj)
+      throws IllegalAccessException, InvocationTargetException {
+    List compositeId = new ArrayList();
+    for (int i = 0; i < joinPropertyArray.length; i++) {
+      Object val = joinPropertyArray[i].relatedObjFkPropertyReadMethod.invoke(relatedObj);
+      compositeId.add(val);
+    }
+    return compositeId.contains(null) ? null : compositeId;
+  }
+
+  record Join(
+      String mainObjIdProperty,
+      String relatedObjFkProperty,
+      Method mainObjIdPropertyReadMethod,
+      Method relatedObjFkPropertyReadMethod) {}
 }

@@ -60,10 +60,10 @@ public class RelationshipMapper implements GetListSpec {
     Assert.notNull(entityType, "entityType must not be null");
     Assert.notNull(list, "list must not be null");
     checkDuplicatesForAddEntityResult(entityType);
-    results.add(new ExtractorEntityResult(entityType, list, new String[] {idPropertyName}));
+    results.add(new ExtractorEntityResult(entityType, list, List.of(idPropertyName)));
   }
 
-  public <T> void addEntityResult(Class<T> entityType, List<T> list, String[] idPropertyNames) {
+  public <T> void addEntityResult(Class<T> entityType, List<T> list, List<String> idPropertyNames) {
     Assert.notNull(entityType, "entityType must not be null");
     Assert.notNull(list, "list must not be null");
     checkDuplicatesForAddEntityResult(entityType);
@@ -78,7 +78,7 @@ public class RelationshipMapper implements GetListSpec {
    */
   public String getIdPropertyName(Class<?> type) {
     ExtractorEntityResult result = getExtractorEntityResult(type);
-    return result.idPropertyNames[0];
+    return result.idPropertyNames.get(0);
   }
 
   /**
@@ -164,5 +164,5 @@ public class RelationshipMapper implements GetListSpec {
     throw new IllegalArgumentException(type + " was not part of the query results");
   }
 
-  record ExtractorEntityResult(Class<?> entityType, List<?> list, String[] idPropertyNames) {}
+  record ExtractorEntityResult(Class<?> entityType, List<?> list, List<String> idPropertyNames) {}
 }

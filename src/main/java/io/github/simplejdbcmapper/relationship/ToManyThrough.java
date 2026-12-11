@@ -93,37 +93,32 @@ class ToManyThrough {
       List<?> throughList,
       String mainIdProperty,
       String relatedIdProperty) {
-    if (CollectionUtils.isEmpty(mainList) || CollectionUtils.isEmpty(relatedList)) {
+    if (CollectionUtils.isEmpty(mainList)
+        || CollectionUtils.isEmpty(relatedList)
+        || CollectionUtils.isEmpty(throughList)) {
       return;
     }
     Map<String, String> mainIdToThroughFk;
     Map<String, String> relatedIdToThroughFk;
-
     if (mapConfigured) {
       mainIdToThroughFk = throughMapArgs1;
       relatedIdToThroughFk = throughMapArgs2;
     } else {
-      // single column ids
+      // single column id
       mainIdToThroughFk = Map.of(mainIdProperty, fkPropertyToMainObjId);
       relatedIdToThroughFk = Map.of(relatedIdProperty, fkPropertyToRelatedObjId);
     }
-
     validateThrough(mainIdToThroughFk, relatedIdToThroughFk);
     Method mainObjPropertyToPopulateWriteMethod =
         RelationshipUtils.getWriteMethod(mainType, mainObjPropertyToPopulate);
-
-    // key: mainObjId
-    // value: list of relatedObjId
+    // main object id - list of related object ids
     @SuppressWarnings("rawtypes")
     Map<Object, List> mainIdToManyRelatedId =
         buildMainIdToManyRelatedIdFromThroughList(
             throughList, mainIdToThroughFk, relatedIdToThroughFk, throughType);
-
-    // key: relateObjId
-    // value: relatedObj
+    // related object id - related object
     Map<Object, U> idToRelatedObjMap =
         buildIdToRelatedObjMapFromRelatedList(relatedList, relatedIdToThroughFk);
-
     try {
       for (T mainObj : mainList) {
         processMainObj(
@@ -179,7 +174,6 @@ class ToManyThrough {
       Map<String, String> mainIdToThroughFk,
       Method mainObjPropertyToPopulateWriteMethod)
       throws IllegalAccessException, InvocationTargetException {
-
     List<IdPropertyDetail> mainIdPropertyDetails =
         getIdPropertyDetails(mainType, mainIdToThroughFk.keySet());
     if (mainObj != null) {
@@ -215,7 +209,7 @@ class ToManyThrough {
 
   private <U> Map<Object, U> buildIdToRelatedObjMapFromRelatedList(
       List<U> relatedList, Map<String, String> relatedIdToThroughFk) {
-    // relatedObjId - relatedObj
+    // related object id - related object
     Map<Object, U> idToRelatedObjMap = new HashMap<>();
     List<IdPropertyDetail> relatedObjIdPropertyDetails =
         getIdPropertyDetails(relatedType, relatedIdToThroughFk.keySet());
@@ -241,7 +235,7 @@ class ToManyThrough {
       Map<String, String> relatedIdToThroughFk,
       Class<?> throughType) {
     if (CollectionUtils.isEmpty(throughList)) {
-      return null;
+      return new HashMap<>();
     }
 
     Map<Object, List> mainIdToManyRelatedId = new HashMap<>();
@@ -300,7 +294,6 @@ class ToManyThrough {
       IdPropertyDetail idPropertyDetail = idPropertyDetails.get(0);
       idVal = idPropertyDetail.propertyReadMethod.invoke(obj);
     }
-
     return idVal;
   }
 

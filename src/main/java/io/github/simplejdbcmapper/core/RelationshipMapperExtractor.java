@@ -66,7 +66,7 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
         relationshipMapper.addEntityResult(
             entityExtractor.entityType(),
             entityExtractor.result(),
-            entityExtractor.idDetail.getIdPropertyNames());
+            List.of(entityExtractor.idDetail.getIdPropertyNames()));
       } else {
         relationshipMapper.addEntityResult(
             entityExtractor.entityType(),

@@ -112,9 +112,12 @@ class ToManyThrough {
     Method mainObjPropertyToPopulateWriteMethod =
         RelationshipUtils.getWriteMethod(mainType, mainObjPropertyToPopulate);
 
-    ThroughJoiner throughJoiner =
-        new ThroughJoiner(
+    // key: mainObjId value
+    // value: list of relatedObjId values
+    Map<Object, List> mainObjIdToManyRelatedObjId =
+        getMainObjIdToManyRelatedObjId(
             throughList, mainObjIdToThroughObjFk, relatedObjIdToThroughObjFk, throughType);
+
     try {
       Map<Object, U> idToRelatedObjMap =
           getIdToRelatedObjMap(relatedObjList, relatedObjIdToThroughObjFk);
@@ -122,7 +125,7 @@ class ToManyThrough {
         processMainObj(
             mainObj,
             idToRelatedObjMap,
-            throughJoiner,
+            mainObjIdToManyRelatedObjId,
             mainObjIdToThroughObjFk,
             mainObjPropertyToPopulateWriteMethod);
       }
@@ -168,7 +171,7 @@ class ToManyThrough {
   private <U, T> void processMainObj(
       T mainObj,
       Map<Object, U> idToRelatedObjMap,
-      ThroughJoiner throughJoiner,
+      Map<Object, List> mainObjIdToManyRelatedObjId,
       Map<String, String> mainObjIdToThroughFk,
       Method mainObjPropertyToPopulateWriteMethod)
       throws IllegalAccessException, InvocationTargetException {
@@ -179,7 +182,7 @@ class ToManyThrough {
     if (mainObj != null) {
       Object mainIdVal = getObjIdValue(mainObj, mainObjIdPropertyDetails);
 
-      List relatedObjIdListFromJoiner = throughJoiner.getRelatedObjIds(mainIdVal);
+      List relatedObjIdListFromJoiner = mainObjIdToManyRelatedObjId.get(mainIdVal);
       List<U> populaterList = new ArrayList<>();
       if (!CollectionUtils.isEmpty(relatedObjIdListFromJoiner)) {
         for (Object relatedObjId : relatedObjIdListFromJoiner) {
@@ -213,10 +216,8 @@ class ToManyThrough {
       throws IllegalAccessException, InvocationTargetException {
     // relatedObjId - relatedObj
     Map<Object, U> idToRelatedObjMap = new HashMap<>();
-
     List<IdPropertyDetail> relatedObjIdPropertyDetails =
         getIdPropertyDetails(relatedType, relatedObjIdToThroughObjFk.keySet());
-
     for (U relatedObj : relatedObjList) {
       if (relatedObj != null) {
         Object relatedIdVal = getObjIdValue(relatedObj, relatedObjIdPropertyDetails);
@@ -228,53 +229,45 @@ class ToManyThrough {
     return idToRelatedObjMap;
   }
 
-  private static class ThroughJoiner {
-    // key: mainObjId value
-    // value: list of relatedObjId values
-    @SuppressWarnings("rawtypes")
-    private Map<Object, List> mainObjIdToManyRelatedObjId = new HashMap<>();
+  @SuppressWarnings({"unchecked", "rawtypes"})
+  public Map<Object, List> getMainObjIdToManyRelatedObjId(
+      List<?> throughList,
+      Map<String, String> mainObjIdToThroughFk,
+      Map<String, String> relatedObjIdToThroughFk,
+      Class<?> throughType) {
+    if (CollectionUtils.isEmpty(throughList)) {
+      return null;
+    }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public ThroughJoiner(
-        List<?> throughList,
-        Map<String, String> mainObjIdToThroughFk,
-        Map<String, String> relatedObjIdToThroughFk,
-        Class<?> throughType) {
-      if (CollectionUtils.isEmpty(throughList)) {
-        return;
-      }
-      List<IdPropertyDetail> mainObjIdPropertyDetails =
-          getIdPropertyDetails(throughType, mainObjIdToThroughFk.values());
+    Map<Object, List> mainObjIdToManyRelatedObjId = new HashMap<>();
 
-      List<IdPropertyDetail> relatedObjIdPropertyDetails =
-          getIdPropertyDetails(throughType, relatedObjIdToThroughFk.values());
+    List<IdPropertyDetail> mainObjIdPropertyDetails =
+        getIdPropertyDetails(throughType, mainObjIdToThroughFk.values());
 
-      try {
-        for (Object throughObj : throughList) {
-          if (throughObj != null) {
-            Object mainIdValue = getObjIdValue(throughObj, mainObjIdPropertyDetails);
-            Object relatedIdValue = getObjIdValue(throughObj, relatedObjIdPropertyDetails);
-            if (mainIdValue != null && relatedIdValue != null) {
-              List list = mainObjIdToManyRelatedObjId.get(mainIdValue);
-              if (list == null) {
-                list = new ArrayList();
-                list.add(relatedIdValue);
-                mainObjIdToManyRelatedObjId.put(mainIdValue, list);
-              } else {
-                // add to list
-                list.add(relatedIdValue);
-              }
+    List<IdPropertyDetail> relatedObjIdPropertyDetails =
+        getIdPropertyDetails(throughType, relatedObjIdToThroughFk.values());
+
+    try {
+      for (Object throughObj : throughList) {
+        if (throughObj != null) {
+          Object mainIdValue = getObjIdValue(throughObj, mainObjIdPropertyDetails);
+          Object relatedIdValue = getObjIdValue(throughObj, relatedObjIdPropertyDetails);
+          if (mainIdValue != null && relatedIdValue != null) {
+            List list = mainObjIdToManyRelatedObjId.get(mainIdValue);
+            if (list == null) {
+              list = new ArrayList();
+              list.add(relatedIdValue);
+              mainObjIdToManyRelatedObjId.put(mainIdValue, list);
+            } else {
+              // add to list
+              list.add(relatedIdValue);
             }
           }
         }
-      } catch (Exception e) {
-        throw new MapperException(e.getMessage(), e);
       }
-    }
-
-    @SuppressWarnings("rawtypes")
-    List getRelatedObjIds(Object mainObjId) {
-      return mainObjIdToManyRelatedObjId.get(mainObjId);
+      return mainObjIdToManyRelatedObjId;
+    } catch (Exception e) {
+      throw new MapperException(e.getMessage(), e);
     }
   }
 

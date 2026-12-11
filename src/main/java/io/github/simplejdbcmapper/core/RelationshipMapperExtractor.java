@@ -62,17 +62,10 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
     }
     RelationshipMapper relationshipMapper = new RelationshipMapper();
     for (EntityExtractor entityExtractor : entityExtractors) {
-      if (entityExtractor.idDetail.isCompositeId()) {
         relationshipMapper.addEntityResult(
             entityExtractor.entityType(),
             entityExtractor.result(),
-            List.of(entityExtractor.idDetail.getIdPropertyNames()));
-      } else {
-        relationshipMapper.addEntityResult(
-            entityExtractor.entityType(),
-            entityExtractor.result(),
-            entityExtractor.idDetail.getIdPropertyNames()[0]);
-      }
+            entityExtractor.idDetail.getPropertyNames());
     }
     return relationshipMapper;
   }

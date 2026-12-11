@@ -13,10 +13,6 @@
  */
 package io.github.simplejdbcmapper.core;
 
-import io.github.simplejdbcmapper.exception.MapperException;
-import io.github.simplejdbcmapper.exception.NoRowsAffectedException;
-import io.github.simplejdbcmapper.exception.OptimisticLockingException;
-import io.github.simplejdbcmapper.exception.TooManyRowsAffectedException;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,8 +20,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.util.Assert;
+
+import io.github.simplejdbcmapper.exception.MapperException;
+import io.github.simplejdbcmapper.exception.OptimisticLockingException;
+import io.github.simplejdbcmapper.exception.TooManyRowsAffectedException;
 
 /**
  * Update operations
@@ -127,9 +128,7 @@ class UpdateOperation {
     }
     if (cnt > 1) {
       throw new TooManyRowsAffectedException("Update affected %d rows".formatted(cnt));
-    } else if (cnt == 0) {
-      throw new NoRowsAffectedException("Update affected no rows.");
-    }
+    } 
     return cnt;
   }
 
@@ -178,7 +177,7 @@ class UpdateOperation {
 
   private List<String> getIgnoreProperties(TableMapping tableMapping) {
     List<String> ignoreProps = new ArrayList<>();
-    ignoreProps.addAll(Arrays.asList(tableMapping.getIdDetail().getIdPropertyNames()));
+    ignoreProps.addAll(tableMapping.getIdDetail().getPropertyNames());
     PropertyMapping createdOnPropMapping = tableMapping.getCreatedOnPropertyMapping();
     if (createdOnPropMapping != null) {
       ignoreProps.add(createdOnPropMapping.getPropertyName());
@@ -258,7 +257,7 @@ class UpdateOperation {
     sql.append(" WHERE ");
     String whereClause = CrudHelper.whereClauseForCompositeId(tableMapping.getIdDetail());
     sql.append(whereClause);
-    params.addAll(Arrays.asList(tableMapping.getIdDetail().getIdPropertyNames()));
+    params.addAll(tableMapping.getIdDetail().getPropertyNames());
 
     if (versionPropMapping != null) {
       sql.append(" AND ")

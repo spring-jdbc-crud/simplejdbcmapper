@@ -15,8 +15,12 @@ package io.github.simplejdbcmapper.core;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.util.Assert;
+
+import io.github.simplejdbcmapper.exception.TooManyRowsAffectedException;
 
 /**
  * Delete operations
@@ -35,13 +39,12 @@ class DeleteOperation {
     Assert.notNull(object, "object must not be null");
     TableMapping tableMapping = sjmSupport.getTableMapping(object.getClass());
     EntityWrapper ew = new EntityWrapper(object);
-    IdDetail idDetail = tableMapping.getIdDetail();
-    if (idDetail.isCompositeId()) {
-      Map<String, Object> idMap = new HashMap<>();
-      for (PropertyMapping propMapping : idDetail.getIdPropertyMappings()) {
-        idMap.put(propMapping.getPropertyName(), ew.getPropertyValue(propMapping));
+    if (tableMapping.getIdDetail().isCompositeId()) {
+      Map<String, Object> compositeId = new HashMap<>();
+      for (PropertyMapping propMapping : tableMapping.getIdDetail().getIdPropertyMappings()) {
+        compositeId.put(propMapping.getPropertyName(), ew.getPropertyValue(propMapping));
       }
-      return deleteById(object.getClass(), idMap);
+      return deleteByCompositeId(object.getClass(), compositeId);
     } else {
       return deleteById(
           object.getClass(),
@@ -51,26 +54,31 @@ class DeleteOperation {
 
   public Integer deleteById(Class<?> entityType, Object id) {
     Assert.notNull(entityType, "entityType must not be null");
-    Assert.notNull(id, "id must not be null");
     TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
-
-    IdDetail idDetail = tableMapping.getIdDetail();
-    if (idDetail.isCompositeId()) {
-      if (!(id instanceof Map)) {
-        throw new IllegalArgumentException(
-            "%s: id is a composite id so the argument should be a map with with entries with  id property names and values"
-                .formatted(entityType.getSimpleName()));
-      }
-    } else {
-      if (id.getClass() != idDetail.getIdPropertyMappings()[0].getPropertyType()) {
-        throw new IllegalArgumentException(
-            "%s: id is not type of %s"
-                .formatted(
-                    entityType.getSimpleName(),
-                    idDetail.getIdPropertyMappings()[0].getPropertyType().getSimpleName()));
-      }
+    String sql = deleteSqlCache.get(entityType);
+    if (sql == null) {
+      sql =
+          "DELETE FROM %s WHERE %s = ?"
+              .formatted(tableMapping.fullyQualifiedTableName(), tableMapping.getIdDetail().getIdPropertyMappings()[0].getColumnName());
+      deleteSqlCache.put(entityType, sql);
     }
+    int cnt = sjmSupport
+        .getJdbcTemplate()
+        .update(
+            sql, new SqlParameterValue(tableMapping.getIdDetail().getIdPropertyMappings()[0].getColumnSqlType(), id));
+  
+    if(cnt > 1) {
+    	throw new TooManyRowsAffectedException(cnt + " rows affected");
+    }
+     return cnt;
+  }
 
+  public Integer deleteByCompositeId(Class<?> entityType, Map<String, Object> compositeId) {
+    Assert.notNull(entityType, "entityType must not be null");
+    Assert.notNull(compositeId, "compositeId must not be null");
+    TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
+    IdDetail idDetail = tableMapping.getIdDetail();
+    CrudHelper.validateCompositeId(entityType, compositeId, idDetail);
     String sql = deleteSqlCache.get(entityType);
     if (sql == null) {
       String whereClause = CrudHelper.whereClauseForCompositeId(tableMapping.getIdDetail());
@@ -80,7 +88,11 @@ class DeleteOperation {
       deleteSqlCache.put(entityType, sql);
     }
     MapSqlParameterSource sqlParameters =
-        CrudHelper.createMapSqlParameterSourceForId(id, tableMapping.getIdDetail());
-    return sjmSupport.getNamedParameterJdbcTemplate().update(sql, sqlParameters);
+        CrudHelper.createMapSqlParameterSourceForCompositeId(compositeId, tableMapping.getIdDetail());
+    int cnt = sjmSupport.getNamedParameterJdbcTemplate().update(sql, sqlParameters);
+    if(cnt > 1) {
+    	throw new TooManyRowsAffectedException(cnt + " rows affected");
+    }
+    return cnt;
   }
 }

@@ -104,7 +104,7 @@ class CrudHelper {
     }
   }
 
-  static MapSqlParameterSource createMapSqlParameterSourceForId(Object id, IdDetail idDetail) {
+  static MapSqlParameterSource createMapSqlParameterSourceForCompositeId(Object id, IdDetail idDetail) {
     MapSqlParameterSource mapParameter = new MapSqlParameterSource();
     PropertyMapping propMapping = idDetail.getIdPropertyMappings()[0];
     mapParameter.addValue(propMapping.getPropertyName(), id, propMapping.getColumnSqlType());
@@ -126,7 +126,7 @@ class CrudHelper {
   static String whereClauseForCompositeId(IdDetail idDetail) {
     int idCnt = 0;
     StringBuilder whereClause = new StringBuilder();
-    for (String idPropertyName : idDetail.getIdPropertyNames()) {
+    for (String idPropertyName : idDetail.getPropertyNames()) {
       if (idCnt > 0) {
         whereClause.append(" AND ");
       }

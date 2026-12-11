@@ -56,18 +56,29 @@ public class RelationshipMapper implements GetListSpec {
    * @param list the list of results with no duplicates (unique by id)
    * @param idPropertyName the id property name of the entity
    */
-  public <T> void addEntityResult(Class<T> entityType, List<T> list) {
-    Assert.notNull(entityType, "entityType must not be null");
-    Assert.notNull(list, "list must not be null");
-    checkDuplicatesForAddEntityResult(entityType);
-    results.add(new ExtractorEntityResult(entityType, list, null));
-  }
-
   public <T> void addEntityResult(Class<T> entityType, List<T> list, String idPropertyName) {
     Assert.notNull(entityType, "entityType must not be null");
     Assert.notNull(list, "list must not be null");
     checkDuplicatesForAddEntityResult(entityType);
-    results.add(new ExtractorEntityResult(entityType, list, idPropertyName));
+    results.add(new ExtractorEntityResult(entityType, list, new String[] {idPropertyName}));
+  }
+
+  public <T> void addEntityResult(Class<T> entityType, List<T> list, String[] idPropertyNames) {
+    Assert.notNull(entityType, "entityType must not be null");
+    Assert.notNull(list, "list must not be null");
+    checkDuplicatesForAddEntityResult(entityType);
+    results.add(new ExtractorEntityResult(entityType, list, idPropertyNames));
+  }
+
+  /**
+   * Get the Id property name for type.
+   *
+   * @param type The type
+   * @return String the id property name
+   */
+  public String getIdPropertyName(Class<?> type) {
+    ExtractorEntityResult result = getExtractorEntityResult(type);
+    return result.idPropertyNames[0];
   }
 
   /**
@@ -107,7 +118,13 @@ public class RelationshipMapper implements GetListSpec {
     } else {
       // toManyThrough
       List<?> throughList = getList(rel.getThroughType());
-      rel.getToManyThrough().process(mainList, relatedList, throughList);
+      rel.getToManyThrough()
+          .process(
+              mainList,
+              relatedList,
+              throughList,
+              getIdPropertyName(rel.getMainType()),
+              getIdPropertyName(rel.getRelatedType()));
     }
   }
 
@@ -147,5 +164,5 @@ public class RelationshipMapper implements GetListSpec {
     throw new IllegalArgumentException(type + " was not part of the query results");
   }
 
-  record ExtractorEntityResult(Class<?> entityType, List<?> list, String idPropertyName) {}
+  record ExtractorEntityResult(Class<?> entityType, List<?> list, String[] idPropertyNames) {}
 }

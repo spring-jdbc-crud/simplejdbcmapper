@@ -177,7 +177,17 @@ public class Relationship {
       } else if (relationshipType.equals(RelationshipUtils.TO_MANY)) {
         toMany.joinOn(joinProperties);
       }
-      return null;
+      return this;
+    }
+
+    public RelationshipFluent.Populate through(
+        Class<?> throughType, String fkPropertyToMainObjId, String fkPropertyToRelatedObjId) {
+      this.toMany = null;
+      this.throughType = throughType;
+      this.relationshipType = RelationshipUtils.TO_MANY_THROUGH;
+      this.toManyThrough = new ToManyThrough(mainType, relatedType);
+      toManyThrough.through(throughType, fkPropertyToMainObjId, fkPropertyToRelatedObjId);
+      return this;
     }
   }
 }

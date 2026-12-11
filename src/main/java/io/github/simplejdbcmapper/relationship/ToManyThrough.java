@@ -32,9 +32,19 @@ class ToManyThrough {
   private final Class<?> mainType;
   private final Class<?> relatedType;
   private Class<?> throughType;
-  private Map<String, String> mainObjIdToForeignKey;
-  private Map<String, String> relatedObjIdToForeignKey;
+  private Map<String, String> throughMapArgs1;
+  private Map<String, String> throughMapArgs2;
+
+  private String fkPropertyToMainObjId;
+  private String fkPropertyToRelatedObjId;
   private String mainObjPropertyToPopulate;
+
+  // flag to support old api.
+  private boolean mapConfigured = false;
+
+  private boolean isCompositeKeyMainObj = false;
+
+  private boolean isCompositeKeyRelatedObj = false;
 
   ToManyThrough(Class<?> mainType, Class<?> relatedType) {
     Assert.notNull(mainType, "mainType must not be null");
@@ -44,18 +54,36 @@ class ToManyThrough {
   }
 
   void through(
-      Class<?> throughType,
-      Map<String, String> mainObjIdToForeignKey,
-      Map<String, String> relatedObjIdToForeignKey) {
+      Class<?> throughType, String fkPropertyToMainObjId, String fkPropertyToRelatedObjId) {
     Assert.notNull(throughType, "throughType must not be null");
-    Assert.notNull(mainObjIdToForeignKey, "mainObjIdToForeignKey must not be null");
-    Assert.notNull(relatedObjIdToForeignKey, "relatedObjIdToForeignKey must not be null");
+    Assert.notNull(fkPropertyToMainObjId, "fkPropertyToMainObjId must not be null");
+    Assert.notNull(fkPropertyToRelatedObjId, "fkPropertyToRelatedObjId must not be null");
     if (mainType == throughType || relatedType == throughType) {
       throw new IllegalArgumentException("throughType cannot be same as mainType or relatedType.");
     }
     this.throughType = throughType;
-    this.mainObjIdToForeignKey = mainObjIdToForeignKey;
-    this.relatedObjIdToForeignKey = relatedObjIdToForeignKey;
+    this.fkPropertyToMainObjId = fkPropertyToMainObjId;
+    this.fkPropertyToRelatedObjId = fkPropertyToRelatedObjId;
+  }
+
+  void through(
+      Class<?> throughType,
+      Map<String, String> mainObjIdToThroughObjFk,
+      Map<String, String> relatedObjIdToThroughObjFk) {
+    Assert.notNull(throughType, "throughType must not be null");
+    Assert.notNull(mainObjIdToThroughObjFk, "mainObjIdToThroughObjFk must not be null");
+    Assert.notNull(relatedObjIdToThroughObjFk, "relatedObjIdToThroughObjFk must not be null");
+    if (mainType == throughType || relatedType == throughType) {
+      throw new IllegalArgumentException("throughType cannot be same as mainType or relatedType.");
+    }
+    this.throughType = throughType;
+    this.throughMapArgs1 = mainObjIdToThroughObjFk;
+    this.throughMapArgs2 = relatedObjIdToThroughObjFk;
+    mapConfigured = true;
+
+    isCompositeKeyMainObj = mainObjIdToThroughObjFk.size() > 1;
+
+    isCompositeKeyRelatedObj = relatedObjIdToThroughObjFk.size() > 1;
   }
 
   void populate(String mainObjPropertyToPopulate) {
@@ -63,24 +91,42 @@ class ToManyThrough {
     this.mainObjPropertyToPopulate = mainObjPropertyToPopulate;
   }
 
-  <T, U> void process(List<T> mainObjList, List<U> relatedObjList, List<?> throughList) {
+  <T, U> void process(
+      List<T> mainObjList,
+      List<U> relatedObjList,
+      List<?> throughList,
+      String mainObjIdProperty,
+      String relatedObjIdProperty) {
     if (CollectionUtils.isEmpty(mainObjList) || CollectionUtils.isEmpty(relatedObjList)) {
       return;
     }
-    validateThrough();
+    Map<String, String> mainObjIdToThroughObjFk;
+    Map<String, String> relatedObjIdToThroughObjFk;
+
+    if (mapConfigured) {
+      mainObjIdToThroughObjFk = throughMapArgs1;
+      relatedObjIdToThroughObjFk = throughMapArgs2;
+    } else {
+      mainObjIdToThroughObjFk = Map.of(mainObjIdProperty, fkPropertyToMainObjId);
+      relatedObjIdToThroughObjFk = Map.of(relatedObjIdProperty, fkPropertyToRelatedObjId);
+    }
+
+    validateThrough(mainObjIdToThroughObjFk, relatedObjIdToThroughObjFk);
     Method mainObjPropertyToPopulateWriteMethod =
         RelationshipUtils.getWriteMethod(mainType, mainObjPropertyToPopulate);
+
     ThroughJoiner throughJoiner =
         new ThroughJoiner(
-            throughList, mainObjIdToForeignKey, relatedObjIdToForeignKey, throughType);
+            throughList, mainObjIdToThroughObjFk, relatedObjIdToThroughObjFk, throughType);
     try {
-      Map<Object, U> idToRelatedObjMap = getIdToRelatedObjMap(relatedObjList);
+      Map<Object, U> idToRelatedObjMap =
+          getIdToRelatedObjMap(relatedObjList, relatedObjIdToThroughObjFk);
       for (T mainObj : mainObjList) {
         processMainObj(
             mainObj,
             idToRelatedObjMap,
             throughJoiner,
-            mainObjIdToForeignKey,
+            mainObjIdToThroughObjFk,
             mainObjPropertyToPopulateWriteMethod);
       }
     } catch (Exception e) {
@@ -88,12 +134,13 @@ class ToManyThrough {
     }
   }
 
-  private void validateThrough() {
-    for (Map.Entry<String, String> entry : mainObjIdToForeignKey.entrySet()) {
+  private void validateThrough(
+      Map<String, String> mainObjIdToThroughObjFk, Map<String, String> relatedObjIdToThroughObjFk) {
+    for (Map.Entry<String, String> entry : mainObjIdToThroughObjFk.entrySet()) {
       Class<?> mainObjPropertyType = RelationshipUtils.getPropertyType(mainType, entry.getKey());
-      Class<?> mainObjToFkPropertyType =
+      Class<?> throughObjPropertyType =
           RelationshipUtils.getPropertyType(throughType, entry.getValue());
-      if (mainObjPropertyType != mainObjToFkPropertyType) {
+      if (mainObjPropertyType != throughObjPropertyType) {
         throw new IllegalArgumentException(
             "Conflicting property types. Property type of %s.%s and %s.%s are not the same."
                 .formatted(
@@ -104,7 +151,7 @@ class ToManyThrough {
       }
     }
 
-    for (Map.Entry<String, String> entry : relatedObjIdToForeignKey.entrySet()) {
+    for (Map.Entry<String, String> entry : relatedObjIdToThroughObjFk.entrySet()) {
       Class<?> relatedObjPropertyType = RelationshipUtils.getPropertyType(mainType, entry.getKey());
       Class<?> relatedObjToFkPropertyType =
           RelationshipUtils.getPropertyType(throughType, entry.getValue());
@@ -125,17 +172,30 @@ class ToManyThrough {
       T mainObj,
       Map<Object, U> idToRelatedObjMap,
       ThroughJoiner throughJoiner,
-      Map<String, String> mainObjIdToForeignKey,
+      Map<String, String> mainObjIdToThroughFk,
       Method mainObjPropertyToPopulateWriteMethod)
       throws IllegalAccessException, InvocationTargetException {
 
     if (mainObj != null) {
-      List mainIdValue = new ArrayList();
-      for (Map.Entry<String, String> entry : mainObjIdToForeignKey.entrySet()) {
-        Method m = RelationshipUtils.getReadMethod(mainType, entry.getKey());
-        mainIdValue.add(m.invoke(mainObj));
+      Object mainIdVal = null;
+      if (isCompositeKeyMainObj) {
+        List values = new ArrayList();
+        for (Map.Entry<String, String> entry : mainObjIdToThroughFk.entrySet()) {
+          Method m = RelationshipUtils.getReadMethod(mainType, entry.getKey());
+          values.add(m.invoke(mainObj));
+        }
+        if (!values.isEmpty() && !values.contains(null)) {
+          mainIdVal = values;
+        }
+      } else {
+        Map.Entry<String, String> firstEntry = mainObjIdToThroughFk.entrySet().iterator().next();
+        Method m = RelationshipUtils.getReadMethod(mainType, firstEntry.getKey());
+        Object idVal = m.invoke(mainObj);
+        if (idVal != null) {
+          mainIdVal = idVal;
+        }
       }
-      List relatedObjIdListFromJoiner = throughJoiner.getRelatedObjIds(mainIdValue);
+      List relatedObjIdListFromJoiner = throughJoiner.getRelatedObjIds(mainIdVal);
       List<U> populaterList = new ArrayList<>();
       if (!CollectionUtils.isEmpty(relatedObjIdListFromJoiner)) {
         for (Object relatedObjId : relatedObjIdListFromJoiner) {
@@ -164,21 +224,35 @@ class ToManyThrough {
     }
   }
 
-  private <U> Map<Object, U> getIdToRelatedObjMap(List<U> relatedObjList)
+  @SuppressWarnings({"rawtypes", "unchecked"})
+  private <U> Map<Object, U> getIdToRelatedObjMap(
+      List<U> relatedObjList, Map<String, String> relatedObjIdToThroughObjFk)
       throws IllegalAccessException, InvocationTargetException {
     // relatedObjId - relatedObj
     Map<Object, U> idToRelatedObjMap = new HashMap<>();
     for (U relatedObj : relatedObjList) {
       if (relatedObj != null) {
-
-        List relatedIdValue = new ArrayList();
-
-        for (Map.Entry<String, String> entry : relatedObjIdToForeignKey.entrySet()) {
-          Method m = RelationshipUtils.getReadMethod(throughType, entry.getKey());
-          relatedIdValue.add(m.invoke(relatedObj));
+        Object relatedIdVal = null;
+        if (isCompositeKeyRelatedObj) {
+          List values = new ArrayList();
+          for (Map.Entry<String, String> entry : relatedObjIdToThroughObjFk.entrySet()) {
+            Method m = RelationshipUtils.getReadMethod(relatedType, entry.getKey());
+            values.add(m.invoke(relatedObj));
+          }
+          if (!values.isEmpty() && !values.contains(null)) {
+            relatedIdVal = values;
+          }
+        } else {
+          Map.Entry<String, String> firstEntry =
+              relatedObjIdToThroughObjFk.entrySet().iterator().next();
+          Method m = RelationshipUtils.getReadMethod(relatedType, firstEntry.getKey());
+          Object idVal = m.invoke(relatedObj);
+          if (idVal != null) {
+            relatedIdVal = idVal;
+          }
         }
-        if (relatedIdValue != null) {
-          idToRelatedObjMap.put(relatedIdValue, relatedObj);
+        if (relatedIdVal != null) {
+          idToRelatedObjMap.put(relatedIdVal, relatedObj);
         }
       }
     }
@@ -189,43 +263,36 @@ class ToManyThrough {
     // key: mainObjId value
     // value: list of relatedObjId values
     @SuppressWarnings("rawtypes")
-    private Map<Object, List> mainObjIdMap = new HashMap<>();
+    private Map<Object, List> mainObjIdToManyRelatedObjId = new HashMap<>();
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public ThroughJoiner(
         List<?> throughList,
-        Map<String, String> mainObjIdToForeignKey,
-        Map<String, String> relatedObjIdToForeignKey,
+        Map<String, String> mainObjIdToThroughFk,
+        Map<String, String> relatedObjIdToThroughFk,
         Class<?> throughType) {
       if (CollectionUtils.isEmpty(throughList)) {
         return;
       }
       try {
-
         for (Object throughObj : throughList) {
-
           if (throughObj != null) {
-            List mainIdValue = new ArrayList();
-            List relatedIdValue = new ArrayList();
+            Object mainIdValue =
+                getMainObjIdValueFromThrough(throughType, throughObj, mainObjIdToThroughFk);
 
-            for (Map.Entry<String, String> entry : mainObjIdToForeignKey.entrySet()) {
-              Method m = RelationshipUtils.getReadMethod(throughType, entry.getKey());
-              mainIdValue.add(m.invoke(throughObj));
-            }
+            Object relatedIdValue =
+                getRelatedObjIdValueFromThrough(throughType, throughObj, relatedObjIdToThroughFk);
 
-            for (Map.Entry<String, String> entry : relatedObjIdToForeignKey.entrySet()) {
-              Method m = RelationshipUtils.getReadMethod(throughType, entry.getKey());
-              relatedIdValue.add(m.invoke(throughObj));
-            }
-
-            List list = mainObjIdMap.get(mainIdValue);
-            if (list == null) {
-              list = new ArrayList();
-              list.add(relatedIdValue);
-              mainObjIdMap.put(mainIdValue, list);
-            } else {
-              // add to list
-              list.add(relatedIdValue);
+            if (mainIdValue != null && relatedIdValue != null) {
+              List list = mainObjIdToManyRelatedObjId.get(mainIdValue);
+              if (list == null) {
+                list = new ArrayList();
+                list.add(relatedIdValue);
+                mainObjIdToManyRelatedObjId.put(mainIdValue, list);
+              } else {
+                // add to list
+                list.add(relatedIdValue);
+              }
             }
           }
         }
@@ -236,7 +303,52 @@ class ToManyThrough {
 
     @SuppressWarnings("rawtypes")
     List getRelatedObjIds(Object mainObjId) {
-      return mainObjIdMap.get(mainObjId);
+      return mainObjIdToManyRelatedObjId.get(mainObjId);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private Object getMainObjIdValueFromThrough(
+        Class<?> throughType, Object throughObj, Map<String, String> mainObjIdToThroughFk)
+        throws IllegalAccessException, InvocationTargetException {
+
+      boolean isCompositeKey = mainObjIdToThroughFk.size() > 1;
+      Object idVal = null;
+      if (isCompositeKey) {
+        List compositeIdVal = new ArrayList();
+        for (Map.Entry<String, String> entry : mainObjIdToThroughFk.entrySet()) {
+          Method m = RelationshipUtils.getReadMethod(throughType, entry.getValue());
+          compositeIdVal.add(m.invoke(throughObj));
+        }
+        idVal = compositeIdVal.contains(null) ? null : compositeIdVal;
+      } else {
+        Map.Entry<String, String> firstEntry = mainObjIdToThroughFk.entrySet().iterator().next();
+        Method m = RelationshipUtils.getReadMethod(throughType, firstEntry.getValue());
+        idVal = m.invoke(throughObj);
+      }
+
+      return idVal;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private Object getRelatedObjIdValueFromThrough(
+        Class<?> throughType, Object throughObj, Map<String, String> relatedObjIdToThroughFk)
+        throws IllegalAccessException, InvocationTargetException {
+
+      boolean isCompositeKey = relatedObjIdToThroughFk.size() > 1;
+      Object idVal = null;
+      if (isCompositeKey) {
+        List compositeIdVal = new ArrayList();
+        for (Map.Entry<String, String> entry : relatedObjIdToThroughFk.entrySet()) {
+          Method m = RelationshipUtils.getReadMethod(throughType, entry.getValue());
+          compositeIdVal.add(m.invoke(throughObj));
+        }
+        idVal = compositeIdVal.contains(null) ? null : compositeIdVal;
+      } else {
+        Map.Entry<String, String> firstEntry = relatedObjIdToThroughFk.entrySet().iterator().next();
+        Method m = RelationshipUtils.getReadMethod(throughType, firstEntry.getValue());
+        idVal = m.invoke(throughObj);
+      }
+      return idVal;
     }
   }
 }

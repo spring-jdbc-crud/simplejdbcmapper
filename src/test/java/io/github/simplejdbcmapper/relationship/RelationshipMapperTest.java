@@ -86,11 +86,12 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   void givenNullIdPropertyName_whenAddingItToRelationshipMapper_thenException() {
     RelationshipMapper relMapper = new RelationshipMapper();
     List<OrderLine> orderLines = new ArrayList<>();
+    String val = null;
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
-              relMapper.addEntityResult(OrderLine.class, orderLines, null);
+              relMapper.addEntityResult(OrderLine.class, orderLines, val);
             });
     assertTrue(exception.getMessage().contains("idPropertyName must not be null"));
   }

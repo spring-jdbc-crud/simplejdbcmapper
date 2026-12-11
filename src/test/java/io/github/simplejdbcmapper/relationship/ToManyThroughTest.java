@@ -1,14 +1,27 @@
 package io.github.simplejdbcmapper.relationship;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import io.github.simplejdbcmapper.core.AbstractIntegrationTest;
+import io.github.simplejdbcmapper.core.MultiEntity;
 import io.github.simplejdbcmapper.core.SimpleJdbcMapper;
+import io.github.simplejdbcmapper.model.Employee;
+import io.github.simplejdbcmapper.model.EmployeeSkill;
+import io.github.simplejdbcmapper.model.EmployeeSkill2;
+import io.github.simplejdbcmapper.model.EmployeeSkill3;
+import io.github.simplejdbcmapper.model.Skill;
+import java.util.List;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
 class ToManyThroughTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
-  /*
+
   @Test
   void givenInvalidThroughDetails_whenConstructingToManyThrough_thenException() {
     List<Employee> employees = sjm.findAll(Employee.class);
@@ -387,5 +400,4 @@ class ToManyThroughTest extends AbstractIntegrationTest {
 
     assertTrue(exception.getMessage().contains("Conflicting property types"));
   }
-  */
 }

@@ -62,12 +62,22 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
     }
     RelationshipMapper relationshipMapper = new RelationshipMapper();
     for (EntityExtractor entityExtractor : entityExtractors) {
-      relationshipMapper.addEntityResult(entityExtractor.entityType(), entityExtractor.result());
+      if (entityExtractor.idDetail.isCompositeId()) {
+        relationshipMapper.addEntityResult(
+            entityExtractor.entityType(),
+            entityExtractor.result(),
+            entityExtractor.idDetail.getIdPropertyNames());
+      } else {
+        relationshipMapper.addEntityResult(
+            entityExtractor.entityType(),
+            entityExtractor.result(),
+            entityExtractor.idDetail.getIdPropertyNames()[0]);
+      }
     }
     return relationshipMapper;
   }
 
-  @SuppressWarnings("unchecked")
+  @SuppressWarnings({"unchecked", "rawtypes"})
   private void processEntityRow(ResultSet rs, int rowCnt, EntityExtractor entityExtractor)
       throws SQLException {
     EntityRowMapper<?> rowMapper = entityExtractor.rowMapper();
@@ -80,7 +90,9 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
         for (PropertyMapping propMapping : entityExtractor.idDetail.getIdPropertyMappings()) {
           values.add(propMapping.getReadMethod().invoke(obj));
         }
-        idVal = values;
+        if (!values.isEmpty() && !values.contains(null)) {
+          idVal = values;
+        }
       } else {
         idVal = entityExtractor.idDetail.getIdPropertyMappings()[0].getReadMethod().invoke(obj);
       }

@@ -79,6 +79,9 @@ public interface RelationshipFluent {
      * @return Populate
      */
     Populate through(
+        Class<?> throughType, String fkPropertyToMainObjId, String fkPropertyToRelatedObjId);
+
+    Populate through(
         Class<?> throughType,
         Map<String, String> mainObjIdToForeignKey,
         Map<String, String> relatedObjIdToForeignKey);

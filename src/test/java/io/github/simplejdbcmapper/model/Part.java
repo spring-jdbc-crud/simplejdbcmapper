@@ -8,6 +8,7 @@ import io.github.simplejdbcmapper.annotation.Table;
 public class Part {
   @Id private String partNum;
   @Id private String partSuffix;
+  @Column private String name;
   @Column private String description;
 
   public String getPartNum() {
@@ -24,6 +25,14 @@ public class Part {
 
   public void setPartSuffix(String partSuffix) {
     this.partSuffix = partSuffix;
+  }
+
+  public String getName() {
+    return name;
+  }
+
+  public void setName(String name) {
+    this.name = name;
   }
 
   public String getDescription() {

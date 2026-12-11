@@ -32,11 +32,12 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenAnEntityWithCompositeId_whenUpdate_thenSuccess() throws Exception {
+  void givenAnEntityWithCompositeId_whenUpdate_thenSuccess() {
     Part part = new Part();
     part.setPartNum("ut-aaa");
-    part.setPartSuffix("ut-suffix");
-    part.setDescription("ut-description");
+    part.setPartSuffix("ut-aaa-suffix");
+    part.setName("ut-aaa-name");
+    part.setDescription("ut-aaa-description");
 
     sjm.insert(part);
     part.setDescription("description updated");
@@ -44,9 +45,30 @@ class UpdateTest extends AbstractIntegrationTest {
     sjm.update(part);
 
     Part part2 =
-        sjm.findByCompositeId(Part.class, Map.of("partNum", "ut-aaa", "partSuffix", "ut-suffix"));
+        sjm.findByCompositeId(
+            Part.class, Map.of("partNum", "ut-aaa", "partSuffix", "ut-aaa-suffix"));
 
     assertEquals("description updated", part2.getDescription());
+  }
+
+  @Test
+  void givenAnEntityWithCompositeId_whenUpdateSpecificProperties_thenSuccess() {
+    Part part = new Part();
+    part.setPartNum("ut-bbb");
+    part.setPartSuffix("ut-bbb-suffix");
+    part.setName("ut-bbb-name");
+    part.setDescription("ut-bbb-description");
+
+    sjm.insert(part);
+    part.setName("name updated");
+
+    sjm.updateSpecificProperties(part, "name");
+
+    Part part2 =
+        sjm.findByCompositeId(
+            Part.class, Map.of("partNum", "ut-bbb", "partSuffix", "ut-bbb-suffix"));
+
+    assertEquals("name updated", part2.getName());
   }
 
   @Test

@@ -114,6 +114,7 @@ class ToManyThrough {
 
     // key: mainObjId value
     // value: list of relatedObjId values
+    @SuppressWarnings("rawtypes")
     Map<Object, List> mainObjIdToManyRelatedObjId =
         getMainObjIdToManyRelatedObjId(
             throughList, mainObjIdToThroughObjFk, relatedObjIdToThroughObjFk, throughType);

@@ -1,6 +1,7 @@
 package io.github.simplejdbcmapper.relationship;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.simplejdbcmapper.core.AbstractIntegrationTest;
@@ -15,7 +16,6 @@ import io.github.simplejdbcmapper.model.Product;
 import io.github.simplejdbcmapper.model.Skill;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,17 +81,15 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
     assertTrue(exception.getMessage().contains("list must not be null"));
   }
 
-  // TODO check if we need this
-  // @Test
+  @Test
   void givenNullIdPropertyName_whenAddingItToRelationshipMapper_thenException() {
     RelationshipMapper relMapper = new RelationshipMapper();
     List<OrderLine> orderLines = new ArrayList<>();
-    String val = null;
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
-              relMapper.addEntityResult(OrderLine.class, orderLines, val);
+              relMapper.addEntityResult(OrderLine.class, orderLines, (String) null);
             });
     assertTrue(exception.getMessage().contains("idPropertyName must not be null"));
   }
@@ -215,7 +213,7 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
     Relationship empToManySkills =
         Relationship.type(Employee.class)
             .toMany(Skill.class)
-            .through(EmployeeSkill.class, Map.of("id", "employeeId"), Map.of("id", "skillId"))
+            .through(EmployeeSkill.class, "employeeId", "skillId")
             .populate("skills");
 
     exception =
@@ -230,7 +228,6 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
         () -> relMapper.assemble(orderToManyOrderLine, orderToOneCustomer));
   }
 
-  /*
   @Test
   void
       givenAnEntityNotInQueryResults_whenTryingToGetPropertyIdOfItFromRelationshipMapper_thenException() {
@@ -259,5 +256,4 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
             });
     assertTrue(exception.getMessage().contains("was not part of the query result"));
   }
-  */
 }

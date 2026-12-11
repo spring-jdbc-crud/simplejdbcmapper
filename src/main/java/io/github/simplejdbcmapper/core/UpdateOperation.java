@@ -89,7 +89,7 @@ class UpdateOperation {
     for (PropertyMapping propMapping : tableMapping.getIdDetail().getIdPropertyMappings()) {
       if (ew.getPropertyValue(propMapping) == null) {
         throw new IllegalArgumentException(
-            "Id properties must not be null:  %s.%s"
+            "Id should not have a null value:  %s.%s"
                 .formatted(
                     tableMapping.getMappedObjType().getName(), propMapping.getPropertyName()));
       }

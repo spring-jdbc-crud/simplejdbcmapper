@@ -11,7 +11,6 @@ import io.github.simplejdbcmapper.model.OrderLine;
 import io.github.simplejdbcmapper.model.Product;
 import io.github.simplejdbcmapper.model.Skill;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -188,7 +187,7 @@ class RelationshipTest extends AbstractIntegrationTest {
             () -> {
               Relationship.type(Employee.class)
                   .toMany(Skill.class)
-                  .through(null, Map.of("id", "employeeId"), Map.of("id", "skillId"));
+                  .through(null, "employeeId", "skillId");
             });
     assertTrue(exception.getMessage().contains("throughType must not be null"));
   }
@@ -207,7 +206,7 @@ class RelationshipTest extends AbstractIntegrationTest {
     Relationship empToManySkill =
         Relationship.type(Employee.class)
             .toMany(Skill.class)
-            .through(Order.class, Map.of("id", "employeeId"), Map.of("id", "skillId"))
+            .through(Order.class, "employeeId", "skillId")
             .populate("skills");
     Exception exception =
         Assertions.assertThrows(

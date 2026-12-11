@@ -104,22 +104,6 @@ class SimpleJdbcMapperSupport {
     return conversionService;
   }
 
-  /**
-   * @deprecated Not needed anymore. See AttributeConverter
-   * @param conversionService
-   */
-  @Deprecated(since = "2.5.0", forRemoval = true)
-  public void setConversionService(ConversionService conversionService) {
-    Assert.notNull(conversionService, "conversionService must not be null");
-    if (conversionServiceManuallySet) {
-      throw new IllegalStateException("conversionService was already set and cannot be changed.");
-    } else {
-      this.conversionService = conversionService;
-      this.jdbcClient = JdbcClient.create(npJdbcTemplate, conversionService);
-      conversionServiceManuallySet = true;
-    }
-  }
-
   public String getSchemaName() {
     return schemaName;
   }
@@ -178,5 +162,21 @@ class SimpleJdbcMapperSupport {
   @SuppressWarnings("rawtypes")
   Supplier getRecordAuditedOnSupplier() {
     return recordAuditedOnSupplier;
+  }
+
+  /**
+   * @deprecated Not needed anymore. See AttributeConverter
+   * @param conversionService
+   */
+  @Deprecated(since = "2.5.0", forRemoval = true)
+  public void setConversionService(ConversionService conversionService) {
+    Assert.notNull(conversionService, "conversionService must not be null");
+    if (conversionServiceManuallySet) {
+      throw new IllegalStateException("conversionService was already set and cannot be changed.");
+    } else {
+      this.conversionService = conversionService;
+      this.jdbcClient = JdbcClient.create(npJdbcTemplate, conversionService);
+      conversionServiceManuallySet = true;
+    }
   }
 }

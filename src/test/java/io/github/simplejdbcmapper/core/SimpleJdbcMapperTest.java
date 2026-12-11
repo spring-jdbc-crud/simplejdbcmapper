@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.convert.support.DefaultConversionService;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
 
 @SpringBootTest
 class SimpleJdbcMapperTest extends AbstractIntegrationTest {
@@ -29,6 +30,97 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   @Autowired private DataSource dataSource;
 
   @Autowired private SimpleJdbcMapper sjm;
+
+  @Test
+  void givenEntityWithNonDefaultNaming_whenUsingGetBeanFriendlySqlColumns_thenSuccess() {
+    NonDefaultNamingProduct p = new NonDefaultNamingProduct();
+    p.setId(9812);
+    p.setProductName("test9812");
+    p.setCost(10.25);
+    sjm.insert(p);
+
+    String sql =
+        "SELECT "
+            + sjm.getBeanFriendlySqlColumns(NonDefaultNamingProduct.class)
+            + " FROM product WHERE name = ?";
+
+    // Using JdbcClient api for the above sql
+    List<NonDefaultNamingProduct> products =
+        sjm.getJdbcClient().sql(sql).param("test9812").query(NonDefaultNamingProduct.class).list();
+
+    assertEquals(1, products.size());
+    assertEquals(10.25, products.get(0).getCost());
+    assertEquals("test9812", products.get(0).getProductName());
+
+    // Using JdbcTemplate api for the above sql
+    List<NonDefaultNamingProduct> products2 =
+        sjm.getJdbcTemplate()
+            .query(
+                sql, BeanPropertyRowMapper.newInstance(NonDefaultNamingProduct.class), "test9812");
+
+    assertEquals(1, products2.size());
+    assertEquals(10.25, products2.get(0).getCost());
+    assertEquals("test9812", products2.get(0).getProductName());
+  }
+
+  @Test
+  void
+      givenEntityWithNonDefaultNaming_whenUsingGetBeanFriendlySqlColumnsWithTableAlias_thenSuccess() {
+    NonDefaultNamingProduct p = new NonDefaultNamingProduct();
+    p.setId(9900);
+    p.setProductName("test9900");
+    p.setCost(10.25);
+    sjm.insert(p);
+
+    String sql =
+        "SELECT "
+            + sjm.getBeanFriendlySqlColumns(NonDefaultNamingProduct.class, "t1")
+            + " FROM product t1 WHERE t1.name = ?";
+
+    // Using JdbcClient api for the above sql
+    List<NonDefaultNamingProduct> products =
+        sjm.getJdbcClient().sql(sql).param("test9900").query(NonDefaultNamingProduct.class).list();
+
+    assertEquals(1, products.size());
+    assertEquals(10.25, products.get(0).getCost());
+    assertEquals("test9900", products.get(0).getProductName());
+
+    // Using JdbcTemplate api for the above sql
+    List<NonDefaultNamingProduct> products2 =
+        sjm.getJdbcTemplate()
+            .query(
+                sql, BeanPropertyRowMapper.newInstance(NonDefaultNamingProduct.class), "test9900");
+
+    assertEquals(1, products2.size());
+    assertEquals(10.25, products2.get(0).getCost());
+    assertEquals("test9900", products2.get(0).getProductName());
+  }
+
+  @Test
+  void givenSomeInvalidValues_whenGetBeanFriendlySqlColumns_thenException() {
+    Assertions.assertThrows(
+        IllegalArgumentException.class,
+        () -> {
+          sjm.getBeanFriendlySqlColumns(null);
+        });
+
+    Assertions.assertThrows(
+        IllegalArgumentException.class,
+        () -> {
+          sjm.getBeanFriendlySqlColumns(null, "t1");
+        });
+    Assertions.assertThrows(
+        IllegalArgumentException.class,
+        () -> {
+          sjm.getBeanFriendlySqlColumns(Product.class, null);
+        });
+
+    Assertions.assertThrows(
+        IllegalArgumentException.class,
+        () -> {
+          sjm.getBeanFriendlySqlColumns(Product.class, "   ");
+        });
+  }
 
   @Test
   void givenAnEntity_whenUsingGetSqlColumns_thenSuccessfull() {

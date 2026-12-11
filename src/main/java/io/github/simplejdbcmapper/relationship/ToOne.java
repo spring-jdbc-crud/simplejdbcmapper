@@ -33,9 +33,7 @@ class ToOne {
   private final Class<?> mainType;
   private final Class<?> relatedType;
   private Method mainObjPropertyToPopulateWriteMethod;
-
   private Join[] joinPropertyArray;
-
   private boolean isCompositeKey;
 
   ToOne(Class<?> mainType, Class<?> relatedType) {
@@ -48,54 +46,13 @@ class ToOne {
   void joinOn(String mainObjJoinProperty, String relatedObjJoinProperty) {
     Assert.notNull(mainObjJoinProperty, "mainObjJoinProperty must not be null");
     Assert.notNull(relatedObjJoinProperty, "relatedObjJoinProperty must not be null");
-
     joinOn(Map.of(mainObjJoinProperty, relatedObjJoinProperty));
   }
 
   void joinOn(Map<String, String> joinProperties) {
-    Assert.notNull(joinProperties, "joinProperties must not be null");
-
-    if (joinProperties.size() == 0) {
-      throw new IllegalArgumentException("map for joinProperties cannot be empty");
-    }
-    Map<String, String> sortedJoinProperties = new TreeMap<>(joinProperties);
-
-    for (Map.Entry<String, String> entry : sortedJoinProperties.entrySet()) {
-      if (entry.getKey() == null || entry.getValue() == null) {
-        throw new IllegalArgumentException(
-            "map key and value entries for joinProperties cannot be null");
-      }
-      Class<?> mainObjJoinPropertyType =
-          RelationshipUtils.getPropertyType(mainType, entry.getKey());
-      Class<?> relatedObjJoinPropertyType =
-          RelationshipUtils.getPropertyType(relatedType, entry.getValue());
-      if (mainObjJoinPropertyType != relatedObjJoinPropertyType) {
-        throw new IllegalArgumentException(
-            "Conflicting property types. Property type of %s.%s and %s.%s are not the same."
-                .formatted(
-                    mainType.getSimpleName(),
-                    entry.getKey(),
-                    relatedType.getSimpleName(),
-                    entry.getValue()));
-      }
-    }
-
-    List<Join> joinPropertyList = new ArrayList<>();
-
-    for (Map.Entry<String, String> entry : sortedJoinProperties.entrySet()) {
-      Method mainObjPropertyReadMethod = RelationshipUtils.getReadMethod(mainType, entry.getKey());
-      Method relatedObjPropertyReadMethod =
-          RelationshipUtils.getReadMethod(relatedType, entry.getValue());
-      joinPropertyList.add(
-          new Join(
-              entry.getKey(),
-              entry.getValue(),
-              mainObjPropertyReadMethod,
-              relatedObjPropertyReadMethod));
-    }
-    joinPropertyArray = joinPropertyList.toArray(Join[]::new);
-
-    isCompositeKey = joinPropertyList.size() > 1;
+    validateJoinOnMap(joinProperties);
+    joinPropertyArray = getJoinPropertyArray(joinProperties);
+    isCompositeKey = joinPropertyArray.length > 1;
   }
 
   void populate(String mainObjPropertyToPopulate) {
@@ -108,7 +65,6 @@ class ToOne {
     if (CollectionUtils.isEmpty(mainObjList) || CollectionUtils.isEmpty(relatedObjList)) {
       return;
     }
-
     try {
       Map<Object, U> joinPropToRelatedObjMap = getJoinPropToRelatedObjMap(relatedObjList);
       for (T mainObj : mainObjList) {
@@ -126,6 +82,48 @@ class ToOne {
     } catch (Exception e) {
       throw new MapperException(e.getMessage(), e);
     }
+  }
+
+  private void validateJoinOnMap(Map<String, String> joinProperties) {
+    Assert.notNull(joinProperties, "joinProperties must not be null");
+    if (joinProperties.size() == 0) {
+      throw new IllegalArgumentException("map for joinProperties cannot be empty");
+    }
+    for (Map.Entry<String, String> entry : joinProperties.entrySet()) {
+      if (entry.getKey() == null || entry.getValue() == null) {
+        throw new IllegalArgumentException(
+            "map key/value entries for joinProperties cannot be null");
+      }
+      Class<?> mainObjJoinPropertyType =
+          RelationshipUtils.getPropertyType(mainType, entry.getKey());
+      Class<?> relatedObjJoinPropertyType =
+          RelationshipUtils.getPropertyType(relatedType, entry.getValue());
+      if (mainObjJoinPropertyType != relatedObjJoinPropertyType) {
+        throw new IllegalArgumentException(
+            "Conflicting property types. Property type of %s.%s and %s.%s are not the same."
+                .formatted(
+                    mainType.getSimpleName(),
+                    entry.getKey(),
+                    relatedType.getSimpleName(),
+                    entry.getValue()));
+      }
+    }
+  }
+
+  private Join[] getJoinPropertyArray(Map<String, String> joinProperties) {
+    List<Join> joinPropertyList = new ArrayList<>(joinProperties.size());
+    for (Map.Entry<String, String> entry : new TreeMap<>(joinProperties).entrySet()) {
+      Method mainObjPropertyReadMethod = RelationshipUtils.getReadMethod(mainType, entry.getKey());
+      Method relatedObjPropertyReadMethod =
+          RelationshipUtils.getReadMethod(relatedType, entry.getValue());
+      joinPropertyList.add(
+          new Join(
+              entry.getKey(),
+              entry.getValue(),
+              mainObjPropertyReadMethod,
+              relatedObjPropertyReadMethod));
+    }
+    return joinPropertyList.toArray(Join[]::new);
   }
 
   private <U, T> void populateProperty(T mainObj, U relatedObj) {
@@ -164,23 +162,23 @@ class ToOne {
   @SuppressWarnings({"rawtypes", "unchecked"})
   private List getMainObjCompositeKeyValue(Object mainObj)
       throws IllegalAccessException, InvocationTargetException {
-    List compositeId = new ArrayList();
+    List compositeKey = new ArrayList(joinPropertyArray.length);
     for (int i = 0; i < joinPropertyArray.length; i++) {
       Object val = joinPropertyArray[i].mainObjPropertyReadMethod.invoke(mainObj);
-      compositeId.add(val);
+      compositeKey.add(val);
     }
-    return compositeId.contains(null) ? null : compositeId;
+    return compositeKey.contains(null) ? null : compositeKey;
   }
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   private List getRelatedObjCompositeKeyValue(Object relatedObj)
       throws IllegalAccessException, InvocationTargetException {
-    List compositeId = new ArrayList();
+    List compositeKey = new ArrayList(joinPropertyArray.length);
     for (int i = 0; i < joinPropertyArray.length; i++) {
       Object val = joinPropertyArray[i].relatedObjPropertyReadMethod.invoke(relatedObj);
-      compositeId.add(val);
+      compositeKey.add(val);
     }
-    return compositeId.contains(null) ? null : compositeId;
+    return compositeKey.contains(null) ? null : compositeKey;
   }
 
   record Join(

@@ -58,8 +58,9 @@ class ToOne {
     if (joinProperties.size() == 0) {
       throw new IllegalArgumentException("map for joinProperties cannot be empty");
     }
+    Map<String, String> sortedJoinProperties = new TreeMap<>(joinProperties);
 
-    for (Map.Entry<String, String> entry : joinProperties.entrySet()) {
+    for (Map.Entry<String, String> entry : sortedJoinProperties.entrySet()) {
       if (entry.getKey() == null || entry.getValue() == null) {
         throw new IllegalArgumentException(
             "map key and value entries for joinProperties cannot be null");
@@ -78,26 +79,23 @@ class ToOne {
                     entry.getValue()));
       }
     }
-    joinPropertyArray = getJoinPropertyArray(joinProperties);
-    isCompositeKey = joinPropertyArray.length > 1;
-  }
 
-  private Join[] getJoinPropertyArray(Map<String,String> joinProperties) {
-  List<Join> joinPropertyList = new ArrayList<>(joinProperties.size());
+    List<Join> joinPropertyList = new ArrayList<>();
 
-  for (Map.Entry<String, String> entry : new TreeMap<String, String>().entrySet()) {
-    Method mainObjPropertyReadMethod = RelationshipUtils.getReadMethod(mainType, entry.getKey());
-    Method relatedObjPropertyReadMethod =
-        RelationshipUtils.getReadMethod(relatedType, entry.getValue());
-    joinPropertyList.add(
-        new Join(
-            entry.getKey(),
-            entry.getValue(),
-            mainObjPropertyReadMethod,
-            relatedObjPropertyReadMethod));
-  }
-  return joinPropertyList.toArray(Join[]::new);
+    for (Map.Entry<String, String> entry : sortedJoinProperties.entrySet()) {
+      Method mainObjPropertyReadMethod = RelationshipUtils.getReadMethod(mainType, entry.getKey());
+      Method relatedObjPropertyReadMethod =
+          RelationshipUtils.getReadMethod(relatedType, entry.getValue());
+      joinPropertyList.add(
+          new Join(
+              entry.getKey(),
+              entry.getValue(),
+              mainObjPropertyReadMethod,
+              relatedObjPropertyReadMethod));
+    }
+    joinPropertyArray = joinPropertyList.toArray(Join[]::new);
 
+    isCompositeKey = joinPropertyList.size() > 1;
   }
 
   void populate(String mainObjPropertyToPopulate) {

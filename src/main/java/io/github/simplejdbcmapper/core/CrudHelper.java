@@ -14,6 +14,7 @@
 package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
+import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.support.SqlBinaryValue;
@@ -151,22 +152,38 @@ class CrudHelper {
           "%s: composite Id map argument should have atleast 2 entries."
               .formatted(entityType.getSimpleName()));
     }
-    for (@SuppressWarnings("rawtypes") Map.Entry entry : compositeId.entrySet()) {
+    for (Map.Entry<String, Object> entry : compositeId.entrySet()) {
       if (entry.getKey() == null || entry.getValue() == null) {
         throw new IllegalArgumentException(
             "%s: compositeId map entries propertyName/value should not be null."
                 .formatted(entityType.getSimpleName()));
       }
-      if (!(entry.getKey() instanceof String)) {
-        throw new IllegalArgumentException(
-            "%s: compositeId map property name should be a string."
-                .formatted(entityType.getSimpleName()));
-      }
-      if (idDetail.getColumnNameByPropertyName((String) (entry.getKey())) == null) {
+
+      if (idDetail.getColumnNameByPropertyName(entry.getKey()) == null) {
         throw new IllegalArgumentException(
             "%s: property name %s is not part of composite id."
                 .formatted(entityType.getSimpleName(), entry.getKey()));
       }
+
+      PropertyMapping propMapping = idDetail.getPropertyMappingByPropertyName(entry.getKey());
+      if (propMapping.getPropertyType() != entry.getValue().getClass()) {
+        throw new IllegalArgumentException(
+            "%s: Type mismatch for property %s. The mapping configuration type is %s while the arg type is %s"
+                .formatted(
+                    entityType.getSimpleName(),
+                    entry.getKey(),
+                    propMapping.getPropertyType().getSimpleName(),
+                    entry.getValue().getClass().getSimpleName()));
+      }
+    }
+    List<String> compositeIdProperties = compositeId.keySet().stream().sorted().toList();
+    if (!compositeIdProperties.equals(idDetail.getPropertyNames())) {
+      throw new IllegalArgumentException(
+          "%s: compositeId property name mismatch. Configured compositeId: %s. Argument map keys are: %s"
+              .formatted(
+                  entityType.getSimpleName(),
+                  String.join(", ", idDetail.getPropertyNames()),
+                  String.join(", ", compositeIdProperties)));
     }
   }
 

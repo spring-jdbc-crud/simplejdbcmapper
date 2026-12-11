@@ -19,9 +19,11 @@ class DeleteTest extends AbstractIntegrationTest {
   @Test
   void givenAnEntityWithCompositeId_whenDeleteByObject_thenDeleteSuccessfull() {
     Part part = new Part();
-    part.setPartNum("dt aaa");
-    part.setPartSuffix("dt suffix");
-    part.setDescription("dt description");
+    part.setPartPrefix("dt-aaa-prefix");
+    part.setPartNum("dt-aaa");
+    part.setPartSuffix("dt-aaa-suffix");
+    part.setName("dt-aaa-name");
+    part.setDescription("dt-aaa-description");
 
     sjm.insert(part);
 

@@ -135,11 +135,11 @@ VALUES (3, 4);
 
 
 INSERT INTO schema1.part
-(part_num, part_suffix, name, description)
-VALUES ('part01', 'part01sfx', 'part01 name', 'part01 description');
+(part_prefix, part_num, part_suffix, name, description)
+VALUES ('part01-prefix','part01', 'part01-suffix', 'part01-name', 'part01-description');
 INSERT INTO schema1.part
-(part_num, part_suffix, name, description)
-VALUES ('part02', 'part02sfx', 'part02 name', 'part02 description');
+(part_prefix, part_num, part_suffix, name, description)
+VALUES ('part02-prefix', 'part02', 'part02-suffix', 'part02-name', 'part02-description');
 
 
 

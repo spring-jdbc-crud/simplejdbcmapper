@@ -34,6 +34,7 @@ class UpdateTest extends AbstractIntegrationTest {
   @Test
   void givenAnEntityWithCompositeId_whenUpdate_thenSuccess() {
     Part part = new Part();
+    part.setPartPrefix("ut-aaa-prefix");
     part.setPartNum("ut-aaa");
     part.setPartSuffix("ut-aaa-suffix");
     part.setName("ut-aaa-name");
@@ -46,7 +47,9 @@ class UpdateTest extends AbstractIntegrationTest {
 
     Part part2 =
         sjm.findByCompositeId(
-            Part.class, Map.of("partNum", "ut-aaa", "partSuffix", "ut-aaa-suffix"));
+            Part.class,
+            Map.of(
+                "partPrefix", "ut-aaa-prefix", "partNum", "ut-aaa", "partSuffix", "ut-aaa-suffix"));
 
     assertEquals("description updated", part2.getDescription());
   }
@@ -54,6 +57,7 @@ class UpdateTest extends AbstractIntegrationTest {
   @Test
   void givenAnEntityWithCompositeId_whenUpdateSpecificProperties_thenSuccess() {
     Part part = new Part();
+    part.setPartPrefix("ut-bbb-prefix");
     part.setPartNum("ut-bbb");
     part.setPartSuffix("ut-bbb-suffix");
     part.setName("ut-bbb-name");
@@ -66,7 +70,9 @@ class UpdateTest extends AbstractIntegrationTest {
 
     Part part2 =
         sjm.findByCompositeId(
-            Part.class, Map.of("partNum", "ut-bbb", "partSuffix", "ut-bbb-suffix"));
+            Part.class,
+            Map.of(
+                "partPrefix", "ut-bbb-prefix", "partNum", "ut-bbb", "partSuffix", "ut-bbb-suffix"));
 
     assertEquals("name updated", part2.getName());
   }

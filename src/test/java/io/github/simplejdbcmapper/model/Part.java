@@ -6,10 +6,19 @@ import io.github.simplejdbcmapper.annotation.Table;
 
 @Table(name = "part")
 public class Part {
+  @Id private String partPrefix;
   @Id private String partNum;
   @Id private String partSuffix;
   @Column private String name;
   @Column private String description;
+
+  public String getPartPrefix() {
+    return partPrefix;
+  }
+
+  public void setPartPrefix(String partPrefix) {
+    this.partPrefix = partPrefix;
+  }
 
   public String getPartNum() {
     return partNum;

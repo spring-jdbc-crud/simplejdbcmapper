@@ -34,7 +34,10 @@ class FindTest extends AbstractIntegrationTest {
   @Test
   void givenEntityWithCompositeId_whenFindByCompositeId_thenFindSuccessfull() {
     Part part =
-        sjm.findByCompositeId(Part.class, Map.of("partNum", "part01", "partSuffix", "part01sfx"));
+        sjm.findByCompositeId(
+            Part.class,
+            Map.of(
+                "partPrefix", "part01-prefix", "partNum", "part01", "partSuffix", "part01-suffix"));
     assertNotNull(part.getDescription());
   }
 
@@ -44,7 +47,15 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findById(Part.class, Map.of("partNum", "part01", "partSuffix", "part01sfx"));
+              sjm.findById(
+                  Part.class,
+                  Map.of(
+                      "partPrefix",
+                      "part01-prefix",
+                      "partNum",
+                      "part01",
+                      "partSuffix",
+                      "part01-suffix"));
             });
     assertTrue(exception.getMessage().contains("Use method getFindByCompositeId()"));
   }

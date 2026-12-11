@@ -151,14 +151,34 @@ CREATE TABLE schema1.jsonb_data (
 	CONSTRAINT jsonb_data_pk PRIMARY KEY (id)
 );
 
+CREATE TABLE schema1.vehicle (
+	model varchar(20) NOT NULL,
+	year varchar(20) NOT NULL,
+    description varchar(100),
+	CONSTRAINT vehicle_pk PRIMARY KEY (model, year)
+);
 
 CREATE TABLE schema1.part (
+	part_prefix varchar(20) NOT NULL,
 	part_num varchar(20) NOT NULL,
 	part_suffix varchar(20) NOT NULL,
 	name varchar(100),
     description varchar(100),
-	CONSTRAINT part_pk PRIMARY KEY (part_num, part_suffix)
+	CONSTRAINT part_pk PRIMARY KEY (part_prefix, part_num, part_suffix)
 );
+
+CREATE TABLE schema1.vehicle_part (
+    model varchar(20) NOT NULL,
+	year varchar(20) NOT NULL,
+    part_prefix varchar(20) NOT NULL,
+	part_num varchar(20) NOT NULL,
+	part_suffix varchar(20) NOT NULL
+);
+
+
+
+
+
 
 
 

@@ -197,7 +197,6 @@ class AnnotationProcessor {
   private void annotationDuplicateCheck(
       List<PropertyMapping> propertyMappings, Class<?> entityType) {
     Map<Class<?>, Integer> map = new HashMap<>();
-    map.put(Id.class, 0);
     map.put(Version.class, 0);
     map.put(CreatedOn.class, 0);
     map.put(CreatedBy.class, 0);

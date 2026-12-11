@@ -98,6 +98,11 @@ public final class SimpleJdbcMapper {
     return findOperation.findById(entityType, id);
   }
 
+  // TODO javadoccs
+  public <T> T findByCompositeId(Class<T> entityType, Map<String, Object> compositeId) {
+    return findOperation.findByCompositeId(entityType, compositeId);
+  }
+
   /**
    * Inserts an object. Objects with auto generated id will have the id set to the new id from
    * database. For non auto generated id the id has to be manually set before invoking insert().

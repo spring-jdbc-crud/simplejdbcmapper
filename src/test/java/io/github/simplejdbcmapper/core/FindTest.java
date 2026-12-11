@@ -2,6 +2,7 @@ package io.github.simplejdbcmapper.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.simplejdbcmapper.exception.MapperException;
@@ -10,6 +11,7 @@ import io.github.simplejdbcmapper.model.Customer;
 import io.github.simplejdbcmapper.model.NoDefaultConstructor;
 import io.github.simplejdbcmapper.model.Order;
 import io.github.simplejdbcmapper.model.OrderLine;
+import io.github.simplejdbcmapper.model.Part;
 import io.github.simplejdbcmapper.model.PersonView;
 import io.github.simplejdbcmapper.model.Product;
 import io.github.simplejdbcmapper.model.ProductMismatchType;
@@ -17,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -27,6 +30,24 @@ import org.springframework.boot.test.context.SpringBootTest;
 class FindTest extends AbstractIntegrationTest {
 
   @Autowired private SimpleJdbcMapper sjm;
+
+  @Test
+  void givenEntityWithCompositeId_whenFindByCompositeId_thenFindSuccessfull() {
+    Part part =
+        sjm.findByCompositeId(Part.class, Map.of("partNum", "part01", "partSuffix", "part01sfx"));
+    assertNotNull(part.getDescription());
+  }
+
+  @Test
+  void givenEntityWithCompositeId_whenFindById_thenExceptionIndicatingUseGetFindByCompositeId() {
+    Exception exception =
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+              sjm.findById(Part.class, Map.of("partNum", "part01", "partSuffix", "part01sfx"));
+            });
+    assertTrue(exception.getMessage().contains("Use method getFindByCompositeId()"));
+  }
 
   @Test
   void givenId_whenFindById_thenFindSuccessfull() {
@@ -43,13 +64,8 @@ class FindTest extends AbstractIntegrationTest {
 
   @Test
   void givenNullId_whenFindById_thenReturnedObjectIsNull() {
-    Exception exception =
-        Assertions.assertThrows(
-            IllegalArgumentException.class,
-            () -> {
-              sjm.findById(Order.class, null);
-            });
-    assertTrue(exception.getMessage().contains("id should not be null"));
+    Order order = sjm.findById(Order.class, null);
+    assertNull(order);
   }
 
   @Test

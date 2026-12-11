@@ -256,7 +256,7 @@ class UpdateOperation {
       }
     }
     sql.append(" WHERE ");
-    String whereClause = CrudHelper.whereClauseForId(tableMapping.getIdDetail());
+    String whereClause = CrudHelper.whereClauseForCompositeId(tableMapping.getIdDetail());
     sql.append(whereClause);
     params.addAll(Arrays.asList(tableMapping.getIdDetail().getIdPropertyNames()));
 

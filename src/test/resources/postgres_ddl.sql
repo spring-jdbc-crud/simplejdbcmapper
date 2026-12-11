@@ -152,10 +152,12 @@ CREATE TABLE schema1.jsonb_data (
 );
 
 
-
-
-
-
+CREATE TABLE schema1.part (
+	part_num varchar(20) NOT NULL,
+	part_suffix varchar(20) NOT NULL,
+    description varchar(100),
+	CONSTRAINT part_pk PRIMARY KEY (part_num, part_suffix)
+);
 
 
 

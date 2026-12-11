@@ -123,7 +123,7 @@ class CrudHelper {
     return mapParameter;
   }
 
-  static String whereClauseForId(IdDetail idDetail) {
+  static String whereClauseForCompositeId(IdDetail idDetail) {
     int idCnt = 0;
     StringBuilder whereClause = new StringBuilder();
     for (String idPropertyName : idDetail.getIdPropertyNames()) {
@@ -136,6 +136,37 @@ class CrudHelper {
       idCnt++;
     }
     return whereClause.toString();
+  }
+
+  static <T> void validateCompositeId(
+      Class<T> entityType, Map<String, Object> compositeId, IdDetail idDetail) {
+    if (!idDetail.isCompositeId()) {
+      throw new IllegalArgumentException(
+          "id of %s is not a composite Id. Use method findById()"
+              .formatted(entityType.getSimpleName()));
+    }
+    if (compositeId.size() < 2) {
+      throw new IllegalArgumentException(
+          "%s: composite Id map argument should have atleast 2 entries."
+              .formatted(entityType.getSimpleName()));
+    }
+    for (@SuppressWarnings("rawtypes") Map.Entry entry : compositeId.entrySet()) {
+      if (entry.getKey() == null || entry.getValue() == null) {
+        throw new IllegalArgumentException(
+            "%s: compositeId map entries propertyName/value should not be null."
+                .formatted(entityType.getSimpleName()));
+      }
+      if (!(entry.getKey() instanceof String)) {
+        throw new IllegalArgumentException(
+            "%s: compositeId map property name should be a string."
+                .formatted(entityType.getSimpleName()));
+      }
+      if (idDetail.getColumnNameByPropertyName((String) (entry.getKey())) == null) {
+        throw new IllegalArgumentException(
+            "%s: property name %s is not part of composite id."
+                .formatted(entityType.getSimpleName(), entry.getKey()));
+      }
+    }
   }
 
   private CrudHelper() {}

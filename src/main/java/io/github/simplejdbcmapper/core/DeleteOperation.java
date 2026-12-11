@@ -73,7 +73,7 @@ class DeleteOperation {
 
     String sql = deleteSqlCache.get(entityType);
     if (sql == null) {
-      String whereClause = CrudHelper.whereClauseForId(tableMapping.getIdDetail());
+      String whereClause = CrudHelper.whereClauseForCompositeId(tableMapping.getIdDetail());
       sql =
           "DELETE FROM %s WHERE %s".formatted(tableMapping.fullyQualifiedTableName(), whereClause);
 

@@ -134,6 +134,12 @@ INSERT INTO schema1.employee_skill
 VALUES (3, 4);
 
 
+INSERT INTO schema1.part
+(part_num, part_suffix, description)
+VALUES ('part01', 'part01sfx', 'part01 description');
+INSERT INTO schema1.part
+(part_num, part_suffix, description)
+VALUES ('part02', 'part02sfx', 'part02 description');
 
 
 

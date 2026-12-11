@@ -13,14 +13,12 @@
  */
 package io.github.simplejdbcmapper.core;
 
+import io.github.simplejdbcmapper.exception.TooManyRowsAffectedException;
 import java.util.HashMap;
 import java.util.Map;
-
 import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.util.Assert;
-
-import io.github.simplejdbcmapper.exception.TooManyRowsAffectedException;
 
 /**
  * Delete operations
@@ -41,14 +39,14 @@ class DeleteOperation {
     EntityWrapper ew = new EntityWrapper(object);
     if (tableMapping.getIdDetail().isCompositeId()) {
       Map<String, Object> compositeId = new HashMap<>();
-      for (PropertyMapping propMapping : tableMapping.getIdDetail().getIdPropertyMappings()) {
+      for (PropertyMapping propMapping : tableMapping.getIdDetail().getPropertyMappings()) {
         compositeId.put(propMapping.getPropertyName(), ew.getPropertyValue(propMapping));
       }
       return deleteByCompositeId(object.getClass(), compositeId);
     } else {
       return deleteById(
           object.getClass(),
-          ew.getPropertyValue(tableMapping.getIdDetail().getIdPropertyMappings()[0]));
+          ew.getPropertyValue(tableMapping.getIdDetail().getPropertyMappings()[0]));
     }
   }
 
@@ -59,18 +57,23 @@ class DeleteOperation {
     if (sql == null) {
       sql =
           "DELETE FROM %s WHERE %s = ?"
-              .formatted(tableMapping.fullyQualifiedTableName(), tableMapping.getIdDetail().getIdPropertyMappings()[0].getColumnName());
+              .formatted(
+                  tableMapping.fullyQualifiedTableName(),
+                  tableMapping.getIdDetail().getPropertyMappings()[0].getColumnName());
       deleteSqlCache.put(entityType, sql);
     }
-    int cnt = sjmSupport
-        .getJdbcTemplate()
-        .update(
-            sql, new SqlParameterValue(tableMapping.getIdDetail().getIdPropertyMappings()[0].getColumnSqlType(), id));
-  
-    if(cnt > 1) {
-    	throw new TooManyRowsAffectedException(cnt + " rows affected");
+    int cnt =
+        sjmSupport
+            .getJdbcTemplate()
+            .update(
+                sql,
+                new SqlParameterValue(
+                    tableMapping.getIdDetail().getPropertyMappings()[0].getColumnSqlType(), id));
+
+    if (cnt > 1) {
+      throw new TooManyRowsAffectedException(cnt + " rows affected");
     }
-     return cnt;
+    return cnt;
   }
 
   public Integer deleteByCompositeId(Class<?> entityType, Map<String, Object> compositeId) {
@@ -88,10 +91,11 @@ class DeleteOperation {
       deleteSqlCache.put(entityType, sql);
     }
     MapSqlParameterSource sqlParameters =
-        CrudHelper.createMapSqlParameterSourceForCompositeId(compositeId, tableMapping.getIdDetail());
+        CrudHelper.createMapSqlParameterSourceForCompositeId(
+            compositeId, tableMapping.getIdDetail());
     int cnt = sjmSupport.getNamedParameterJdbcTemplate().update(sql, sqlParameters);
-    if(cnt > 1) {
-    	throw new TooManyRowsAffectedException(cnt + " rows affected");
+    if (cnt > 1) {
+      throw new TooManyRowsAffectedException(cnt + " rows affected");
     }
     return cnt;
   }

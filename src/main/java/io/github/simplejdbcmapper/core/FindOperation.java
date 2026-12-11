@@ -55,7 +55,7 @@ class FindOperation {
           "%s: id is a composite id. Use method getFindByCompositeId()."
               .formatted(entityType.getSimpleName()));
     }
-    PropertyMapping idPropertyMapping = tableMapping.getIdDetail().getIdPropertyMappings()[0];
+    PropertyMapping idPropertyMapping = tableMapping.getIdDetail().getPropertyMappings()[0];
     String sql = findByIdSqlCache.get(entityType);
     if (sql == null) {
       sql =

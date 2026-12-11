@@ -5,15 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.time.LocalDateTime;
-import java.util.Map;
-
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-
 import io.github.simplejdbcmapper.exception.MapperException;
 import io.github.simplejdbcmapper.exception.OptimisticLockingException;
 import io.github.simplejdbcmapper.model.Customer;
@@ -21,6 +12,13 @@ import io.github.simplejdbcmapper.model.Order;
 import io.github.simplejdbcmapper.model.Part;
 import io.github.simplejdbcmapper.model.Person;
 import io.github.simplejdbcmapper.model.Product;
+import java.time.LocalDateTime;
+import java.util.Map;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
 class UpdateTest extends AbstractIntegrationTest {
@@ -35,22 +33,22 @@ class UpdateTest extends AbstractIntegrationTest {
 
   @Test
   void givenAnEntityWithCompositeId_whenUpdate_thenSuccess() throws Exception {
-      Part part = new Part();
-      part.setPartNum("ut-aaa");
-      part.setPartSuffix("ut-suffix");
-      part.setDescription("ut-description");
-      
-      sjm.insert(part);
-      part.setDescription("description updated");
-      
-      sjm.update(part);
-      
-      Part part2 = sjm.findByCompositeId(Part.class, Map.of("partNum", "ut-aaa", "partSuffix","ut-suffix"));
+    Part part = new Part();
+    part.setPartNum("ut-aaa");
+    part.setPartSuffix("ut-suffix");
+    part.setDescription("ut-description");
 
-      assertEquals("description updated", part2.getDescription());
+    sjm.insert(part);
+    part.setDescription("description updated");
 
+    sjm.update(part);
+
+    Part part2 =
+        sjm.findByCompositeId(Part.class, Map.of("partNum", "ut-aaa", "partSuffix", "ut-suffix"));
+
+    assertEquals("description updated", part2.getDescription());
   }
-  
+
   @Test
   void givenAnEntity_whenUpdate_thenSuccess() throws Exception {
     Order order = sjm.findById(Order.class, 1l);

@@ -4,13 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.simplejdbcmapper.model.Part;
+import io.github.simplejdbcmapper.model.Product;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
-import io.github.simplejdbcmapper.model.Part;
-import io.github.simplejdbcmapper.model.Product;
 
 @SpringBootTest
 class DeleteTest extends AbstractIntegrationTest {
@@ -19,16 +18,16 @@ class DeleteTest extends AbstractIntegrationTest {
 
   @Test
   void givenAnEntityWithCompositeId_whenDeleteByObject_thenDeleteSuccessfull() {
-      Part part = new Part();
-      part.setPartNum("dt aaa");
-      part.setPartSuffix("dt suffix");
-      part.setDescription("dt description");
-      
-      sjm.insert(part);
-      
-      assertEquals(1, sjm.delete(part));
+    Part part = new Part();
+    part.setPartNum("dt aaa");
+    part.setPartSuffix("dt suffix");
+    part.setDescription("dt description");
+
+    sjm.insert(part);
+
+    assertEquals(1, sjm.delete(part));
   }
-  
+
   @Test
   void givenAnExistingObjInDb_whenDeleteByObject_thenDeleteSuccessfull() {
     Product product = sjm.findById(Product.class, 4);

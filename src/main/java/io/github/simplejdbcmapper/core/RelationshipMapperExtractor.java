@@ -62,10 +62,10 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
     }
     RelationshipMapper relationshipMapper = new RelationshipMapper();
     for (EntityExtractor entityExtractor : entityExtractors) {
-        relationshipMapper.addEntityResult(
-            entityExtractor.entityType(),
-            entityExtractor.result(),
-            entityExtractor.idDetail.getPropertyNames());
+      relationshipMapper.addEntityResult(
+          entityExtractor.entityType(),
+          entityExtractor.result(),
+          entityExtractor.idDetail.getPropertyNames());
     }
     return relationshipMapper;
   }
@@ -80,14 +80,14 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
     try {
       if (entityExtractor.idDetail.isCompositeId()) {
         List values = new ArrayList();
-        for (PropertyMapping propMapping : entityExtractor.idDetail.getIdPropertyMappings()) {
+        for (PropertyMapping propMapping : entityExtractor.idDetail.getPropertyMappings()) {
           values.add(propMapping.getReadMethod().invoke(obj));
         }
         if (!values.isEmpty() && !values.contains(null)) {
           idVal = values;
         }
       } else {
-        idVal = entityExtractor.idDetail.getIdPropertyMappings()[0].getReadMethod().invoke(obj);
+        idVal = entityExtractor.idDetail.getPropertyMappings()[0].getReadMethod().invoke(obj);
       }
       if (idVal != null && entityExtractor.idSet().add(idVal)) {
         // unique by id

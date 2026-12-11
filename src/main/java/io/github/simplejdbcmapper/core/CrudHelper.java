@@ -104,9 +104,10 @@ class CrudHelper {
     }
   }
 
-  static MapSqlParameterSource createMapSqlParameterSourceForCompositeId(Object id, IdDetail idDetail) {
+  static MapSqlParameterSource createMapSqlParameterSourceForCompositeId(
+      Object id, IdDetail idDetail) {
     MapSqlParameterSource mapParameter = new MapSqlParameterSource();
-    PropertyMapping propMapping = idDetail.getIdPropertyMappings()[0];
+    PropertyMapping propMapping = idDetail.getPropertyMappings()[0];
     mapParameter.addValue(propMapping.getPropertyName(), id, propMapping.getColumnSqlType());
     return mapParameter;
   }
@@ -114,7 +115,7 @@ class CrudHelper {
   static MapSqlParameterSource createMapSqlParameterSourceForCompositeId(
       Map<String, Object> compositeId, IdDetail idDetail) {
     MapSqlParameterSource mapParameter = new MapSqlParameterSource();
-    for (PropertyMapping propMapping : idDetail.getIdPropertyMappings()) {
+    for (PropertyMapping propMapping : idDetail.getPropertyMappings()) {
       mapParameter.addValue(
           propMapping.getPropertyName(),
           compositeId.get(propMapping.getPropertyName()),

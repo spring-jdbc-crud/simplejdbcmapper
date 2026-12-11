@@ -13,6 +13,9 @@
  */
 package io.github.simplejdbcmapper.core;
 
+import io.github.simplejdbcmapper.exception.MapperException;
+import io.github.simplejdbcmapper.exception.OptimisticLockingException;
+import io.github.simplejdbcmapper.exception.TooManyRowsAffectedException;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,13 +23,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.util.Assert;
-
-import io.github.simplejdbcmapper.exception.MapperException;
-import io.github.simplejdbcmapper.exception.OptimisticLockingException;
-import io.github.simplejdbcmapper.exception.TooManyRowsAffectedException;
 
 /**
  * Update operations
@@ -87,7 +85,7 @@ class UpdateOperation {
       EntityWrapper ew, SqlAndParams sqlAndParams, TableMapping tableMapping) {
     Assert.notNull(sqlAndParams, "sqlAndParams must not be null");
 
-    for (PropertyMapping propMapping : tableMapping.getIdDetail().getIdPropertyMappings()) {
+    for (PropertyMapping propMapping : tableMapping.getIdDetail().getPropertyMappings()) {
       if (ew.getPropertyValue(propMapping) == null) {
         throw new IllegalArgumentException(
             "Id should not have a null value:  %s.%s"
@@ -128,7 +126,7 @@ class UpdateOperation {
     }
     if (cnt > 1) {
       throw new TooManyRowsAffectedException("Update affected %d rows".formatted(cnt));
-    } 
+    }
     return cnt;
   }
 

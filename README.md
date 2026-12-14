@@ -812,7 +812,3 @@ Generally the upgrade should be straight forward since API remains the same.
 1.**Connection issues:**
 
 Try to connect to the database using Spring JdbcTemplate without the SimpleJdbcMapper and issue a simple query. The datasource configuration parameters are exactly the same.
-
-
-```
-

@@ -791,9 +791,9 @@ Uses the same logging configurations as Spring. In application.properties:
  
 ## Limitations
 
-1. @Id can only be mapped to a single database column.  Multi-column ids are not supported.
+1. @Id can only be mapped to a single database column.  Multi-column ids are not supported. 
+   Multi-column support is being worked on. ETA early Jan 2027.
 2. Table/column names with spaces not supported (i.e no support for quoted table/column names).
-3. Primitives not supported in mappings. Use the corresponding java wrapper classes in your mappings.
 
 Use JdbcTemplate directly to handle these cases.
 

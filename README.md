@@ -413,13 +413,15 @@ class Product {
 }
 ```
 ## Assembling relationships from SQL queries
-An implementation of the relationship examples below and other features of the library are available in the [Demo Application](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper). It has an embedded h2 database with tables populated. There is no configuration required and is simple to install and run.  
+The API supports toOne(), toMany() and toMany().through() (for many to many relationships through an intermediate table) relationships. It also allows relationships to be built from multiple separate queries.
 
-**No hidden queries are issued to assemble relationships by the library.**
+When constructing the SQL **always** use the library methods [getSqlColumns()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity) or [select()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity) to get the columns for the SELECT statement.
 
-When constructing the SQL **always** use the library methods [getSqlColumns()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity)) or [select()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity)) to get the columns for the SELECT statement.
+**No hidden queries are issued by the library to assemble relationships.**
 
 If you are using SonarQube for static code analysis in your project, you will need to use **select().clauses()** when constructing the SQL string. See [SonarQube s2077 issue](#sonarqube-s2077-issue).
+
+An implementation of the relationship examples below and other features of the library are available in the [Demo Application](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper). It has an embedded h2 database with tables populated. There is no configuration required and is simple to install and run.  
 
 ### 1.ToMany relationship:
 - Order has many OrderLine
@@ -740,7 +742,7 @@ CREATE TABLE jsonb_data (
 );
  
 ## SonarQube s2077 issue 
-If you are using SonarQube for static code analysis, the SQL below will cause SonarQube to trigger a s2077 issue. Since the code is dynamically constructing the SQL query, SonarQube flags it as an SQL injection risk **even though the SQL columns are constructed from mapping information and not user provided input**.
+If you are using SonarQube for static code analysis, the SQL below will cause SonarQube to trigger a s2077 issue. Since the code is dynamically constructing the SQL query, SonarQube flags it as an SQL injection risk (false positive) **even though the SQL columns are constructed from mapping information and not user provided input**.
 
 ```
  // causes issue s2077
@@ -791,8 +793,8 @@ Uses the same logging configurations as Spring. In application.properties:
  
 ## Limitations
 
-1. @Id can only be mapped to a single database column.  Multi-column ids are not supported. 
-   Multi-column support is being worked on. ETA early Jan 2027.
+1. @Id can only be mapped to a single database column.  Multi-column ids are not supported yet. 
+   **Multi-column support is being worked on. ETA first week of Jan 2027**.
 2. Table/column names with spaces not supported (i.e no support for quoted table/column names).
 
 Use JdbcTemplate directly to handle these cases.

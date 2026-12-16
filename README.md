@@ -415,7 +415,7 @@ class Product {
 ## Assembling relationships from SQL queries
 The API supports toOne(), toMany() and toMany().through() (for many to many relationships through an intermediate table) relationships. It also allows relationships to be built from multiple separate queries.
 
-When constructing the SQL **always** use the library methods [getSqlColumns()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity) or [select()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity) to get the columns for the SELECT statement.
+When constructing the SQL **always** use the library methods [getSqlColumns()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity)) or [select()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity)) to get the columns for the SELECT statement.
 
 **No hidden queries are issued by the library to assemble relationships.**
 

@@ -50,14 +50,14 @@ public interface RelationshipFluent {
      * The properties of each entity whose values need to be matched to populate the toOne
      * relationship. The java type of the corresponding properties have to be the same.
      *
-     * <p>See {@link JoinCondition}. It supports composite keys.
+     * <p>See {@link JoinProperties}. It supports composite keys.
      *
      * @param mainPropertiesToRelatedProperties The main object property names and the corresponding
      *     related object property names whose values need to be matched.
      * @return Populate
      * @since 2.7.0
      */
-    Populate joinOn(JoinCondition mainPropertiesToRelatedProperties);
+    Populate joinOn(JoinProperties mainPropertiesToRelatedProperties);
   }
 
   /** The toMany interface. */
@@ -76,17 +76,17 @@ public interface RelationshipFluent {
      * The properties on each entity whose values should be matched to populate the toMany
      * relationship.The java type of the corresponding properties have to be the same.
      *
-     * <p>See {@link JoinCondition}. It supports composite keys.
+     * <p>See {@link JoinProperties}. It supports composite keys.
      *
      * @param mainIdPropertiesToRelatedFkProperties. The main object id property names and the
      *     corresponding related objects foreign key property names whose values need to be matched.
      * @return Populate
      * @since 2.7.0
      */
-    Populate joinOn(JoinCondition mainIdPropertiesToRelatedFkProperties);
+    Populate joinOn(JoinProperties mainIdPropertiesToRelatedFkProperties);
 
     /**
-     * @deprecated Instead use {@link #through(Class, JoinCondition, JoinCondition)} The 'through'
+     * @deprecated Instead use {@link #through(Class, JoinProperties, JoinProperties)} The 'through'
      *     information when defining a toMany relationship through an intermediate table (one side
      *     of many to many).
      * @param throughType The intermediate type
@@ -115,8 +115,8 @@ public interface RelationshipFluent {
      */
     Populate through(
         Class<?> throughType,
-        JoinCondition mainIdPropertiesToThroughFkProperties,
-        JoinCondition relatedIdPropertiesToThroughFkProperties);
+        JoinProperties mainIdPropertiesToThroughFkProperties,
+        JoinProperties relatedIdPropertiesToThroughFkProperties);
   }
 
   /** The populate interface. */

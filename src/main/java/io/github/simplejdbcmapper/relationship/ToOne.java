@@ -31,7 +31,7 @@ class ToOne extends AbstractRelationship {
   private final Class<?> mainType;
   private final Class<?> relatedType;
   private Method mainObjPropertyToPopulateWriteMethod;
-  private JoinCondition joinCondition;
+  private JoinProperties joinProperties;
 
   ToOne(Class<?> mainType, Class<?> relatedType) {
     Assert.notNull(mainType, "mainType must not be null");
@@ -43,12 +43,12 @@ class ToOne extends AbstractRelationship {
   void joinOn(String mainObjProperty, String relatedObjProperty) {
     Assert.notNull(mainObjProperty, "mainObjProperty must not be null");
     Assert.notNull(relatedObjProperty, "relatedObjProperty must not be null");
-    joinOn(new JoinCondition(mainObjProperty, relatedObjProperty));
+    joinOn(new JoinProperties(mainObjProperty, relatedObjProperty));
   }
 
-  void joinOn(JoinCondition joinCondition) {
-    validateJoinCondition(this.mainType, this.relatedType, joinCondition);
-    this.joinCondition = joinCondition;
+  void joinOn(JoinProperties joinProperties) {
+    validateJoinProperties(this.mainType, this.relatedType, joinProperties);
+    this.joinProperties = joinProperties;
   }
 
   void populate(String mainObjPropertyToPopulate) {
@@ -63,7 +63,7 @@ class ToOne extends AbstractRelationship {
     }
     try {
       Map<Object, U> relatedObjByFk = mapRelatedObjByFk(relatedObjList);
-      JoinKey mainObjJoinKey = getJoinKey(this.mainType, this.joinCondition.getValues().keySet());
+      JoinKey mainObjJoinKey = getJoinKey(this.mainType, this.joinProperties.getValues().keySet());
       for (T mainObj : mainObjList) {
         if (mainObj != null) {
           Object mainObjJoinKeyVal = getJoinKeyValue(mainObj, mainObjJoinKey);
@@ -92,9 +92,9 @@ class ToOne extends AbstractRelationship {
 
   private <U> Map<Object, U> mapRelatedObjByFk(List<U> relatedObjList)
       throws IllegalAccessException, InvocationTargetException {
-    // using rightOperand of joinCondition
+    // using rightOperand of JoinProperties
     JoinKey relatedObjJoinKey =
-        getJoinKey(this.relatedType, this.joinCondition.getValues().values());
+        getJoinKey(this.relatedType, this.joinProperties.getValues().values());
     Map<Object, U> relatedObjByFk = new HashMap<>();
     for (U relatedObj : relatedObjList) {
       if (relatedObj != null) {

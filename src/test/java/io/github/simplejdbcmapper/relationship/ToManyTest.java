@@ -44,7 +44,7 @@ class ToManyTest extends AbstractIntegrationTest {
     Relationship vehicleToManyVehiclePart =
         Relationship.type(Vehicle.class)
             .toMany(VehiclePart.class)
-            .joinOn(new JoinCondition("model", "model").and("year", "year"))
+            .joinOn(new JoinProperties("model", "model").add("year", "year"))
             .populate("vehicleParts");
 
     RelationshipMapper rm =
@@ -109,7 +109,7 @@ class ToManyTest extends AbstractIntegrationTest {
     Relationship vehicleToManyVehiclePart2 =
         Relationship.type(Vehicle.class)
             .toMany(VehiclePartWithDifferentPropertyName.class)
-            .joinOn(new JoinCondition("model", "ymodel").and("year", "xyear"))
+            .joinOn(new JoinProperties("model", "ymodel").add("year", "xyear"))
             .populate("vehicleParts");
 
     List<Vehicle> list = rm.assemble(vehicleToManyVehiclePart2).getList(Vehicle.class);
@@ -119,7 +119,7 @@ class ToManyTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenEntitesWithCompositeIds_whenOneToManyWithNullJoinCondition_thenSuccess() {
+  void givenEntitesWithCompositeIds_whenOneToManyWithNullJoinProperties_thenSuccess() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
@@ -129,19 +129,18 @@ class ToManyTest extends AbstractIntegrationTest {
                   .joinOn(null)
                   .populate("vehicleParts");
             });
-    assertTrue(exception.getMessage().contains("joinCondition must not be null"));
+    assertTrue(exception.getMessage().contains("joinProperties must not be null"));
   }
 
-
   @Test
-  void givenEntitesWithCompositeIds_whenOneToManyWithEmptyInvalid2ndJoinCondition_thenSuccess() {
+  void givenEntitesWithCompositeIds_whenOneToManyWithEmptyInvalid2ndJoinProperties_thenSuccess() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
               Relationship.type(Vehicle.class)
                   .toMany(VehiclePart.class)
-                  .joinOn(new JoinCondition("model", "model").and("yearx", "year"))
+                  .joinOn(new JoinProperties("model", "model").add("yearx", "year"))
                   .populate("vehicleParts");
             });
     assertTrue(exception.getMessage().contains("Invalid argument"));

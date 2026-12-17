@@ -169,11 +169,11 @@ public class Relationship {
     }
 
     @Override
-    public Populate joinOn(JoinCondition joinCondition) {
+    public Populate joinOn(JoinProperties joinProperties) {
       if (this.relationshipType.equals(TO_ONE)) {
-        this.toOne.joinOn(joinCondition);
+        this.toOne.joinOn(joinProperties);
       } else if (this.relationshipType.equals(TO_MANY)) {
-        this.toMany.joinOn(joinCondition);
+        this.toMany.joinOn(joinProperties);
       }
       return this;
     }
@@ -181,8 +181,8 @@ public class Relationship {
     @Override
     public RelationshipFluent.Populate through(
         Class<?> throughType,
-        JoinCondition mainIdPropertiesToThroughFkProperties,
-        JoinCondition relatedIdPropertiesToThroughFkProperties) {
+        JoinProperties mainIdPropertiesToThroughFkProperties,
+        JoinProperties relatedIdPropertiesToThroughFkProperties) {
       this.toMany = null;
       this.throughType = throughType;
       this.relationshipType = TO_MANY_THROUGH;

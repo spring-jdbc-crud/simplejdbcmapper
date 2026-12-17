@@ -57,13 +57,13 @@ abstract class AbstractRelationship {
     }
   }
 
-  void validateJoinCondition(
-      Class<?> leftOperandType, Class<?> rightOperandType, JoinCondition joinCondition) {
-    Assert.notNull(joinCondition, "joinCondition must not be null");
-    if (!joinCondition.hasValues()) {
-      throw new IllegalArgumentException("joinCondition must not be empty");
+  void validateJoinProperties(
+      Class<?> leftOperandType, Class<?> rightOperandType, JoinProperties joinProperties) {
+    Assert.notNull(joinProperties, "joinProperties must not be null");
+    if (!joinProperties.hasValues()) {
+      throw new IllegalArgumentException("joinProperties must not be empty");
     }
-    for (Map.Entry<String, String> entry : joinCondition.getValues().entrySet()) {
+    for (Map.Entry<String, String> entry : joinProperties.getValues().entrySet()) {
       Class<?> leftOperandPropertyType = getPropertyType(leftOperandType, entry.getKey());
       Class<?> rightOperandPropertyType = getPropertyType(rightOperandType, entry.getValue());
       if (leftOperandPropertyType != rightOperandPropertyType) {

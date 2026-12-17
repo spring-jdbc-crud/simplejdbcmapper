@@ -24,31 +24,31 @@ import org.springframework.util.StringUtils;
  * @author Antony Joseph
  * @since 2.7.0
  */
-public class JoinCondition {
+public class JoinProperties {
   // order is important when creating the join keys for relationships
   private final Map<String, String> values = new LinkedHashMap<>();
 
   /**
-   * Initialize a JoinCondition with values.
+   * Initialize JoinProperties with values.
    *
    * @param leftOperand the property name of left operand that needs to be matched
    * @param rightOperand the property name of the right operand that needs to be matched
-   * @see #and(String, String)
+   * @see #add(String, String)
    */
-  public JoinCondition(String leftOperand, String rightOperand) {
-    and(leftOperand, rightOperand);
+  public JoinProperties(String leftOperand, String rightOperand) {
+    add(leftOperand, rightOperand);
   }
 
   /**
-   * Add a JoinCondition
+   * Add a JoinProperties
    *
    * @param leftOperand the property name of left operand that needs to be matched e.g., main object
    *     id.
    * @param rightOperand the property name of the right operand that needs to be matched e.g.,
    *     related object id.
-   * @see #and(String, String)
+   * @see #add(String, String)
    */
-  public JoinCondition and(String leftOperand, String rightOperand) {
+  public JoinProperties add(String leftOperand, String rightOperand) {
     if (!StringUtils.hasText(leftOperand)) {
       throw new IllegalArgumentException("leftOperand cannot be null or blank");
     }
@@ -60,12 +60,12 @@ public class JoinCondition {
     return this;
   }
 
-  /** returns true/false depending on if the JoinCondition has any values */
+  /** returns true/false depending on if the JoinProperties has any values */
   public boolean hasValues() {
     return !this.values.isEmpty();
   }
 
-  /** Expose the current JoinCondition properties as read-only Map. */
+  /** Expose the current join properties as read-only Map. */
   public Map<String, String> getValues() {
     return Collections.unmodifiableMap(this.values);
   }

@@ -32,13 +32,13 @@ class ToManyThrough extends AbstractRelationship {
   private final Class<?> mainType;
   private final Class<?> relatedType;
   private Class<?> throughType;
-  private JoinCondition jcMainIdToThroughFk;
-  private JoinCondition jcRelatedIdToThroughFk;
+  private JoinProperties jpMainIdToThroughFk;
+  private JoinProperties jpRelatedIdToThroughFk;
   private String fkPropertyToMainObjId;
   private String fkPropertyToRelatedObjId;
   private String mainObjPropertyToPopulate;
 
-  private boolean joinConditionConfigured = false;
+  private boolean joinPropertiesConfigured = false;
 
   ToManyThrough(Class<?> mainType, Class<?> relatedType) {
     Assert.notNull(mainType, "mainType must not be null");
@@ -56,15 +56,15 @@ class ToManyThrough extends AbstractRelationship {
       throw new IllegalArgumentException("throughType cannot be same as mainType or relatedType.");
     }
     this.throughType = throughType;
-    // don't have enough information to create the joinCondition yet. The mainType id and
-    // relatedType id that are needed to create the joinCondition is available only when method
+    // don't have enough information to create the JoinProperties yet. The mainType id and
+    // relatedType id that are needed to create the JoinProperties is available only when method
     // process() is invoked. See process()
     this.fkPropertyToMainObjId = fkPropertyToMainObjId;
     this.fkPropertyToRelatedObjId = fkPropertyToRelatedObjId;
   }
 
   void through(
-      Class<?> throughType, JoinCondition mainIdToThroughFk, JoinCondition relatedIdToThroughFk) {
+      Class<?> throughType, JoinProperties mainIdToThroughFk, JoinProperties relatedIdToThroughFk) {
     Assert.notNull(throughType, "throughType must not be null");
     Assert.notNull(mainIdToThroughFk, "mainIdToThroughFk must not be null");
     Assert.notNull(relatedIdToThroughFk, "relatedIdToThroughFk must not be null");
@@ -79,9 +79,9 @@ class ToManyThrough extends AbstractRelationship {
       throw new IllegalArgumentException("throughType cannot be same as mainType or relatedType.");
     }
     this.throughType = throughType;
-    this.jcMainIdToThroughFk = mainIdToThroughFk;
-    this.jcRelatedIdToThroughFk = relatedIdToThroughFk;
-    this.joinConditionConfigured = true;
+    this.jpMainIdToThroughFk = mainIdToThroughFk;
+    this.jpRelatedIdToThroughFk = relatedIdToThroughFk;
+    this.joinPropertiesConfigured = true;
   }
 
   void populate(String mainObjPropertyToPopulate) {
@@ -95,39 +95,39 @@ class ToManyThrough extends AbstractRelationship {
       List<?> throughList,
       List<String> mainIdPropertyNames,
       List<String> relatedIdPropertyNames) {
-    if (!this.joinConditionConfigured
+    if (!this.joinPropertiesConfigured
         && (CollectionUtils.isEmpty(mainIdPropertyNames)
             || CollectionUtils.isEmpty(relatedIdPropertyNames))) {
       throw new IllegalStateException(
           "Could not find Main/Related object id property names. "
-              + "Try using method through(Class, joinCondition, joinCondition) when building the relationship.");
+              + "Try using method through(Class, JoinProperties, JoinProperties) when building the relationship.");
     }
     if (CollectionUtils.isEmpty(mainList)
         || CollectionUtils.isEmpty(relatedList)
         || CollectionUtils.isEmpty(throughList)) {
       return;
     }
-    JoinCondition mainIdToThroughFkJc = null;
-    JoinCondition relatedIdToThroughFkJc = null;
-    if (this.joinConditionConfigured) {
-      mainIdToThroughFkJc = this.jcMainIdToThroughFk;
-      relatedIdToThroughFkJc = this.jcRelatedIdToThroughFk;
+    JoinProperties mainIdToThroughFkJp = null;
+    JoinProperties relatedIdToThroughFkJp = null;
+    if (this.joinPropertiesConfigured) {
+      mainIdToThroughFkJp = this.jpMainIdToThroughFk;
+      relatedIdToThroughFkJp = this.jpRelatedIdToThroughFk;
     } else {
-      mainIdToThroughFkJc =
-          new JoinCondition(mainIdPropertyNames.get(0), this.fkPropertyToMainObjId);
-      relatedIdToThroughFkJc =
-          new JoinCondition(relatedIdPropertyNames.get(0), this.fkPropertyToRelatedObjId);
+      mainIdToThroughFkJp =
+          new JoinProperties(mainIdPropertyNames.get(0), this.fkPropertyToMainObjId);
+      relatedIdToThroughFkJp =
+          new JoinProperties(relatedIdPropertyNames.get(0), this.fkPropertyToRelatedObjId);
     }
-    validateThrough(mainIdToThroughFkJc, relatedIdToThroughFkJc);
+    validateThrough(mainIdToThroughFkJp, relatedIdToThroughFkJp);
     Method mainObjPropertyToPopulateWriteMethod =
         getWriteMethod(this.mainType, this.mainObjPropertyToPopulate);
 
     @SuppressWarnings("rawtypes")
     Map<Object, List> mainIdToManyRelatedId =
         mapMainIdToManyRelatedIdFromThroughList(
-            this.throughType, throughList, mainIdToThroughFkJc, relatedIdToThroughFkJc);
-    Map<Object, U> relatedObjById = mapRelatedObjById(relatedList, relatedIdToThroughFkJc);
-    JoinKey mainIdJoinKey = getJoinKey(this.mainType, mainIdToThroughFkJc.getValues().keySet());
+            this.throughType, throughList, mainIdToThroughFkJp, relatedIdToThroughFkJp);
+    Map<Object, U> relatedObjById = mapRelatedObjById(relatedList, relatedIdToThroughFkJp);
+    JoinKey mainIdJoinKey = getJoinKey(this.mainType, mainIdToThroughFkJp.getValues().keySet());
     try {
       for (T mainObj : mainList) {
         processMainObj(
@@ -143,9 +143,9 @@ class ToManyThrough extends AbstractRelationship {
   }
 
   private void validateThrough(
-      JoinCondition mainIdToThroughFkJc, JoinCondition relatedIdToThroughFkJc) {
-    validateJoinCondition(this.mainType, this.throughType, mainIdToThroughFkJc);
-    validateJoinCondition(this.relatedType, this.throughType, relatedIdToThroughFkJc);
+      JoinProperties mainIdToThroughFkJp, JoinProperties relatedIdToThroughFkJp) {
+    validateJoinProperties(this.mainType, this.throughType, mainIdToThroughFkJp);
+    validateJoinProperties(this.relatedType, this.throughType, relatedIdToThroughFkJp);
   }
 
   @SuppressWarnings({"rawtypes"})
@@ -156,7 +156,6 @@ class ToManyThrough extends AbstractRelationship {
       JoinKey mainIdJoinKey,
       Method mainObjPropertyToPopulateWriteMethod)
       throws IllegalAccessException, InvocationTargetException {
-
     if (mainObj != null) {
       Object mainIdVal = getJoinKeyValue(mainObj, mainIdJoinKey);
       List relatedIdList = mainIdToManyRelatedId.get(mainIdVal);
@@ -189,10 +188,10 @@ class ToManyThrough extends AbstractRelationship {
   }
 
   private <U> Map<Object, U> mapRelatedObjById(
-      List<U> relatedList, JoinCondition relatedIdToThroughFkJc) {
+      List<U> relatedList, JoinProperties relatedIdToThroughFkJp) {
     Map<Object, U> relatedObjById = new HashMap<>();
     JoinKey relatedObjIdJoinKey =
-        getJoinKey(this.relatedType, relatedIdToThroughFkJc.getValues().keySet());
+        getJoinKey(this.relatedType, relatedIdToThroughFkJp.getValues().keySet());
     try {
       for (U relatedObj : relatedList) {
         if (relatedObj != null) {
@@ -212,15 +211,15 @@ class ToManyThrough extends AbstractRelationship {
   private Map<Object, List> mapMainIdToManyRelatedIdFromThroughList(
       Class<?> throughType,
       List<?> throughList,
-      JoinCondition mainIdToThroughFkJc,
-      JoinCondition relatedIdToThroughFkJc) {
+      JoinProperties mainIdToThroughFkJp,
+      JoinProperties relatedIdToThroughFkJp) {
     if (CollectionUtils.isEmpty(throughList)) {
       return new HashMap<>();
     }
-    // using rightOperand of joinCondition
-    JoinKey mainIdJoinKey = getJoinKey(throughType, mainIdToThroughFkJc.getValues().values());
-    // using rightOperand of joinCondition
-    JoinKey relatedIdJoinKey = getJoinKey(throughType, relatedIdToThroughFkJc.getValues().values());
+    // using rightOperand of JoinProperties
+    JoinKey mainIdJoinKey = getJoinKey(throughType, mainIdToThroughFkJp.getValues().values());
+    // using rightOperand of JoinProperties
+    JoinKey relatedIdJoinKey = getJoinKey(throughType, relatedIdToThroughFkJp.getValues().values());
     Map<Object, List> mainIdToManyRelatedId = new HashMap<>();
     try {
       for (Object throughObj : throughList) {

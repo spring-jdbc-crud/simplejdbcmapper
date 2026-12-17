@@ -2,56 +2,56 @@ package io.github.simplejdbcmapper.core;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.simplejdbcmapper.relationship.JoinCondition;
+import io.github.simplejdbcmapper.relationship.JoinProperties;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class JoinConditionTest extends AbstractIntegrationTest {
+class JoinPropertiesTest extends AbstractIntegrationTest {
 
   @Test
-  void givenLeftOperantIsNull_whenMatchConditionAdd_thenException() {
+  void givenLeftOperantIsNull_whenConstructingJoinProperties_thenException() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
-              new JoinCondition(null, "something");
+              new JoinProperties(null, "something");
             });
     assertTrue(exception.getMessage().contains("leftOperand cannot be null or blank"));
   }
 
   @Test
-  void givenRightOperantIsNull_whenMatchConditionAdd_thenException() {
+  void givenRightOperantIsNull_whenConstructionJoinProperties_thenException() {
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
-              new JoinCondition("something", null);
+              new JoinProperties("something", null);
             });
     assertTrue(exception.getMessage().contains("rightOperand cannot be null or blank"));
   }
 
   @Test
-  void givenAMatchCondition_whenAddWithDuplicateLeftOperand_thenException() {
+  void givenJoinProperties_whenAddWithDuplicateLeftOperand_thenException() {
 
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
-              new JoinCondition("x", "y").and("x", "z");
+              new JoinProperties("x", "y").add("x", "z");
             });
     assertTrue(exception.getMessage().contains("duplicate leftOperand"));
   }
 
   @Test
-  void givenAMatchCondition_whenAddWithDuplicateRightOperand_thenException() {
+  void givenJoinProperties_whenAddWithDuplicateRightOperand_thenException() {
 
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
-              new JoinCondition("x", "y").and("z", "y");
+              new JoinProperties("x", "y").add("z", "y");
             });
     assertTrue(exception.getMessage().contains("duplicate rightOperand"));
   }

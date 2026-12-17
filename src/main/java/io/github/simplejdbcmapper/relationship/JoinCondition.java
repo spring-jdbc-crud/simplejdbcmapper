@@ -28,18 +28,15 @@ public class JoinCondition {
   // order is important when creating the join keys for relationships
   private final Map<String, String> values = new LinkedHashMap<>();
 
-  /** Create an empty JoinCondition, with values to be added via {@code add}. */
-  public JoinCondition() {}
-
   /**
    * Initialize a JoinCondition with values.
    *
    * @param leftOperand the property name of left operand that needs to be matched
    * @param rightOperand the property name of the right operand that needs to be matched
-   * @see #add(String, String)
+   * @see #and(String, String)
    */
   public JoinCondition(String leftOperand, String rightOperand) {
-    add(leftOperand, rightOperand);
+    and(leftOperand, rightOperand);
   }
 
   /**
@@ -49,9 +46,9 @@ public class JoinCondition {
    *     id.
    * @param rightOperand the property name of the right operand that needs to be matched e.g.,
    *     related object id.
-   * @see #add(String, String)
+   * @see #and(String, String)
    */
-  public JoinCondition add(String leftOperand, String rightOperand) {
+  public JoinCondition and(String leftOperand, String rightOperand) {
     if (!StringUtils.hasText(leftOperand)) {
       throw new IllegalArgumentException("leftOperand cannot be null or blank");
     }

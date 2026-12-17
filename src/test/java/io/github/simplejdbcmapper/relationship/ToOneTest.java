@@ -358,7 +358,7 @@ class ToOneTest extends AbstractIntegrationTest {
     Relationship taxPayerToOneTaxProfile =
         Relationship.type(TaxPayer.class)
             .toOne(TaxProfile.class)
-            .joinOn(new JoinCondition("companyId", "companyId").add("employeeId", "employeeId"))
+            .joinOn(new JoinCondition("companyId", "companyId").and("employeeId", "employeeId"))
             .populate("taxProfile");
 
     List<TaxPayer> taxPayers = relMapper.assemble(taxPayerToOneTaxProfile).getList(TaxPayer.class);

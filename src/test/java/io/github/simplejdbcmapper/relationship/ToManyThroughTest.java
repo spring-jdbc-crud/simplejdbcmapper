@@ -32,8 +32,8 @@ class ToManyThroughTest extends AbstractIntegrationTest {
           .toMany(Part.class)
           .through(
               VehiclePart.class,
-              new JoinCondition("model", "model").add("year", "year"),
-              new JoinCondition("partNum", "partNum").add("partSuffix", "partSuffix"))
+              new JoinCondition("model", "model").and("year", "year"),
+              new JoinCondition("partNum", "partNum").and("partSuffix", "partSuffix"))
           .populate("parts");
 
   @Test
@@ -109,8 +109,8 @@ class ToManyThroughTest extends AbstractIntegrationTest {
             .toMany(Part.class)
             .through(
                 VehiclePartWithDifferentPropertyName.class,
-                new JoinCondition("model", "ymodel").add("year", "xyear"),
-                new JoinCondition("partNum", "xpartNum").add("partSuffix", "ypartSuffix"))
+                new JoinCondition("model", "ymodel").and("year", "xyear"),
+                new JoinCondition("partNum", "xpartNum").and("partSuffix", "ypartSuffix"))
             .populate("parts");
 
     List<Vehicle> list = rm.assemble(vehicleToManyVehiclePart2).getList(Vehicle.class);

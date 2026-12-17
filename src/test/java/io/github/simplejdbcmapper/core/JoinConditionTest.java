@@ -16,7 +16,7 @@ class JoinConditionTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             Exception.class,
             () -> {
-              new JoinCondition().add(null, "something");
+              new JoinCondition(null, "something");
             });
     assertTrue(exception.getMessage().contains("leftOperand cannot be null or blank"));
   }
@@ -27,7 +27,7 @@ class JoinConditionTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             Exception.class,
             () -> {
-              new JoinCondition().add("something", null);
+              new JoinCondition("something", null);
             });
     assertTrue(exception.getMessage().contains("rightOperand cannot be null or blank"));
   }
@@ -39,7 +39,7 @@ class JoinConditionTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             Exception.class,
             () -> {
-              new JoinCondition("x", "y").add("x", "z");
+              new JoinCondition("x", "y").and("x", "z");
             });
     assertTrue(exception.getMessage().contains("duplicate leftOperand"));
   }
@@ -51,7 +51,7 @@ class JoinConditionTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             Exception.class,
             () -> {
-              new JoinCondition("x", "y").add("z", "y");
+              new JoinCondition("x", "y").and("z", "y");
             });
     assertTrue(exception.getMessage().contains("duplicate rightOperand"));
   }

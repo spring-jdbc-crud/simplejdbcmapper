@@ -44,7 +44,7 @@ class ToManyTest extends AbstractIntegrationTest {
     Relationship vehicleToManyVehiclePart =
         Relationship.type(Vehicle.class)
             .toMany(VehiclePart.class)
-            .joinOn(new JoinCondition("model", "model").add("year", "year"))
+            .joinOn(new JoinCondition("model", "model").and("year", "year"))
             .populate("vehicleParts");
 
     RelationshipMapper rm =
@@ -109,7 +109,7 @@ class ToManyTest extends AbstractIntegrationTest {
     Relationship vehicleToManyVehiclePart2 =
         Relationship.type(Vehicle.class)
             .toMany(VehiclePartWithDifferentPropertyName.class)
-            .joinOn(new JoinCondition().add("model", "ymodel").add("year", "xyear"))
+            .joinOn(new JoinCondition("model", "ymodel").and("year", "xyear"))
             .populate("vehicleParts");
 
     List<Vehicle> list = rm.assemble(vehicleToManyVehiclePart2).getList(Vehicle.class);
@@ -132,19 +132,6 @@ class ToManyTest extends AbstractIntegrationTest {
     assertTrue(exception.getMessage().contains("joinCondition must not be null"));
   }
 
-  @Test
-  void givenEntitesWithCompositeIds_whenOneToManyWithEmptyJoinCondition_thenSuccess() {
-    Exception exception =
-        Assertions.assertThrows(
-            Exception.class,
-            () -> {
-              Relationship.type(Vehicle.class)
-                  .toMany(VehiclePart.class)
-                  .joinOn(new JoinCondition())
-                  .populate("vehicleParts");
-            });
-    assertTrue(exception.getMessage().contains("joinCondition must not be empty"));
-  }
 
   @Test
   void givenEntitesWithCompositeIds_whenOneToManyWithEmptyInvalid2ndJoinCondition_thenSuccess() {
@@ -154,7 +141,7 @@ class ToManyTest extends AbstractIntegrationTest {
             () -> {
               Relationship.type(Vehicle.class)
                   .toMany(VehiclePart.class)
-                  .joinOn(new JoinCondition().add("model", "model").add("yearx", "year"))
+                  .joinOn(new JoinCondition("model", "model").and("yearx", "year"))
                   .populate("vehicleParts");
             });
     assertTrue(exception.getMessage().contains("Invalid argument"));

@@ -52,8 +52,8 @@ public interface RelationshipFluent {
      * The properties on each list whose values should be matched to populate the toOne
      * relationship.
      *
-     * <p>See {@link JoinCondition}. It can handle composite keys. The java type of the
-     * corresponding properties have to be the same.
+     * <p>See {@link JoinCondition}. It supports composite keys. The java type of the corresponding
+     * properties have to be the same.
      *
      * @param mainPropertiesToRelatedProperties The main object properties that needs to be matched
      *     to the related Objects properties
@@ -81,8 +81,8 @@ public interface RelationshipFluent {
      * The properties on each list whose values should be matched to populate the toMany
      * relationship.
      *
-     * <p>See {@link JoinCondition}. It can handle composite keys. The java type of the
-     * corresponding properties have to be the same.
+     * <p>See {@link JoinCondition}. It supports composite keys. The java type of the corresponding
+     * properties have to be the same.
      *
      * @param mainIdPropertiesToRelatedFkProperties. The main id and corresponding related fk
      *     properties
@@ -92,7 +92,7 @@ public interface RelationshipFluent {
     Populate joinOn(JoinCondition mainIdPropertiesToRelatedFkProperties);
 
     /**
-     * @deprecated Instead use @link{#through(Class, JoinCondition, JoinCondition)} The 'through'
+     * @deprecated Instead use {@link #through(Class, JoinCondition, JoinCondition)} The 'through'
      *     information when defining a toMany relationship through an intermediate table (one side
      *     of many to many).
      * @param throughType The intermediate type
@@ -106,8 +106,8 @@ public interface RelationshipFluent {
     Populate through(Class<?> throughType, String throughFkToMainId, String throughFkToRelatedId);
 
     /**
-     * Define a toMany relationship through an intermediate class (one side of many to many) using
-     * composite keys
+     * Define a toMany relationship through an intermediate class (one side of many to many).
+     * Supports composite keys.
      *
      * @param throughType The intermediate type
      * @param mainIdPropertiesToThroughFkProperties The properties that should match between main

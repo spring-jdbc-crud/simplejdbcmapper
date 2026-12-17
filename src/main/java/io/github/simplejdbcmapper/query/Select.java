@@ -18,6 +18,8 @@ import org.springframework.util.StringUtils;
 /**
  * Creates the SQL query
  *
+ * <p>See {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class)}
+ *
  * @author Antony Joseph
  * @since 2.6.0
  */
@@ -25,6 +27,11 @@ public class Select implements QueryFluent.Query, QueryFluent.Clauses {
   private final String sqlColumns;
   private String hint = "";
 
+  /**
+   * See {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class)}
+   *
+   * @param sqlColumns The Sql columns
+   */
   public Select(String sqlColumns) {
     if (!StringUtils.hasText(sqlColumns)) {
       throw new IllegalArgumentException("sqlColumns should not be empty");

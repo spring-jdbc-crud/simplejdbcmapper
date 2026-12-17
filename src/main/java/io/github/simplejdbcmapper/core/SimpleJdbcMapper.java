@@ -213,10 +213,10 @@ public final class SimpleJdbcMapper {
    * retrieve the data from the query ResultSet.
    *
    * <pre>
-   *    {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class<?> entityType)}
-   *    {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class<?> entityType, String tableAlias)}
-   *    {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#getSqlColumns(Class<?> entityType)}
-   *    {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#getSqlColumns(Class<?> entityType, String tableAlias)}
+   *   {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#getSqlColumns(Class<?> entityType)}
+   *   {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#getSqlColumns(Class<?> entityType, String tableAlias)}
+   *   {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class<?> entityType)}
+   *   {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class<?> entityType, String tableAlias)}
    * </pre>
    *
    * <p>It will handle the cases where the column to property mappings do not follow the underscore

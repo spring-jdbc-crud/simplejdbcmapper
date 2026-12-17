@@ -30,11 +30,13 @@ import org.springframework.jdbc.support.JdbcUtils;
  * <p>Use the method {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#entityRowMapper} to get
  * an instance of EntityRowMapper.
  *
- * <p>EntityRowMapper <b>always</b> has to be used with sql constructed from either
+ * <p>EntityRowMapper <b>always</b> has to be used with sql constructed from the following:
  *
  * <pre>
- *    {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class<?> entityType)} or
- *    {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class<?> entityType, String tableAlias)}
+ *   {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#getSqlColumns(Class<?> entityType)}
+ *   {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#getSqlColumns(Class<?> entityType, String tableAlias)}
+ *   {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class<?> entityType)}
+ *   {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class<?> entityType, String tableAlias)}
  * </pre>
  *
  * EntityRowMapper expects the sql columns to be in a specific order since it uses position indexes

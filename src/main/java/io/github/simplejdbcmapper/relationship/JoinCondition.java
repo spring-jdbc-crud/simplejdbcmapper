@@ -45,8 +45,10 @@ public class JoinCondition {
   /**
    * Add a JoinCondition
    *
-   * @param leftOperand the property name of left operand that needs to be matched
-   * @param rightOperand the property name of the right operand that needs to be matched
+   * @param leftOperand the property name of left operand that needs to be matched e.g., main object
+   *     id.
+   * @param rightOperand the property name of the right operand that needs to be matched e.g.,
+   *     related object id.
    * @see #add(String, String)
    */
   public JoinCondition add(String leftOperand, String rightOperand) {

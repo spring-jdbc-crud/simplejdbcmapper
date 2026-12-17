@@ -89,8 +89,8 @@ public final class SimpleJdbcMapper {
   /**
    * finds the object by Id. Returns null if not found
    *
-   * <p>For composite ids, you have to use a java Record. For example, if a Vehicle entity
-   * has composite id of 'model' and 'year' the id argument should be something like:
+   * <p>For composite ids, you have to use a java Record. For example, if a Vehicle entity has
+   * composite id of 'model' and 'year' the id argument should be something like:
    *
    * <pre>{@code
    * //define the composite vehicle id as a java Record. The property name and type should match exactly that of the Entity id
@@ -222,8 +222,9 @@ public final class SimpleJdbcMapper {
    * <p>It will handle the cases where the column to property mappings do not follow the underscore
    * to camel case naming convention.
    *
-   * <p>This is the recommended row mapper to use when writing custom queries for single mapped objects. It
-   * has optimizations which allows it to process data from the query ResultSet in a performant way.
+   * <p>This is the recommended row mapper to use when writing custom queries for single mapped
+   * objects. It has optimizations which allows it to process data from the query ResultSet in a
+   * performant way.
    *
    * <p>Example query:
    *
@@ -281,9 +282,9 @@ public final class SimpleJdbcMapper {
   }
 
   /**
-   * Gets the sql columns for multi-entity processing. This used with the
-   * ResultSetExtractor and the sql columns <b>should not be modified</b> since the extractor uses position indexes
-   * to retrieve the data from the query ResultSet.
+   * Gets the sql columns for multi-entity processing. This used with the ResultSetExtractor and the
+   * sql columns <b>should not be modified</b> since the extractor uses position indexes to retrieve
+   * the data from the query ResultSet.
    *
    * <p>For the following multi-entity:
    *

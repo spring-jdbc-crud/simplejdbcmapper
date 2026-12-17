@@ -24,7 +24,6 @@
 		<java.version>21</java.version>
 		<maven.compiler.release>21</maven.compiler.release>
 		<sonar.exclusions>**/ci.yml</sonar.exclusions>
-		<sonar.cpd.exclusions>**/relationship/ToOne.java,**/relationship/ToMany.java</sonar.cpd.exclusions>
 	</properties>
 
 	<url>https://spring-jdbc-crud.github.io/simplejdbcmapper</url>

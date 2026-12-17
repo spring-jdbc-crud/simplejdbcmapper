@@ -61,82 +61,80 @@ class FindOperation extends AbstractCrud {
       }
 <span class="fc" id="L62">      return null;</span>
     }
-
-<span class="fc bfc" id="L65" title="All 2 branches covered.">    if (id instanceof Record compositeId) {</span>
-<span class="fc" id="L66">      return findByCompositeId(entityType, compositeId);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">    if (id instanceof Record compositeId) {</span>
+<span class="fc" id="L65">      return findByCompositeId(entityType, compositeId);</span>
     } else {
-<span class="fc" id="L68">      return findByIdInternal(entityType, id);</span>
+<span class="fc" id="L67">      return findByIdInternal(entityType, id);</span>
     }
   }
 
   private &lt;T&gt; T findByIdInternal(Class&lt;T&gt; entityType, Object id) {
-<span class="fc" id="L73">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
-<span class="fc" id="L74">    PropertyMapping idPropertyMapping = tableMapping.getIdDetail().getPropertyMappings().get(0);</span>
-<span class="fc" id="L75">    String sql = this.findByIdSqlCache.get(entityType);</span>
-<span class="fc bfc" id="L76" title="All 2 branches covered.">    if (sql == null) {</span>
-<span class="fc" id="L77">      sql =</span>
+<span class="fc" id="L72">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
+<span class="fc" id="L73">    PropertyMapping idPropertyMapping = tableMapping.getIdDetail().getPropertyMappings().get(0);</span>
+<span class="fc" id="L74">    String sql = this.findByIdSqlCache.get(entityType);</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">    if (sql == null) {</span>
+<span class="fc" id="L76">      sql =</span>
           &quot;SELECT %s FROM %s WHERE %s = ?&quot;
-<span class="fc" id="L79">              .formatted(</span>
-<span class="fc" id="L80">                  this.sjmSupport.getSqlColumns(entityType),</span>
-<span class="fc" id="L81">                  tableMapping.fullyQualifiedTableName(),</span>
-<span class="fc" id="L82">                  idPropertyMapping.getColumnName());</span>
-<span class="fc" id="L83">      this.findByIdSqlCache.put(entityType, sql);</span>
+<span class="fc" id="L78">              .formatted(</span>
+<span class="fc" id="L79">                  this.sjmSupport.getSqlColumns(entityType),</span>
+<span class="fc" id="L80">                  tableMapping.fullyQualifiedTableName(),</span>
+<span class="fc" id="L81">                  idPropertyMapping.getColumnName());</span>
+<span class="fc" id="L82">      this.findByIdSqlCache.put(entityType, sql);</span>
     }
-<span class="fc" id="L85">    T obj = null;</span>
+<span class="fc" id="L84">    T obj = null;</span>
     try {
-<span class="fc" id="L87">      obj =</span>
+<span class="fc" id="L86">      obj =</span>
           this.sjmSupport
-<span class="fc" id="L89">              .getJdbcTemplate()</span>
-<span class="fc" id="L90">              .queryForObject(</span>
+<span class="fc" id="L88">              .getJdbcTemplate()</span>
+<span class="fc" id="L89">              .queryForObject(</span>
                   sql,
-<span class="fc" id="L92">                  this.sjmSupport.entityRowMapper(entityType),</span>
-<span class="fc" id="L93">                  new SqlParameterValue(idPropertyMapping.getColumnSqlType(), getValueForId(id)));</span>
-<span class="fc" id="L94">    } catch (EmptyResultDataAccessException e) {</span>
+<span class="fc" id="L91">                  this.sjmSupport.entityRowMapper(entityType),</span>
+<span class="fc" id="L92">                  new SqlParameterValue(idPropertyMapping.getColumnSqlType(), getValueForId(id)));</span>
+<span class="fc" id="L93">    } catch (EmptyResultDataAccessException e) {</span>
       // do nothing
-<span class="fc" id="L96">    }</span>
-<span class="fc" id="L97">    return obj;</span>
+<span class="fc" id="L95">    }</span>
+<span class="fc" id="L96">    return obj;</span>
   }
 
   private &lt;T&gt; T findByCompositeId(Class&lt;T&gt; entityType, Record id) {
-<span class="fc" id="L101">    Map&lt;String, Object&gt; compositeId = recordToMap(id);</span>
-<span class="fc" id="L102">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
-<span class="fc" id="L103">    IdDetail idDetail = tableMapping.getIdDetail();</span>
-<span class="fc" id="L104">    validateCompositeId(entityType, compositeId, idDetail);</span>
-<span class="fc" id="L105">    String sql = this.findByIdSqlCache.get(entityType);</span>
-<span class="fc bfc" id="L106" title="All 2 branches covered.">    if (sql == null) {</span>
-<span class="fc" id="L107">      String whereClause = whereClauseForCompositeId(tableMapping.getIdDetail());</span>
-<span class="fc" id="L108">      sql =</span>
+<span class="fc" id="L100">    Map&lt;String, Object&gt; compositeId = recordToMap(id);</span>
+<span class="fc" id="L101">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
+<span class="fc" id="L102">    IdDetail idDetail = tableMapping.getIdDetail();</span>
+<span class="fc" id="L103">    validateCompositeId(entityType, compositeId, idDetail);</span>
+<span class="fc" id="L104">    String sql = this.findByIdSqlCache.get(entityType);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">    if (sql == null) {</span>
+<span class="fc" id="L106">      String whereClause = whereClauseForCompositeId(tableMapping.getIdDetail());</span>
+<span class="fc" id="L107">      sql =</span>
           &quot;SELECT %s FROM %s WHERE %s&quot;
-<span class="fc" id="L110">              .formatted(</span>
-<span class="fc" id="L111">                  this.sjmSupport.getSqlColumns(entityType),</span>
-<span class="fc" id="L112">                  tableMapping.fullyQualifiedTableName(),</span>
+<span class="fc" id="L109">              .formatted(</span>
+<span class="fc" id="L110">                  this.sjmSupport.getSqlColumns(entityType),</span>
+<span class="fc" id="L111">                  tableMapping.fullyQualifiedTableName(),</span>
                   whereClause);
-
-<span class="fc" id="L115">      this.findByIdSqlCache.put(entityType, sql);</span>
+<span class="fc" id="L113">      this.findByIdSqlCache.put(entityType, sql);</span>
     }
-<span class="fc" id="L117">    T obj = null;</span>
+<span class="fc" id="L115">    T obj = null;</span>
     try {
-<span class="fc" id="L119">      MapSqlParameterSource sqlParameters =</span>
-<span class="fc" id="L120">          createMapSqlParameterSourceForCompositeId(compositeId, tableMapping.getIdDetail());</span>
-<span class="fc" id="L121">      obj =</span>
+<span class="fc" id="L117">      MapSqlParameterSource sqlParameters =</span>
+<span class="fc" id="L118">          createMapSqlParameterSourceForCompositeId(compositeId, tableMapping.getIdDetail());</span>
+<span class="fc" id="L119">      obj =</span>
           this.sjmSupport
-<span class="fc" id="L123">              .getNamedParameterJdbcTemplate()</span>
-<span class="fc" id="L124">              .queryForObject(sql, sqlParameters, this.sjmSupport.entityRowMapper(entityType));</span>
+<span class="fc" id="L121">              .getNamedParameterJdbcTemplate()</span>
+<span class="fc" id="L122">              .queryForObject(sql, sqlParameters, this.sjmSupport.entityRowMapper(entityType));</span>
 
-<span class="nc" id="L126">    } catch (EmptyResultDataAccessException e) {</span>
+<span class="nc" id="L124">    } catch (EmptyResultDataAccessException e) {</span>
       // do nothing
-<span class="fc" id="L128">    }</span>
-<span class="fc" id="L129">    return obj;</span>
+<span class="fc" id="L126">    }</span>
+<span class="fc" id="L127">    return obj;</span>
   }
 
   public Map&lt;String, String&gt; getPropertyToColumnMappings(Class&lt;?&gt; entityType) {
-<span class="fc" id="L133">    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);</span>
-<span class="fc" id="L134">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
-<span class="fc" id="L135">    Map&lt;String, String&gt; map = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L136" title="All 2 branches covered.">    for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
-<span class="fc" id="L137">      map.put(propMapping.getPropertyName(), propMapping.getColumnName());</span>
-<span class="fc" id="L138">    }</span>
-<span class="fc" id="L139">    return map;</span>
+<span class="fc" id="L131">    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);</span>
+<span class="fc" id="L132">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
+<span class="fc" id="L133">    Map&lt;String, String&gt; map = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">    for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
+<span class="fc" id="L135">      map.put(propMapping.getPropertyName(), propMapping.getColumnName());</span>
+<span class="fc" id="L136">    }</span>
+<span class="fc" id="L137">    return map;</span>
   }
 
   /**
@@ -144,17 +142,17 @@ class FindOperation extends AbstractCrud {
    */
   @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   public &lt;T&gt; List&lt;T&gt; findAll(Class&lt;T&gt; entityType, SortBy... sortByArray) {
-<span class="fc" id="L147">    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);</span>
-<span class="fc" id="L148">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
-<span class="fc" id="L149">    StringBuilder sql = new StringBuilder(256);</span>
-<span class="fc" id="L150">    sql.append(SELECT)</span>
-<span class="fc" id="L151">        .append(this.sjmSupport.getSqlColumns(entityType))</span>
-<span class="fc" id="L152">        .append(FROM)</span>
-<span class="fc" id="L153">        .append(tableMapping.fullyQualifiedTableName())</span>
-<span class="fc" id="L154">        .append(orderByClause(entityType, sortByArray, tableMapping));</span>
-<span class="fc" id="L155">    return this.sjmSupport</span>
-<span class="fc" id="L156">        .getJdbcTemplate()</span>
-<span class="fc" id="L157">        .query(sql.toString(), this.sjmSupport.entityRowMapper(entityType));</span>
+<span class="fc" id="L145">    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);</span>
+<span class="fc" id="L146">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
+<span class="fc" id="L147">    StringBuilder sql = new StringBuilder(256);</span>
+<span class="fc" id="L148">    sql.append(SELECT)</span>
+<span class="fc" id="L149">        .append(this.sjmSupport.getSqlColumns(entityType))</span>
+<span class="fc" id="L150">        .append(FROM)</span>
+<span class="fc" id="L151">        .append(tableMapping.fullyQualifiedTableName())</span>
+<span class="fc" id="L152">        .append(orderByClause(entityType, sortByArray, tableMapping));</span>
+<span class="fc" id="L153">    return this.sjmSupport</span>
+<span class="fc" id="L154">        .getJdbcTemplate()</span>
+<span class="fc" id="L155">        .query(sql.toString(), this.sjmSupport.entityRowMapper(entityType));</span>
   }
 
   /**
@@ -163,37 +161,37 @@ class FindOperation extends AbstractCrud {
   @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   public &lt;T&gt; List&lt;T&gt; findByPropertyValue(
       Class&lt;T&gt; entityType, String propertyName, Object propertyValue, SortBy... sortByArray) {
-<span class="fc" id="L166">    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);</span>
-<span class="fc" id="L167">    Assert.notNull(propertyName, &quot;propertyName must not be null&quot;);</span>
-<span class="fc" id="L168">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
-<span class="fc" id="L169">    PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
-<span class="fc bfc" id="L170" title="All 2 branches covered.">    if (propMapping == null) {</span>
-<span class="fc" id="L171">      throw new MapperException(</span>
-<span class="fc" id="L172">          entityType.getSimpleName() + &quot;.&quot; + propertyName + &quot; does not have a mapping.&quot;);</span>
+<span class="fc" id="L164">    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);</span>
+<span class="fc" id="L165">    Assert.notNull(propertyName, &quot;propertyName must not be null&quot;);</span>
+<span class="fc" id="L166">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
+<span class="fc" id="L167">    PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">    if (propMapping == null) {</span>
+<span class="fc" id="L169">      throw new MapperException(</span>
+<span class="fc" id="L170">          entityType.getSimpleName() + &quot;.&quot; + propertyName + &quot; does not have a mapping.&quot;);</span>
     }
-<span class="fc" id="L174">    StringBuilder sql = new StringBuilder(256);</span>
-<span class="fc" id="L175">    sql.append(SELECT)</span>
-<span class="fc" id="L176">        .append(this.sjmSupport.getSqlColumns(entityType))</span>
-<span class="fc" id="L177">        .append(FROM)</span>
-<span class="fc" id="L178">        .append(tableMapping.fullyQualifiedTableName())</span>
-<span class="fc" id="L179">        .append(WHERE);</span>
-<span class="fc bfc" id="L180" title="All 2 branches covered.">    if (propertyValue == null) {</span>
-<span class="fc" id="L181">      sql.append(propMapping.getColumnName()).append(IS_NULL);</span>
+<span class="fc" id="L172">    StringBuilder sql = new StringBuilder(256);</span>
+<span class="fc" id="L173">    sql.append(SELECT)</span>
+<span class="fc" id="L174">        .append(this.sjmSupport.getSqlColumns(entityType))</span>
+<span class="fc" id="L175">        .append(FROM)</span>
+<span class="fc" id="L176">        .append(tableMapping.fullyQualifiedTableName())</span>
+<span class="fc" id="L177">        .append(WHERE);</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">    if (propertyValue == null) {</span>
+<span class="fc" id="L179">      sql.append(propMapping.getColumnName()).append(IS_NULL);</span>
     } else {
-<span class="fc" id="L183">      sql.append(propMapping.getColumnName()).append(&quot; = ?&quot;);</span>
+<span class="fc" id="L181">      sql.append(propMapping.getColumnName()).append(&quot; = ?&quot;);</span>
     }
-<span class="fc" id="L185">    sql.append(orderByClause(entityType, sortByArray, tableMapping));</span>
-<span class="fc bfc" id="L186" title="All 2 branches covered.">    if (propertyValue == null) {</span>
-<span class="fc" id="L187">      return this.sjmSupport</span>
-<span class="fc" id="L188">          .getJdbcTemplate()</span>
-<span class="fc" id="L189">          .query(sql.toString(), this.sjmSupport.entityRowMapper(entityType));</span>
+<span class="fc" id="L183">    sql.append(orderByClause(entityType, sortByArray, tableMapping));</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">    if (propertyValue == null) {</span>
+<span class="fc" id="L185">      return this.sjmSupport</span>
+<span class="fc" id="L186">          .getJdbcTemplate()</span>
+<span class="fc" id="L187">          .query(sql.toString(), this.sjmSupport.entityRowMapper(entityType));</span>
     } else {
-<span class="fc" id="L191">      return this.sjmSupport</span>
-<span class="fc" id="L192">          .getJdbcTemplate()</span>
-<span class="fc" id="L193">          .query(</span>
-<span class="fc" id="L194">              sql.toString(),</span>
-<span class="fc" id="L195">              this.sjmSupport.entityRowMapper(entityType),</span>
-<span class="fc" id="L196">              new SqlParameterValue(propMapping.getColumnSqlType(), getValueForId(propertyValue)));</span>
+<span class="fc" id="L189">      return this.sjmSupport</span>
+<span class="fc" id="L190">          .getJdbcTemplate()</span>
+<span class="fc" id="L191">          .query(</span>
+<span class="fc" id="L192">              sql.toString(),</span>
+<span class="fc" id="L193">              this.sjmSupport.entityRowMapper(entityType),</span>
+<span class="fc" id="L194">              new SqlParameterValue(propMapping.getColumnSqlType(), getValueForId(propertyValue)));</span>
     }
   }
 
@@ -206,46 +204,46 @@ class FindOperation extends AbstractCrud {
       String propertyName,
       Collection&lt;U&gt; propertyValues,
       SortBy... sortByArray) {
-<span class="fc" id="L209">    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);</span>
-<span class="fc" id="L210">    Assert.notNull(propertyName, &quot;propertyName must not be null&quot;);</span>
-<span class="fc" id="L211">    Assert.notNull(propertyValues, &quot;propertyValues must not be null&quot;);</span>
-<span class="fc" id="L212">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
-<span class="fc" id="L213">    PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
-<span class="fc bfc" id="L214" title="All 2 branches covered.">    if (propMapping == null) {</span>
-<span class="fc" id="L215">      throw new MapperException(</span>
-<span class="fc" id="L216">          entityType.getSimpleName() + &quot;.&quot; + propertyName + &quot; does not have a mapping.&quot;);</span>
+<span class="fc" id="L207">    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);</span>
+<span class="fc" id="L208">    Assert.notNull(propertyName, &quot;propertyName must not be null&quot;);</span>
+<span class="fc" id="L209">    Assert.notNull(propertyValues, &quot;propertyValues must not be null&quot;);</span>
+<span class="fc" id="L210">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
+<span class="fc" id="L211">    PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">    if (propMapping == null) {</span>
+<span class="fc" id="L213">      throw new MapperException(</span>
+<span class="fc" id="L214">          entityType.getSimpleName() + &quot;.&quot; + propertyName + &quot; does not have a mapping.&quot;);</span>
     }
-<span class="fc bfc" id="L218" title="All 2 branches covered.">    if (ObjectUtils.isEmpty(propertyValues)) {</span>
-<span class="fc" id="L219">      return new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">    if (ObjectUtils.isEmpty(propertyValues)) {</span>
+<span class="fc" id="L217">      return new ArrayList&lt;&gt;();</span>
     }
-<span class="fc" id="L221">    Set&lt;U&gt; localPropertyValues = new LinkedHashSet&lt;&gt;(propertyValues);</span>
-<span class="fc" id="L222">    boolean hasNullInSet = localPropertyValues.remove(null); // need to handle nulls in the set.</span>
-<span class="fc" id="L223">    StringBuilder sql = new StringBuilder(256);</span>
-<span class="fc" id="L224">    sql.append(SELECT)</span>
-<span class="fc" id="L225">        .append(this.sjmSupport.getSqlColumns(entityType))</span>
-<span class="fc" id="L226">        .append(FROM)</span>
-<span class="fc" id="L227">        .append(tableMapping.fullyQualifiedTableName())</span>
-<span class="fc" id="L228">        .append(WHERE);</span>
-<span class="fc bfc" id="L229" title="All 2 branches covered.">    if (ObjectUtils.isEmpty(localPropertyValues)) {</span>
-<span class="fc" id="L230">      sql.append(propMapping.getColumnName()).append(IS_NULL);</span>
+<span class="fc" id="L219">    Set&lt;U&gt; localPropertyValues = new LinkedHashSet&lt;&gt;(propertyValues);</span>
+<span class="fc" id="L220">    boolean hasNullInSet = localPropertyValues.remove(null); // need to handle nulls in the set.</span>
+<span class="fc" id="L221">    StringBuilder sql = new StringBuilder(256);</span>
+<span class="fc" id="L222">    sql.append(SELECT)</span>
+<span class="fc" id="L223">        .append(this.sjmSupport.getSqlColumns(entityType))</span>
+<span class="fc" id="L224">        .append(FROM)</span>
+<span class="fc" id="L225">        .append(tableMapping.fullyQualifiedTableName())</span>
+<span class="fc" id="L226">        .append(WHERE);</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">    if (ObjectUtils.isEmpty(localPropertyValues)) {</span>
+<span class="fc" id="L228">      sql.append(propMapping.getColumnName()).append(IS_NULL);</span>
     } else {
-<span class="fc" id="L232">      sql.append(propMapping.getColumnName()).append(&quot; IN (:propertyValues)&quot;);</span>
-<span class="fc bfc" id="L233" title="All 2 branches covered.">      if (hasNullInSet) {</span>
-<span class="fc" id="L234">        sql.append(&quot; OR &quot;).append(propMapping.getColumnName()).append(IS_NULL);</span>
+<span class="fc" id="L230">      sql.append(propMapping.getColumnName()).append(&quot; IN (:propertyValues)&quot;);</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">      if (hasNullInSet) {</span>
+<span class="fc" id="L232">        sql.append(&quot; OR &quot;).append(propMapping.getColumnName()).append(IS_NULL);</span>
       }
     }
-<span class="fc" id="L237">    sql.append(orderByClause(entityType, sortByArray, tableMapping));</span>
-<span class="fc bfc" id="L238" title="All 2 branches covered.">    if (ObjectUtils.isEmpty(localPropertyValues)) {</span>
-<span class="fc" id="L239">      return this.sjmSupport</span>
-<span class="fc" id="L240">          .getJdbcTemplate()</span>
-<span class="fc" id="L241">          .query(sql.toString(), this.sjmSupport.entityRowMapper(entityType));</span>
+<span class="fc" id="L235">    sql.append(orderByClause(entityType, sortByArray, tableMapping));</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">    if (ObjectUtils.isEmpty(localPropertyValues)) {</span>
+<span class="fc" id="L237">      return this.sjmSupport</span>
+<span class="fc" id="L238">          .getJdbcTemplate()</span>
+<span class="fc" id="L239">          .query(sql.toString(), this.sjmSupport.entityRowMapper(entityType));</span>
     } else {
-<span class="fc" id="L243">      Set&lt;?&gt; values = getValues(localPropertyValues);</span>
-<span class="fc" id="L244">      MapSqlParameterSource param = new MapSqlParameterSource();</span>
-<span class="fc" id="L245">      param.addValue(&quot;propertyValues&quot;, values, propMapping.getColumnSqlType());</span>
-<span class="fc" id="L246">      return this.sjmSupport</span>
-<span class="fc" id="L247">          .getNamedParameterJdbcTemplate()</span>
-<span class="fc" id="L248">          .query(sql.toString(), param, this.sjmSupport.entityRowMapper(entityType));</span>
+<span class="fc" id="L241">      Set&lt;?&gt; values = getValues(localPropertyValues);</span>
+<span class="fc" id="L242">      MapSqlParameterSource param = new MapSqlParameterSource();</span>
+<span class="fc" id="L243">      param.addValue(&quot;propertyValues&quot;, values, propMapping.getColumnSqlType());</span>
+<span class="fc" id="L244">      return this.sjmSupport</span>
+<span class="fc" id="L245">          .getNamedParameterJdbcTemplate()</span>
+<span class="fc" id="L246">          .query(sql.toString(), param, this.sjmSupport.entityRowMapper(entityType));</span>
     }
   }
 
@@ -254,18 +252,18 @@ class FindOperation extends AbstractCrud {
    */
   @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   public String getBeanFriendlySqlColumns(Class&lt;?&gt; entityType) {
-<span class="fc" id="L257">    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);</span>
-<span class="fc" id="L258">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
-<span class="fc" id="L259">    StringJoiner sj = new StringJoiner(&quot;, &quot;, &quot; &quot;, &quot; &quot;);</span>
-<span class="fc bfc" id="L260" title="All 2 branches covered.">    for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
-<span class="fc" id="L261">      String underscorePropertyName = InternalUtils.toUnderscoreName(propMapping.getPropertyName());</span>
-<span class="fc bfc" id="L262" title="All 2 branches covered.">      if (underscorePropertyName.equals(propMapping.getColumnName())) {</span>
-<span class="fc" id="L263">        sj.add(propMapping.getColumnName());</span>
+<span class="fc" id="L255">    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);</span>
+<span class="fc" id="L256">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
+<span class="fc" id="L257">    StringJoiner sj = new StringJoiner(&quot;, &quot;, &quot; &quot;, &quot; &quot;);</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">    for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
+<span class="fc" id="L259">      String underscorePropertyName = InternalUtils.toUnderscoreName(propMapping.getPropertyName());</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">      if (underscorePropertyName.equals(propMapping.getColumnName())) {</span>
+<span class="fc" id="L261">        sj.add(propMapping.getColumnName());</span>
       } else {
-<span class="fc" id="L265">        sj.add(propMapping.getColumnName() + &quot; AS &quot; + underscorePropertyName);</span>
+<span class="fc" id="L263">        sj.add(propMapping.getColumnName() + &quot; AS &quot; + underscorePropertyName);</span>
       }
-<span class="fc" id="L267">    }</span>
-<span class="fc" id="L268">    return sj.toString();</span>
+<span class="fc" id="L265">    }</span>
+<span class="fc" id="L266">    return sj.toString();</span>
   }
 
   /**
@@ -273,20 +271,20 @@ class FindOperation extends AbstractCrud {
    */
   @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   public String getBeanFriendlySqlColumns(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="fc" id="L276">    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);</span>
-<span class="fc" id="L277">    InternalUtils.validateTableAlias(tableAlias);</span>
-<span class="fc" id="L278">    String tablePrefix = tableAlias + &quot;.&quot;;</span>
-<span class="fc" id="L279">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
-<span class="fc" id="L280">    StringJoiner sj = new StringJoiner(&quot;, &quot;, &quot; &quot;, &quot; &quot;);</span>
-<span class="fc bfc" id="L281" title="All 2 branches covered.">    for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
-<span class="fc" id="L282">      String underscorePropertyName = InternalUtils.toUnderscoreName(propMapping.getPropertyName());</span>
-<span class="fc bfc" id="L283" title="All 2 branches covered.">      if (underscorePropertyName.equals(propMapping.getColumnName())) {</span>
-<span class="fc" id="L284">        sj.add(tablePrefix + propMapping.getColumnName());</span>
+<span class="fc" id="L274">    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);</span>
+<span class="fc" id="L275">    InternalUtils.validateTableAlias(tableAlias);</span>
+<span class="fc" id="L276">    String tablePrefix = tableAlias + &quot;.&quot;;</span>
+<span class="fc" id="L277">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
+<span class="fc" id="L278">    StringJoiner sj = new StringJoiner(&quot;, &quot;, &quot; &quot;, &quot; &quot;);</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">    for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
+<span class="fc" id="L280">      String underscorePropertyName = InternalUtils.toUnderscoreName(propMapping.getPropertyName());</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">      if (underscorePropertyName.equals(propMapping.getColumnName())) {</span>
+<span class="fc" id="L282">        sj.add(tablePrefix + propMapping.getColumnName());</span>
       } else {
-<span class="fc" id="L286">        sj.add(tablePrefix + propMapping.getColumnName() + &quot; AS &quot; + underscorePropertyName);</span>
+<span class="fc" id="L284">        sj.add(tablePrefix + propMapping.getColumnName() + &quot; AS &quot; + underscorePropertyName);</span>
       }
-<span class="fc" id="L288">    }</span>
-<span class="fc" id="L289">    return sj.toString();</span>
+<span class="fc" id="L286">    }</span>
+<span class="fc" id="L287">    return sj.toString();</span>
   }
 
   /**
@@ -295,28 +293,28 @@ class FindOperation extends AbstractCrud {
   @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   private String orderByClause(
       Class&lt;?&gt; entityType, SortBy[] sortByArray, TableMapping tableMapping) {
-<span class="fc bfc" id="L298" title="All 2 branches covered.">    if (sortByArray.length &gt; 0) {</span>
-<span class="fc" id="L299">      StringBuilder clause = new StringBuilder(64);</span>
-<span class="fc" id="L300">      clause.append(&quot; ORDER BY &quot;);</span>
-<span class="fc" id="L301">      int cnt = 0;</span>
-<span class="fc bfc" id="L302" title="All 2 branches covered.">      for (SortBy sortBy : sortByArray) {</span>
-<span class="fc" id="L303">        PropertyMapping propMapping =</span>
-<span class="fc" id="L304">            tableMapping.getPropertyMappingByPropertyName(sortBy.getPropertyName());</span>
-<span class="fc bfc" id="L305" title="All 2 branches covered.">        if (propMapping == null) {</span>
-<span class="fc" id="L306">          throw new IllegalArgumentException(</span>
-<span class="fc" id="L307">              sortBy.getPropertyName()</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">    if (sortByArray.length &gt; 0) {</span>
+<span class="fc" id="L297">      StringBuilder clause = new StringBuilder(64);</span>
+<span class="fc" id="L298">      clause.append(&quot; ORDER BY &quot;);</span>
+<span class="fc" id="L299">      int cnt = 0;</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">      for (SortBy sortBy : sortByArray) {</span>
+<span class="fc" id="L301">        PropertyMapping propMapping =</span>
+<span class="fc" id="L302">            tableMapping.getPropertyMappingByPropertyName(sortBy.getPropertyName());</span>
+<span class="fc bfc" id="L303" title="All 2 branches covered.">        if (propMapping == null) {</span>
+<span class="fc" id="L304">          throw new IllegalArgumentException(</span>
+<span class="fc" id="L305">              sortBy.getPropertyName()</span>
                   + &quot; is not a mapped property for class &quot;
-<span class="fc" id="L309">                  + entityType.getName());</span>
+<span class="fc" id="L307">                  + entityType.getName());</span>
         }
-<span class="fc bfc" id="L311" title="All 2 branches covered.">        if (cnt &gt; 0) {</span>
-<span class="fc" id="L312">          clause.append(&quot;, &quot;);</span>
+<span class="fc bfc" id="L309" title="All 2 branches covered.">        if (cnt &gt; 0) {</span>
+<span class="fc" id="L310">          clause.append(&quot;, &quot;);</span>
         }
-<span class="fc" id="L314">        clause.append(propMapping.getColumnName()).append(&quot; &quot;).append(sortBy.getDirection());</span>
-<span class="fc" id="L315">        cnt++;</span>
+<span class="fc" id="L312">        clause.append(propMapping.getColumnName()).append(&quot; &quot;).append(sortBy.getDirection());</span>
+<span class="fc" id="L313">        cnt++;</span>
       }
-<span class="fc" id="L317">      return clause.toString();</span>
+<span class="fc" id="L315">      return clause.toString();</span>
     } else {
-<span class="fc" id="L319">      return &quot;&quot;;</span>
+<span class="fc" id="L317">      return &quot;&quot;;</span>
     }
   }
 
@@ -326,15 +324,15 @@ class FindOperation extends AbstractCrud {
   @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   private Set&lt;?&gt; getValues(Set&lt;?&gt; set) {
     // method gets called only if there are values in the set that are not null
-<span class="fc" id="L329">    Object obj = set.iterator().next();</span>
-<span class="pc bpc" id="L330" title="1 of 4 branches missed.">    if (obj != null &amp;&amp; obj.getClass().isEnum()) {</span>
-<span class="fc" id="L331">      Set&lt;String&gt; values = new LinkedHashSet&lt;&gt;();</span>
-<span class="fc bfc" id="L332" title="All 2 branches covered.">      for (Object val : set) {</span>
-<span class="fc" id="L333">        values.add(((Enum&lt;?&gt;) val).name());</span>
-<span class="fc" id="L334">      }</span>
-<span class="fc" id="L335">      return values;</span>
+<span class="fc" id="L327">    Object obj = set.iterator().next();</span>
+<span class="pc bpc" id="L328" title="1 of 4 branches missed.">    if (obj != null &amp;&amp; obj.getClass().isEnum()) {</span>
+<span class="fc" id="L329">      Set&lt;String&gt; values = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">      for (Object val : set) {</span>
+<span class="fc" id="L331">        values.add(((Enum&lt;?&gt;) val).name());</span>
+<span class="fc" id="L332">      }</span>
+<span class="fc" id="L333">      return values;</span>
     }
-<span class="fc" id="L337">    return set;</span>
+<span class="fc" id="L335">    return set;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main bf65f21298901abcbce8e10732c67688ee95b7e9 2026-12-17T04:01:17</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 300d29b0993e2532f1aa5c3cf6eedd9fa91a626b 2026-12-17T18:06:09</div></body></html>

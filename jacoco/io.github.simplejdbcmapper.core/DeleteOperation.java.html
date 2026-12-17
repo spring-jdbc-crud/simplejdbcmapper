@@ -111,19 +111,18 @@ class DeleteOperation extends AbstractCrud {
 <span class="fc" id="L111">      String whereClause = whereClauseForCompositeId(tableMapping.getIdDetail());</span>
 <span class="fc" id="L112">      sql =</span>
 <span class="fc" id="L113">          &quot;DELETE FROM %s WHERE %s&quot;.formatted(tableMapping.fullyQualifiedTableName(), whereClause);</span>
-
-<span class="fc" id="L115">      this.deleteSqlCache.put(entityType, sql);</span>
+<span class="fc" id="L114">      this.deleteSqlCache.put(entityType, sql);</span>
     }
-<span class="fc" id="L117">    MapSqlParameterSource sqlParameters =</span>
-<span class="fc" id="L118">        createMapSqlParameterSourceForCompositeId(compositeId, tableMapping.getIdDetail());</span>
-<span class="fc" id="L119">    int cnt = this.sjmSupport.getNamedParameterJdbcTemplate().update(sql, sqlParameters);</span>
-<span class="pc bpc" id="L120" title="1 of 2 branches missed.">    if (cnt &gt; 1) {</span>
-<span class="nc" id="L121">      throw new TooManyRowsAffectedException(</span>
+<span class="fc" id="L116">    MapSqlParameterSource sqlParameters =</span>
+<span class="fc" id="L117">        createMapSqlParameterSourceForCompositeId(compositeId, tableMapping.getIdDetail());</span>
+<span class="fc" id="L118">    int cnt = this.sjmSupport.getNamedParameterJdbcTemplate().update(sql, sqlParameters);</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">    if (cnt &gt; 1) {</span>
+<span class="nc" id="L120">      throw new TooManyRowsAffectedException(</span>
           cnt
               + &quot; rows affected. Could be the primary key @Id configuration is wrong corresponding to the database primary key.&quot;
               + &quot; If this occured outside a transaction then the records may have already deleted and committed.&quot;);
     }
-<span class="fc" id="L126">    return cnt;</span>
+<span class="fc" id="L125">    return cnt;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main bf65f21298901abcbce8e10732c67688ee95b7e9 2026-12-17T04:01:17</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 300d29b0993e2532f1aa5c3cf6eedd9fa91a626b 2026-12-17T18:06:09</div></body></html>

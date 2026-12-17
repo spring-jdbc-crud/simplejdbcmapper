@@ -32,7 +32,7 @@ class ToMany extends AbstractRelationship {
   private final Class&lt;?&gt; mainType;
   private final Class&lt;?&gt; relatedType;
   private Method mainObjPropertyToPopulateWriteMethod;
-  private JoinCondition joinCondition;
+  private JoinProperties joinProperties;
 
 <span class="fc" id="L37">  ToMany(Class&lt;?&gt; mainType, Class&lt;?&gt; relatedType) {</span>
 <span class="fc" id="L38">    Assert.notNull(mainType, &quot;mainType must not be null&quot;);</span>
@@ -44,12 +44,12 @@ class ToMany extends AbstractRelationship {
   void joinOn(String mainObjIdProperty, String relatedObjFkProperty) {
 <span class="fc" id="L45">    Assert.notNull(mainObjIdProperty, &quot;mainObjIdProperty must not be null&quot;);</span>
 <span class="fc" id="L46">    Assert.notNull(relatedObjFkProperty, &quot;relatedObjFkProperty must not be null&quot;);</span>
-<span class="fc" id="L47">    joinOn(new JoinCondition(mainObjIdProperty, relatedObjFkProperty));</span>
+<span class="fc" id="L47">    joinOn(new JoinProperties(mainObjIdProperty, relatedObjFkProperty));</span>
 <span class="fc" id="L48">  }</span>
 
-  void joinOn(JoinCondition joinCondition) {
-<span class="fc" id="L51">    validateJoinCondition(this.mainType, this.relatedType, joinCondition);</span>
-<span class="fc" id="L52">    this.joinCondition = joinCondition;</span>
+  void joinOn(JoinProperties joinProperties) {
+<span class="fc" id="L51">    validateJoinProperties(this.mainType, this.relatedType, joinProperties);</span>
+<span class="fc" id="L52">    this.joinProperties = joinProperties;</span>
 <span class="fc" id="L53">  }</span>
 
   void populate(String mainObjPropertyToPopulate) {
@@ -64,7 +64,7 @@ class ToMany extends AbstractRelationship {
     }
     try {
 <span class="fc" id="L66">      Map&lt;Object, List&lt;U&gt;&gt; relatedObjsToFk = mapRelatedObjsToFk(relatedObjList);</span>
-<span class="fc" id="L67">      JoinKey mainIdJoinKey = getJoinKey(this.mainType, this.joinCondition.getValues().keySet());</span>
+<span class="fc" id="L67">      JoinKey mainIdJoinKey = getJoinKey(this.mainType, this.joinProperties.getValues().keySet());</span>
 <span class="fc bfc" id="L68" title="All 2 branches covered.">      for (T mainObj : mainObjList) {</span>
 <span class="fc bfc" id="L69" title="All 2 branches covered.">        if (mainObj != null) {</span>
 <span class="fc" id="L70">          Object mainIdVal = getJoinKeyValue(mainObj, mainIdJoinKey);</span>
@@ -96,9 +96,9 @@ class ToMany extends AbstractRelationship {
 
   private &lt;U&gt; Map&lt;Object, List&lt;U&gt;&gt; mapRelatedObjsToFk(List&lt;U&gt; relatedObjList)
       throws IllegalAccessException, InvocationTargetException {
-    // using rightOperand of joinCondition
+    // using rightOperand of JoinProperties
 <span class="fc" id="L100">    JoinKey relatedFkJoinKey =</span>
-<span class="fc" id="L101">        getJoinKey(this.relatedType, this.joinCondition.getValues().values());</span>
+<span class="fc" id="L101">        getJoinKey(this.relatedType, this.joinProperties.getValues().values());</span>
     // relatedObjFk - List of relatedObj
 <span class="fc" id="L103">    Map&lt;Object, List&lt;U&gt;&gt; relatedObjsByFk = new HashMap&lt;&gt;();</span>
 <span class="fc bfc" id="L104" title="All 2 branches covered.">    for (U relatedObj : relatedObjList) {</span>
@@ -119,4 +119,4 @@ class ToMany extends AbstractRelationship {
 <span class="fc" id="L119">    return relatedObjsByFk;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main bf65f21298901abcbce8e10732c67688ee95b7e9 2026-12-17T04:01:17</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 300d29b0993e2532f1aa5c3cf6eedd9fa91a626b 2026-12-17T18:06:09</div></body></html>

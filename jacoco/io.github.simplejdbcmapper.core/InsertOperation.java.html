@@ -71,8 +71,8 @@ class InsertOperation extends AbstractCrud {
 
   private void setMultipleGeneratedKeyValuesOnObj(
       EntityWrapper ew, KeyHolder kh, IdDetail idDetail) {
-    // Some jdbc drivers like sqlserver do not support multiple keys. They throw an exception that
-    // bubbles up.
+    // Some jdbc drivers like sqlserver do not support multiple generated keys. They throw an
+    // exception that bubbles up.
 <span class="fc bfc" id="L76" title="All 2 branches covered.">    for (Map.Entry&lt;String, Object&gt; entry : kh.getKeys().entrySet()) {</span>
       // mysql jdbc driver does not support multiple generated keys and sends back
       // &quot;GENERATED_KEY&quot; for generated key column name and but does not throw an exception.
@@ -177,4 +177,4 @@ class InsertOperation extends AbstractCrud {
 <span class="fc" id="L177">    return simpleJdbcInsert;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main bf65f21298901abcbce8e10732c67688ee95b7e9 2026-12-17T04:01:17</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 300d29b0993e2532f1aa5c3cf6eedd9fa91a626b 2026-12-17T18:06:09</div></body></html>

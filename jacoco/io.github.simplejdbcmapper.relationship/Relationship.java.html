@@ -169,11 +169,11 @@ public class Relationship {
     }
 
     @Override
-    public Populate joinOn(JoinCondition joinCondition) {
+    public Populate joinOn(JoinProperties joinProperties) {
 <span class="fc bfc" id="L173" title="All 2 branches covered.">      if (this.relationshipType.equals(TO_ONE)) {</span>
-<span class="fc" id="L174">        this.toOne.joinOn(joinCondition);</span>
+<span class="fc" id="L174">        this.toOne.joinOn(joinProperties);</span>
 <span class="pc bpc" id="L175" title="1 of 2 branches missed.">      } else if (this.relationshipType.equals(TO_MANY)) {</span>
-<span class="fc" id="L176">        this.toMany.joinOn(joinCondition);</span>
+<span class="fc" id="L176">        this.toMany.joinOn(joinProperties);</span>
       }
 <span class="fc" id="L178">      return this;</span>
     }
@@ -181,8 +181,8 @@ public class Relationship {
     @Override
     public RelationshipFluent.Populate through(
         Class&lt;?&gt; throughType,
-        JoinCondition mainIdPropertiesToThroughFkProperties,
-        JoinCondition relatedIdPropertiesToThroughFkProperties) {
+        JoinProperties mainIdPropertiesToThroughFkProperties,
+        JoinProperties relatedIdPropertiesToThroughFkProperties) {
 <span class="fc" id="L186">      this.toMany = null;</span>
 <span class="fc" id="L187">      this.throughType = throughType;</span>
 <span class="fc" id="L188">      this.relationshipType = TO_MANY_THROUGH;</span>
@@ -210,4 +210,4 @@ public class Relationship {
     }
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main bf65f21298901abcbce8e10732c67688ee95b7e9 2026-12-17T04:01:17</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 300d29b0993e2532f1aa5c3cf6eedd9fa91a626b 2026-12-17T18:06:09</div></body></html>

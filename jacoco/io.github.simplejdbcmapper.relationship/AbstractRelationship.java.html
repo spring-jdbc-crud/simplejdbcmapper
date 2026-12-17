@@ -57,13 +57,13 @@ import org.springframework.util.StringUtils;
     }
   }
 
-  void validateJoinCondition(
-      Class&lt;?&gt; leftOperandType, Class&lt;?&gt; rightOperandType, JoinCondition joinCondition) {
-<span class="fc" id="L62">    Assert.notNull(joinCondition, &quot;joinCondition must not be null&quot;);</span>
-<span class="fc bfc" id="L63" title="All 2 branches covered.">    if (!joinCondition.hasValues()) {</span>
-<span class="fc" id="L64">      throw new IllegalArgumentException(&quot;joinCondition must not be empty&quot;);</span>
+  void validateJoinProperties(
+      Class&lt;?&gt; leftOperandType, Class&lt;?&gt; rightOperandType, JoinProperties joinProperties) {
+<span class="fc" id="L62">    Assert.notNull(joinProperties, &quot;joinProperties must not be null&quot;);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">    if (!joinProperties.hasValues()) {</span>
+<span class="nc" id="L64">      throw new IllegalArgumentException(&quot;joinProperties must not be empty&quot;);</span>
     }
-<span class="fc bfc" id="L66" title="All 2 branches covered.">    for (Map.Entry&lt;String, String&gt; entry : joinCondition.getValues().entrySet()) {</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">    for (Map.Entry&lt;String, String&gt; entry : joinProperties.getValues().entrySet()) {</span>
 <span class="fc" id="L67">      Class&lt;?&gt; leftOperandPropertyType = getPropertyType(leftOperandType, entry.getKey());</span>
 <span class="fc" id="L68">      Class&lt;?&gt; rightOperandPropertyType = getPropertyType(rightOperandType, entry.getValue());</span>
 <span class="fc bfc" id="L69" title="All 2 branches covered.">      if (leftOperandPropertyType != rightOperandPropertyType) {</span>
@@ -110,4 +110,4 @@ import org.springframework.util.StringUtils;
 
 <span class="fc" id="L111">  record JoinPropertyGetter(String propertyName, Method readMethod) {}</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main bf65f21298901abcbce8e10732c67688ee95b7e9 2026-12-17T04:01:17</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 300d29b0993e2532f1aa5c3cf6eedd9fa91a626b 2026-12-17T18:06:09</div></body></html>

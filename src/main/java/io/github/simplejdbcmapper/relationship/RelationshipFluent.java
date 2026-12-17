@@ -37,26 +37,23 @@ public interface RelationshipFluent {
   /** The toOne interface. */
   interface ToOne {
     /**
-     * The properties on the two lists whose values should be matched to populate the toOne
+     * The property of each entity whose values need to be matched to populate the toOne
      * relationship. <b>The java type of both the properties have to be exactly the same.</b>
      *
-     * <p>For example one should not be Long and the other an Integer.
-     *
-     * @param mainProperty The main object property for matching
-     * @param relatedProperty The related object property for matching
+     * @param mainProperty The main object property name whose value needs to be matched
+     * @param relatedProperty The related object property name whose value needs to be matched
      * @return Populate
      */
     Populate joinOn(String mainProperty, String relatedProperty);
 
     /**
-     * The properties on each list whose values should be matched to populate the toOne
-     * relationship.
+     * The properties of each entity whose values need to be matched to populate the toOne
+     * relationship. The java type of the corresponding properties have to be the same.
      *
-     * <p>See {@link JoinCondition}. It supports composite keys. The java type of the corresponding
-     * properties have to be the same.
+     * <p>See {@link JoinCondition}. It supports composite keys.
      *
-     * @param mainPropertiesToRelatedProperties The main object properties that needs to be matched
-     *     to the related Objects properties
+     * @param mainPropertiesToRelatedProperties The main object property names and the corresponding
+     *     related object property names whose values need to be matched.
      * @return Populate
      * @since 2.7.0
      */
@@ -66,26 +63,23 @@ public interface RelationshipFluent {
   /** The toMany interface. */
   interface ToMany {
     /**
-     * The properties on each list whose values should be matched to populate the toMany
-     * relationship.
+     * The property of each entity whose values need be matched to populate the toMany relationship.
+     * The java type of both the properties have to be exactly the same.
      *
-     * <p><b>The java type of both the properties have to be exactly the same.</b>
-     *
-     * @param mainIdProperty The main object id
-     * @param relatedFkProperty The related object foreign key used for matching
+     * @param mainIdProperty The main object id property name whose value needs to be matched
+     * @param relatedFkProperty The related object property name whose value needs to be matched
      * @return Populate
      */
     Populate joinOn(String mainIdProperty, String relatedFkProperty);
 
     /**
-     * The properties on each list whose values should be matched to populate the toMany
-     * relationship.
+     * The properties on each entity whose values should be matched to populate the toMany
+     * relationship.The java type of the corresponding properties have to be the same.
      *
-     * <p>See {@link JoinCondition}. It supports composite keys. The java type of the corresponding
-     * properties have to be the same.
+     * <p>See {@link JoinCondition}. It supports composite keys.
      *
-     * @param mainIdPropertiesToRelatedFkProperties. The main id and corresponding related fk
-     *     properties
+     * @param mainIdPropertiesToRelatedFkProperties. The main object id property names and the
+     *     corresponding related objects foreign key property names whose values need to be matched.
      * @return Populate
      * @since 2.7.0
      */
@@ -106,14 +100,16 @@ public interface RelationshipFluent {
     Populate through(Class<?> throughType, String throughFkToMainId, String throughFkToRelatedId);
 
     /**
-     * Define a toMany relationship through an intermediate class (one side of many to many).
-     * Supports composite keys.
+     * Define a toMany relationship through an intermediate class (one side of many to many
+     * relationship). Supports composite keys.
      *
-     * @param throughType The intermediate type
-     * @param mainIdPropertiesToThroughFkProperties The properties that should match between main
-     *     object and through object.
-     * @param relatedIdPropertiesToThroughFkProperties The properties that should match between
-     *     related object and through object.
+     * @param throughType The intermediate through type
+     * @param mainIdPropertiesToThroughFkProperties The main object id property names and the
+     *     corresponding through object's foreign key property names whose values need to be
+     *     matched.
+     * @param relatedIdPropertiesToThroughFkProperties The related object id property names and the
+     *     corresponding through object's foreign key property names whose values need to be
+     *     matched.
      * @return Populate
      * @since 2.7.0
      */

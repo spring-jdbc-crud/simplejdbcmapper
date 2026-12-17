@@ -89,11 +89,11 @@ public final class SimpleJdbcMapper {
   /**
    * finds the object by Id. Returns null if not found
    *
-   * <p>If the id is a composite id, you have to use a java Record. For example, if a Vehicle entity
+   * <p>For composite ids, you have to use a java Record. For example, if a Vehicle entity
    * has composite id of 'model' and 'year' the id argument should be something like:
    *
    * <pre>{@code
-   * //define the composite vehicle id as a java Record
+   * //define the composite vehicle id as a java Record. The property name and type should match exactly that of the Entity id
    * record VehicleId(String model, String year){}
    *
    * findById(Vehicle.class, new VehicleId("f150", "2026));
@@ -187,11 +187,11 @@ public final class SimpleJdbcMapper {
   /**
    * Deletes the object from the database by id.
    *
-   * <p>If the id is a composite id, you have to use a java Record. For example, if a Vehicle entity
-   * has composite id of 'model' and 'year' the id argument should be something like:
+   * <p>For composite ids, you have to use a java Record. For example, if a Vehicle entity has
+   * composite id of 'model' and 'year' the id argument should be something like:
    *
    * <pre>{@code
-   * //define the composite vehicle id as a java Record
+   * //define the composite vehicle id as a java Record. The property name and type should match exactly that of the Entity id
    * record VehicleId(String model, String year){}
    *
    * findById(Vehicle.class, new VehicleId("f150", "2026));
@@ -206,7 +206,7 @@ public final class SimpleJdbcMapper {
   }
 
   /**
-   * Returns an EntityRowMapper.
+   * This is a row mapper for a single entity.
    *
    * <p>EntityRowMapper <b>always</b> has to be used with sql constructed from the methods below
    * since it expects the sql columns to be in a specific order. It uses position indexes to
@@ -222,7 +222,7 @@ public final class SimpleJdbcMapper {
    * <p>It will handle the cases where the column to property mappings do not follow the underscore
    * to camel case naming convention.
    *
-   * <p>This is the recommended row mapper to use when writing custom queries for mapped objects. It
+   * <p>This is the recommended row mapper to use when writing custom queries for single mapped objects. It
    * has optimizations which allows it to process data from the query ResultSet in a performant way.
    *
    * <p>Example query:
@@ -281,8 +281,8 @@ public final class SimpleJdbcMapper {
   }
 
   /**
-   * Gets the sql columns for multi-entity processing. These sql columns can be used with the
-   * ResultSetExtractor and <b>should not be modified</b> since the extractor uses position indexes
+   * Gets the sql columns for multi-entity processing. This used with the
+   * ResultSetExtractor and the sql columns <b>should not be modified</b> since the extractor uses position indexes
    * to retrieve the data from the query ResultSet.
    *
    * <p>For the following multi-entity:

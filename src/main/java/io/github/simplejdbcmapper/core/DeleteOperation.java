@@ -111,7 +111,6 @@ class DeleteOperation extends AbstractCrud {
       String whereClause = whereClauseForCompositeId(tableMapping.getIdDetail());
       sql =
           "DELETE FROM %s WHERE %s".formatted(tableMapping.fullyQualifiedTableName(), whereClause);
-
       this.deleteSqlCache.put(entityType, sql);
     }
     MapSqlParameterSource sqlParameters =

@@ -61,7 +61,6 @@ class FindOperation extends AbstractCrud {
       }
       return null;
     }
-
     if (id instanceof Record compositeId) {
       return findByCompositeId(entityType, compositeId);
     } else {
@@ -111,7 +110,6 @@ class FindOperation extends AbstractCrud {
                   this.sjmSupport.getSqlColumns(entityType),
                   tableMapping.fullyQualifiedTableName(),
                   whereClause);
-
       this.findByIdSqlCache.put(entityType, sql);
     }
     T obj = null;

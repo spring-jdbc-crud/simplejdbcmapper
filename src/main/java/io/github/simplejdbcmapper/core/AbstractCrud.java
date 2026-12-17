@@ -142,7 +142,7 @@ abstract class AbstractCrud {
     return obj;
   }
 
-  <T> void validateCompositeId(
+  <T> void validateCompositeIdMap(
       Class<T> entityType, Map<String, Object> compositeId, IdDetail idDetail) {
     if (compositeId.size() < 2) {
       throw new IllegalArgumentException(

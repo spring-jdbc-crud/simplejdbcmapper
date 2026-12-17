@@ -46,7 +46,7 @@ class DeleteOperation extends AbstractCrud {
       for (PropertyMapping propMapping : tableMapping.getIdDetail().getPropertyMappings()) {
         compositeId.put(propMapping.getPropertyName(), ew.getPropertyValue(propMapping));
       }
-      return deleteByCompositeId(object.getClass(), compositeId);
+      return deleteByCompositeIdMap(object.getClass(), compositeId);
     } else {
       return deleteById(
           object.getClass(),
@@ -66,7 +66,7 @@ class DeleteOperation extends AbstractCrud {
     }
     if (id instanceof Record recordId) {
       Map<String, Object> compositeId = recordToMap(recordId);
-      return deleteByCompositeId(entityType, compositeId);
+      return deleteByCompositeIdMap(entityType, compositeId);
     } else {
       return deleteByIdInternal(entityType, id);
     }
@@ -101,11 +101,11 @@ class DeleteOperation extends AbstractCrud {
     return cnt;
   }
 
-  private Integer deleteByCompositeId(Class<?> entityType, Map<String, Object> compositeId) {
+  private Integer deleteByCompositeIdMap(Class<?> entityType, Map<String, Object> compositeId) {
     Assert.notNull(compositeId, "compositeId must not be null");
     TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
     IdDetail idDetail = tableMapping.getIdDetail();
-    validateCompositeId(entityType, compositeId, idDetail);
+    validateCompositeIdMap(entityType, compositeId, idDetail);
     String sql = this.deleteSqlCache.get(entityType);
     if (sql == null) {
       String whereClause = whereClauseForCompositeId(tableMapping.getIdDetail());

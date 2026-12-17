@@ -100,7 +100,7 @@ class FindOperation extends AbstractCrud {
     Map<String, Object> compositeId = recordToMap(id);
     TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
     IdDetail idDetail = tableMapping.getIdDetail();
-    validateCompositeId(entityType, compositeId, idDetail);
+    validateCompositeIdMap(entityType, compositeId, idDetail);
     String sql = this.findByIdSqlCache.get(entityType);
     if (sql == null) {
       String whereClause = whereClauseForCompositeId(tableMapping.getIdDetail());

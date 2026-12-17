@@ -78,6 +78,7 @@ public class RelationshipMapper implements GetListSpec {
 
   /**
    * Add an entity result
+   *
    * @param <T> the type
    * @param entityType the entity type
    * @param list the list of results with no duplicates (unique by id)

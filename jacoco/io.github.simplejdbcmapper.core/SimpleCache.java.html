@@ -34,25 +34,25 @@ class SimpleCache&lt;K, V&gt; {
 <span class="fc" id="L34">  }</span>
 
   public V get(K key) {
-<span class="fc" id="L37">    return cache.get(key);</span>
+<span class="fc" id="L37">    return this.cache.get(key);</span>
   }
 
   public void put(K key, V value) {
-<span class="fc bfc" id="L41" title="All 4 branches covered.">    if (capacity == UNLIMITED || cache.size() &lt; capacity) {</span>
-<span class="fc" id="L42">      cache.putIfAbsent(key, value);</span>
+<span class="fc bfc" id="L41" title="All 4 branches covered.">    if (this.capacity == UNLIMITED || this.cache.size() &lt; this.capacity) {</span>
+<span class="fc" id="L42">      this.cache.putIfAbsent(key, value);</span>
     }
 <span class="fc" id="L44">  }</span>
 
   public V remove(K key) {
-<span class="fc" id="L47">    return cache.remove(key);</span>
+<span class="fc" id="L47">    return this.cache.remove(key);</span>
   }
 
   public int size() {
-<span class="fc" id="L51">    return cache.size();</span>
+<span class="fc" id="L51">    return this.cache.size();</span>
   }
 
   public void clear() {
-<span class="fc" id="L55">    cache.clear();</span>
+<span class="fc" id="L55">    this.cache.clear();</span>
 <span class="fc" id="L56">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 98887c10ada62f7047d0ec93eedd7340006b47a3 2026-12-07T18:32:20</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 70c910bbe12c682eb045e2fd93ce2977fdfb36f8 2026-12-17T00:55:24</div></body></html>

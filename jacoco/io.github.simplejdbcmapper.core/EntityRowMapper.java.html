@@ -69,23 +69,23 @@ public final class EntityRowMapper&lt;T&gt; implements RowMapper&lt;T&gt; {
   @SuppressWarnings(&quot;unchecked&quot;)
 <span class="fc" id="L70">  EntityRowMapper(TableMapping tableMapping, ConversionService conversionService, int offset) {</span>
 <span class="fc" id="L71">    this.conversionService = conversionService;</span>
-<span class="fc" id="L72">    this.propertyMappings = tableMapping.getPropertyMappings();</span>
+<span class="fc" id="L72">    this.propertyMappings = tableMapping.getPropertyMappingArray();</span>
 <span class="fc" id="L73">    this.mappedObjConstructor = tableMapping.getMappedObjConstructor();</span>
     // offset is used for multi entity query resultSet
 <span class="fc" id="L75">    this.startIndex = offset;</span>
-<span class="fc" id="L76">    this.endIndex = propertyMappings.length + offset - 1;</span>
+<span class="fc" id="L76">    this.endIndex = this.propertyMappings.length + offset - 1;</span>
 <span class="fc" id="L77">  }</span>
 
   @Override
   public T mapRow(ResultSet rs, int rowNumber) throws SQLException {
 <span class="fc" id="L81">    T obj = null;</span>
     try {
-<span class="fc" id="L83">      obj = mappedObjConstructor.newInstance();</span>
+<span class="fc" id="L83">      obj = this.mappedObjConstructor.newInstance();</span>
       // since the sql columns were generated using the property mappings the
       // resultset columns will be in same order.
-<span class="fc bfc" id="L86" title="All 2 branches covered.">      for (int index = startIndex; index &lt;= endIndex; index++) {</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">      for (int index = this.startIndex; index &lt;= this.endIndex; index++) {</span>
         // propertyMappings index starts at 0
-<span class="fc" id="L88">        PropertyMapping propMapping = propertyMappings[index - startIndex];</span>
+<span class="fc" id="L88">        PropertyMapping propMapping = this.propertyMappings[index - this.startIndex];</span>
 <span class="fc" id="L89">        Object value = getResultSetValue(rs, index, propMapping);</span>
 <span class="fc" id="L90">        propMapping.getWriteMethod().invoke(obj, value);</span>
       }
@@ -166,11 +166,11 @@ public final class EntityRowMapper&lt;T&gt; implements RowMapper&lt;T&gt; {
 <span class="fc" id="L166">    Object val = rs.getObject(index);</span>
 <span class="fc bfc" id="L167" title="All 2 branches covered.">    if (val != null) {</span>
 <span class="pc bpc" id="L168" title="1 of 2 branches missed.">      if (val instanceof String) {</span>
-<span class="fc" id="L169">        return conversionService.convert(val, propMapping.getPropertyType());</span>
+<span class="fc" id="L169">        return this.conversionService.convert(val, propMapping.getPropertyType());</span>
       } else {
         // for example, on Postgres: getObject returns a PGObject, but we need a String
 <span class="nc" id="L172">        val = rs.getString(index);</span>
-<span class="nc" id="L173">        return conversionService.convert(val, propMapping.getPropertyType());</span>
+<span class="nc" id="L173">        return this.conversionService.convert(val, propMapping.getPropertyType());</span>
       }
     } else {
 <span class="fc" id="L176">      return null;</span>
@@ -219,13 +219,13 @@ public final class EntityRowMapper&lt;T&gt; implements RowMapper&lt;T&gt; {
 <span class="fc" id="L219">        val = JdbcUtils.getResultSetValue(rs, index);</span>
     }
     // Use conversionService to convert.
-<span class="nc bnc" id="L222" title="All 2 branches missed.">    return val == null ? null : conversionService.convert(val, propMapping.getPropertyType());</span>
+<span class="nc bnc" id="L222" title="All 2 branches missed.">    return val == null ? null : this.conversionService.convert(val, propMapping.getPropertyType());</span>
   }
 
   @Override
   public String toString() {
 <span class="fc" id="L227">    return &quot;%s startIndex: %d endIndex: %d&quot;</span>
-<span class="fc" id="L228">        .formatted(mappedObjConstructor.getName(), startIndex, endIndex);</span>
+<span class="fc" id="L228">        .formatted(this.mappedObjConstructor.getName(), this.startIndex, this.endIndex);</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 98887c10ada62f7047d0ec93eedd7340006b47a3 2026-12-07T18:32:20</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 70c910bbe12c682eb045e2fd93ce2977fdfb36f8 2026-12-17T00:55:24</div></body></html>

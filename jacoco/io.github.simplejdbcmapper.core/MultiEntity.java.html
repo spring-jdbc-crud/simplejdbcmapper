@@ -14,21 +14,36 @@
 package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.util.Assert;
 
 /**
- * Used in multi-entity processing. Holds information used to generate the multi-entity sql columns
- * using {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(MultiEntity)} and for the
- * library's ResultSetExtractor {@link
- * io.github.simplejdbcmapper.core.SimpleJdbcMapper#resultSetExtractor} to process the ResultSet
+ * Used for generating columns for SELECT and assembling relationships. Holds information used to
+ * generate the multi-entity sql columns using {@link
+ * io.github.simplejdbcmapper.core.SimpleJdbcMapper#getSqlColumns(MultiEntity)} or {@link
+ * io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(MultiEntity)} and for the library's
+ * ResultSetExtractor {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#resultSetExtractor} to
+ * process the ResultSet
  *
  * @author Antony Joseph
  */
-<span class="fc" id="L30">public class MultiEntity {</span>
-<span class="fc" id="L31">  private final List&lt;Map.Entry&lt;Class&lt;?&gt;, String&gt;&gt; entries = new ArrayList&lt;&gt;();</span>
+public class MultiEntity {
+<span class="fc" id="L33">  private final Map&lt;Class&lt;?&gt;, String&gt; values = new LinkedHashMap&lt;&gt;();</span>
+
+  /** Create an empty MultiEntity, with values to be added via {@code add}. */
+<span class="fc" id="L36">  public MultiEntity() {}</span>
+
+  /**
+   * Initialize an MultiEntity with values
+   *
+   * @param entityType The entity type
+   * @param tableAlias The table alias
+   */
+<span class="fc" id="L44">  public MultiEntity(Class&lt;?&gt; entityType, String tableAlias) {</span>
+<span class="fc" id="L45">    add(entityType, tableAlias);</span>
+<span class="fc" id="L46">  }</span>
 
   /**
    * Add entities for multi-entity processing.
@@ -38,29 +53,29 @@ import org.springframework.util.Assert;
    * @return the MultiEntity
    */
   public MultiEntity add(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="fc" id="L41">    Assert.notNull(entityType, &quot;entityType must not be null&quot;);</span>
-<span class="fc" id="L42">    InternalUtils.validateTableAlias(tableAlias);</span>
-<span class="fc" id="L43">    checkDuplicates(entityType, tableAlias);</span>
-<span class="fc" id="L44">    entries.add(Map.entry(entityType, tableAlias));</span>
-<span class="fc" id="L45">    return this;</span>
+<span class="fc" id="L56">    Assert.notNull(entityType, &quot;entityType must not be null&quot;);</span>
+<span class="fc" id="L57">    InternalUtils.validateTableAlias(tableAlias);</span>
+<span class="fc" id="L58">    checkDuplicates(entityType, tableAlias);</span>
+<span class="fc" id="L59">    this.values.put(entityType, tableAlias);</span>
+<span class="fc" id="L60">    return this;</span>
   }
 
-  List&lt;Map.Entry&lt;Class&lt;?&gt;, String&gt;&gt; getEntries() {
-<span class="fc bfc" id="L49" title="All 2 branches covered.">    if (entries.size() &lt; 2) {</span>
-<span class="fc" id="L50">      throw new MapperException(&quot;MultiEntity should have 2 or more entities configured.&quot;);</span>
+  Map&lt;Class&lt;?&gt;, String&gt; getValues() {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">    if (this.values.size() &lt; 2) {</span>
+<span class="fc" id="L65">      throw new MapperException(&quot;MultiEntity should have 2 or more entities configured.&quot;);</span>
     }
-<span class="fc" id="L52">    return entries;</span>
+<span class="fc" id="L67">    return Collections.unmodifiableMap(this.values);</span>
   }
 
   private void checkDuplicates(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="fc bfc" id="L56" title="All 2 branches covered.">    for (Map.Entry&lt;Class&lt;?&gt;, String&gt; entry : entries) {</span>
-<span class="pc bpc" id="L57" title="1 of 2 branches missed.">      if (entry.getValue().equals(tableAlias)) {</span>
-<span class="nc" id="L58">        throw new IllegalArgumentException(&quot;duplicate tableAlias &quot; + tableAlias);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">    for (Map.Entry&lt;Class&lt;?&gt;, String&gt; entry : this.values.entrySet()) {</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">      if (entry.getValue().equals(tableAlias)) {</span>
+<span class="nc" id="L73">        throw new IllegalArgumentException(&quot;duplicate tableAlias &quot; + tableAlias);</span>
       }
-<span class="fc bfc" id="L60" title="All 2 branches covered.">      if (entry.getKey() == entityType) {</span>
-<span class="fc" id="L61">        throw new IllegalArgumentException(&quot;duplicate entityType &quot; + entityType);</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">      if (entry.getKey() == entityType) {</span>
+<span class="fc" id="L76">        throw new IllegalArgumentException(&quot;duplicate entityType &quot; + entityType);</span>
       }
-<span class="fc" id="L63">    }</span>
-<span class="fc" id="L64">  }</span>
+<span class="fc" id="L78">    }</span>
+<span class="fc" id="L79">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 98887c10ada62f7047d0ec93eedd7340006b47a3 2026-12-07T18:32:20</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 70c910bbe12c682eb045e2fd93ce2977fdfb36f8 2026-12-17T00:55:24</div></body></html>

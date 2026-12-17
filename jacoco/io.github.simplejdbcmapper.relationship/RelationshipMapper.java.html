@@ -14,6 +14,7 @@
 package io.github.simplejdbcmapper.relationship;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -45,8 +46,8 @@ import org.springframework.util.Assert;
  *
  * @author Antony Joseph
  */
-<span class="fc" id="L48">public class RelationshipMapper implements GetListSpec {</span>
-<span class="fc" id="L49">  private final List&lt;ExtractorEntityResult&gt; results = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L49">public class RelationshipMapper implements GetListSpec {</span>
+<span class="fc" id="L50">  private final List&lt;ExtractorEntityResult&gt; results = new ArrayList&lt;&gt;();</span>
 
   /**
    * Add an entity result
@@ -54,15 +55,52 @@ import org.springframework.util.Assert;
    * @param &lt;T&gt; the type
    * @param entityType the entity type
    * @param list the list of results with no duplicates (unique by id)
-   * @param idPropertyName the id property name of the entity
    */
-  public &lt;T&gt; void addEntityResult(Class&lt;T&gt; entityType, List&lt;T&gt; list, String idPropertyName) {
+  public &lt;T&gt; void addEntityResult(Class&lt;T&gt; entityType, List&lt;T&gt; list) {
 <span class="fc" id="L60">    Assert.notNull(entityType, &quot;entityType must not be null&quot;);</span>
 <span class="fc" id="L61">    Assert.notNull(list, &quot;list must not be null&quot;);</span>
-<span class="fc" id="L62">    Assert.notNull(idPropertyName, &quot;idPropertyName must not be null&quot;);</span>
-<span class="fc" id="L63">    checkDuplicatesForAddEntityResult(entityType);</span>
-<span class="fc" id="L64">    results.add(new ExtractorEntityResult(entityType, list, idPropertyName));</span>
-<span class="fc" id="L65">  }</span>
+<span class="fc" id="L62">    checkDuplicatesForAddEntityResult(entityType);</span>
+<span class="fc" id="L63">    this.results.add(new ExtractorEntityResult(entityType, list, new ArrayList&lt;&gt;()));</span>
+<span class="fc" id="L64">  }</span>
+
+  /**
+   * @deprecated Instead use @link{#addEntityResult(Class, List)}
+   *     &lt;p&gt;Add an entity result
+   * @param &lt;T&gt; the type
+   * @param entityType the entity type
+   * @param list the list of results with no duplicates (unique by id)
+   * @param idPropertyName the id property name of the entity
+   */
+  @Deprecated(since = &quot;2.7.0&quot;, forRemoval = true)
+  public &lt;T&gt; void addEntityResult(Class&lt;T&gt; entityType, List&lt;T&gt; list, String idPropertyName) {
+<span class="fc" id="L76">    addEntityResult(entityType, list, List.of(idPropertyName));</span>
+<span class="fc" id="L77">  }</span>
+
+  /**
+   * Add an entity result
+   *
+   * @param &lt;T&gt; the type
+   * @param entityType the entity type
+   * @param list the list of results with no duplicates (unique by id)
+   * @param idPropertyNames the list of id propertyNames of the composite id of entity
+   */
+  public &lt;T&gt; void addEntityResult(Class&lt;T&gt; entityType, List&lt;T&gt; list, List&lt;String&gt; idPropertyNames) {
+<span class="fc" id="L88">    Assert.notNull(entityType, &quot;entityType must not be null&quot;);</span>
+<span class="fc" id="L89">    Assert.notNull(list, &quot;list must not be null&quot;);</span>
+<span class="fc" id="L90">    checkDuplicatesForAddEntityResult(entityType);</span>
+<span class="fc" id="L91">    this.results.add(new ExtractorEntityResult(entityType, list, idPropertyNames));</span>
+<span class="fc" id="L92">  }</span>
+
+  /**
+   * @deprecated Not needed anymore with new api since 2.7.0 Get the Id property name for type.
+   * @param type The type
+   * @return String the id property name
+   */
+  @Deprecated(since = &quot;2.7.0&quot;, forRemoval = true)
+  public String getIdPropertyName(Class&lt;?&gt; type) {
+<span class="nc" id="L101">    ExtractorEntityResult result = getExtractorEntityResult(type);</span>
+<span class="nc" id="L102">    return result.idPropertyNames().get(0);</span>
+  }
 
   /**
    * Assembles the relationships from the query results.
@@ -71,22 +109,11 @@ import org.springframework.util.Assert;
    * @return GetListSpec
    */
   public GetListSpec assemble(Relationship... relationships) {
-<span class="fc" id="L74">    validateAssemble(relationships);</span>
-<span class="fc bfc" id="L75" title="All 2 branches covered.">    for (Relationship rel : relationships) {</span>
-<span class="fc" id="L76">      process(rel);</span>
+<span class="fc" id="L112">    validateAssemble(relationships);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">    for (Relationship rel : relationships) {</span>
+<span class="fc" id="L114">      process(rel);</span>
     }
-<span class="fc" id="L78">    return this;</span>
-  }
-
-  /**
-   * Get the Id property name for type.
-   *
-   * @param type The type
-   * @return String the id property name
-   */
-  public String getIdPropertyName(Class&lt;?&gt; type) {
-<span class="fc" id="L88">    ExtractorEntityResult result = getExtractorEntityResult(type);</span>
-<span class="fc" id="L89">    return result.idPropertyName();</span>
+<span class="fc" id="L116">    return this;</span>
   }
 
   /**
@@ -96,68 +123,74 @@ import org.springframework.util.Assert;
    * @param type the type
    * @return list of results
    */
+  @Override
   @SuppressWarnings(&quot;unchecked&quot;)
   public &lt;T&gt; List&lt;T&gt; getList(Class&lt;T&gt; type) {
-<span class="fc" id="L101">    ExtractorEntityResult result = getExtractorEntityResult(type);</span>
-<span class="fc" id="L102">    return (List&lt;T&gt;) result.list();</span>
+<span class="fc" id="L129">    ExtractorEntityResult result = getExtractorEntityResult(type);</span>
+<span class="fc" id="L130">    return (List&lt;T&gt;) result.list();</span>
+  }
+
+  List&lt;String&gt; getIdPropertyNames(Class&lt;?&gt; type) {
+<span class="fc" id="L134">    ExtractorEntityResult result = getExtractorEntityResult(type);</span>
+<span class="fc" id="L135">    return Collections.unmodifiableList(result.idPropertyNames);</span>
   }
 
   void process(Relationship rel) {
-<span class="fc" id="L106">    List&lt;?&gt; mainList = getList(rel.getMainType());</span>
-<span class="fc" id="L107">    List&lt;?&gt; relatedList = getList(rel.getRelatedType());</span>
-<span class="fc bfc" id="L108" title="All 2 branches covered.">    if (rel.getRelationshipType().equals(RelationshipUtils.TO_ONE)) {</span>
-<span class="fc" id="L109">      rel.getToOne().process(mainList, relatedList);</span>
-<span class="fc bfc" id="L110" title="All 2 branches covered.">    } else if (rel.getRelationshipType().equals(RelationshipUtils.TO_MANY)) {</span>
-<span class="fc" id="L111">      rel.getToMany().process(mainList, relatedList);</span>
+<span class="fc" id="L139">    List&lt;?&gt; mainList = getList(rel.getMainType());</span>
+<span class="fc" id="L140">    List&lt;?&gt; relatedList = getList(rel.getRelatedType());</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">    if (rel.getRelationshipType().equals(Relationship.TO_ONE)) {</span>
+<span class="fc" id="L142">      rel.getToOne().process(mainList, relatedList);</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">    } else if (rel.getRelationshipType().equals(Relationship.TO_MANY)) {</span>
+<span class="fc" id="L144">      rel.getToMany().process(mainList, relatedList);</span>
     } else {
       // toManyThrough
-<span class="fc" id="L114">      List&lt;?&gt; throughList = getList(rel.getThroughType());</span>
-<span class="fc" id="L115">      rel.getToManyThrough()</span>
-<span class="fc" id="L116">          .process(</span>
+<span class="fc" id="L147">      List&lt;?&gt; throughList = getList(rel.getThroughType());</span>
+<span class="fc" id="L148">      rel.getToManyThrough()</span>
+<span class="fc" id="L149">          .process(</span>
               mainList,
               relatedList,
               throughList,
-<span class="fc" id="L120">              getIdPropertyName(rel.getMainType()),</span>
-<span class="fc" id="L121">              getIdPropertyName(rel.getRelatedType()));</span>
+<span class="fc" id="L153">              getIdPropertyNames(rel.getMainType()),</span>
+<span class="fc" id="L154">              getIdPropertyNames(rel.getRelatedType()));</span>
     }
-<span class="fc" id="L123">  }</span>
+<span class="fc" id="L156">  }</span>
 
   private void checkDuplicatesForAddEntityResult(Class&lt;?&gt; entityType) {
-<span class="fc bfc" id="L126" title="All 2 branches covered.">    for (ExtractorEntityResult result : results) {</span>
-<span class="fc bfc" id="L127" title="All 2 branches covered.">      if (result.entityType() == entityType) {</span>
-<span class="fc" id="L128">        throw new IllegalArgumentException(&quot;duplicate entityType &quot; + entityType);</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">    for (ExtractorEntityResult result : this.results) {</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">      if (result.entityType() == entityType) {</span>
+<span class="fc" id="L161">        throw new IllegalArgumentException(&quot;duplicate entityType &quot; + entityType);</span>
       }
-<span class="fc" id="L130">    }</span>
-<span class="fc" id="L131">  }</span>
+<span class="fc" id="L163">    }</span>
+<span class="fc" id="L164">  }</span>
 
   private void validateAssemble(Relationship... relationships) {
-<span class="fc bfc" id="L134" title="All 2 branches covered.">    if (relationships.length == 0) {</span>
-<span class="fc" id="L135">      throw new IllegalArgumentException(&quot;relationships array must not be empty.&quot;);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">    if (relationships.length == 0) {</span>
+<span class="fc" id="L168">      throw new IllegalArgumentException(&quot;relationships array must not be empty.&quot;);</span>
     }
-<span class="fc" id="L137">    Set&lt;String&gt; set = new HashSet&lt;&gt;();</span>
-<span class="fc bfc" id="L138" title="All 2 branches covered.">    for (Relationship rel : relationships) {</span>
-<span class="fc bfc" id="L139" title="All 2 branches covered.">      if (rel == null) {</span>
-<span class="fc" id="L140">        throw new IllegalArgumentException(</span>
+<span class="fc" id="L170">    Set&lt;String&gt; set = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">    for (Relationship rel : relationships) {</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">      if (rel == null) {</span>
+<span class="fc" id="L173">        throw new IllegalArgumentException(</span>
             &quot;relationship must not be null in argument array. &quot; + relationships);
       }
-<span class="fc bfc" id="L143" title="All 2 branches covered.">      if (!set.add(rel.getMainType().getName() + &quot;-&quot; + rel.getRelatedType().getName())) {</span>
-<span class="fc" id="L144">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">      if (!set.add(rel.getMainType().getName() + &quot;-&quot; + rel.getRelatedType().getName())) {</span>
+<span class="fc" id="L177">        throw new IllegalArgumentException(</span>
             &quot;You cannot have multiple relationships between %s and %s&quot;
-<span class="fc" id="L146">                .formatted(</span>
-<span class="fc" id="L147">                    rel.getMainType().getSimpleName(), rel.getRelatedType().getSimpleName()));</span>
+<span class="fc" id="L179">                .formatted(</span>
+<span class="fc" id="L180">                    rel.getMainType().getSimpleName(), rel.getRelatedType().getSimpleName()));</span>
       }
     }
-<span class="fc" id="L150">  }</span>
+<span class="fc" id="L183">  }</span>
 
   private ExtractorEntityResult getExtractorEntityResult(Class&lt;?&gt; type) {
-<span class="fc bfc" id="L153" title="All 2 branches covered.">    for (ExtractorEntityResult entityResult : results) {</span>
-<span class="fc bfc" id="L154" title="All 2 branches covered.">      if (entityResult.entityType() == type) {</span>
-<span class="fc" id="L155">        return entityResult;</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">    for (ExtractorEntityResult entityResult : this.results) {</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">      if (entityResult.entityType() == type) {</span>
+<span class="fc" id="L188">        return entityResult;</span>
       }
-<span class="fc" id="L157">    }</span>
-<span class="fc" id="L158">    throw new IllegalArgumentException(type + &quot; was not part of the query results&quot;);</span>
+<span class="fc" id="L190">    }</span>
+<span class="fc" id="L191">    throw new IllegalArgumentException(type + &quot; was not part of the query results&quot;);</span>
   }
 
-<span class="fc" id="L161">  record ExtractorEntityResult(Class&lt;?&gt; entityType, List&lt;?&gt; list, String idPropertyName) {}</span>
+<span class="fc" id="L194">  record ExtractorEntityResult(Class&lt;?&gt; entityType, List&lt;?&gt; list, List&lt;String&gt; idPropertyNames) {}</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 98887c10ada62f7047d0ec93eedd7340006b47a3 2026-12-07T18:32:20</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 70c910bbe12c682eb045e2fd93ce2977fdfb36f8 2026-12-17T00:55:24</div></body></html>

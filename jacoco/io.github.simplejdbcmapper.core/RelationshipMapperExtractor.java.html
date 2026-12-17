@@ -15,7 +15,7 @@ package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
 import io.github.simplejdbcmapper.relationship.RelationshipMapper;
-import java.lang.reflect.Method;
+import java.lang.reflect.InvocationTargetException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -53,7 +53,7 @@ class RelationshipMapperExtractor implements ResultSetExtractor&lt;RelationshipM
   @SuppressWarnings(&quot;unchecked&quot;)
   @Override
   public RelationshipMapper extractData(ResultSet rs) throws SQLException, DataAccessException {
-<span class="fc" id="L56">    List&lt;EntityExtractor&gt; entityExtractors = createEntityExtractors(multiEntity);</span>
+<span class="fc" id="L56">    List&lt;EntityExtractor&gt; entityExtractors = createEntityExtractors(this.multiEntity);</span>
 <span class="fc" id="L57">    int rowCnt = 1;</span>
 <span class="fc bfc" id="L58" title="All 2 branches covered.">    while (rs.next()) {</span>
 <span class="fc bfc" id="L59" title="All 2 branches covered.">      for (EntityExtractor entityExtractor : entityExtractors) {</span>
@@ -64,66 +64,79 @@ class RelationshipMapperExtractor implements ResultSetExtractor&lt;RelationshipM
 <span class="fc" id="L64">    RelationshipMapper relationshipMapper = new RelationshipMapper();</span>
 <span class="fc bfc" id="L65" title="All 2 branches covered.">    for (EntityExtractor entityExtractor : entityExtractors) {</span>
 <span class="fc" id="L66">      relationshipMapper.addEntityResult(</span>
-<span class="fc" id="L67">          entityExtractor.entityType(), entityExtractor.result(), entityExtractor.idPropertyName());</span>
-<span class="fc" id="L68">    }</span>
-<span class="fc" id="L69">    return relationshipMapper;</span>
+<span class="fc" id="L67">          entityExtractor.entityType(),</span>
+<span class="fc" id="L68">          entityExtractor.result(),</span>
+<span class="fc" id="L69">          entityExtractor.idDetail().getPropertyNames());</span>
+<span class="fc" id="L70">    }</span>
+<span class="fc" id="L71">    return relationshipMapper;</span>
   }
 
-  @SuppressWarnings(&quot;unchecked&quot;)
+  @SuppressWarnings({&quot;unchecked&quot;})
   private void processEntityRow(ResultSet rs, int rowCnt, EntityExtractor entityExtractor)
       throws SQLException {
-<span class="fc" id="L75">    EntityRowMapper&lt;?&gt; rowMapper = entityExtractor.rowMapper();</span>
+<span class="fc" id="L77">    EntityRowMapper&lt;?&gt; rowMapper = entityExtractor.rowMapper();</span>
     // rowMapper will always return an object
-<span class="fc" id="L77">    Object obj = rowMapper.mapRow(rs, rowCnt);</span>
+<span class="fc" id="L79">    Object obj = rowMapper.mapRow(rs, rowCnt);</span>
     try {
-<span class="fc" id="L79">      Object id = entityExtractor.idReadMethod().invoke(obj);</span>
-<span class="fc bfc" id="L80" title="All 4 branches covered.">      if (id != null &amp;&amp; entityExtractor.idSet().add(id)) {</span>
+<span class="fc" id="L81">      Object idVal = getIdValue(obj, entityExtractor.idDetail());</span>
+<span class="fc bfc" id="L82" title="All 4 branches covered.">      if (idVal != null &amp;&amp; entityExtractor.idSet().add(idVal)) {</span>
         // unique by id
-<span class="fc" id="L82">        entityExtractor.result().add(obj);</span>
+<span class="fc" id="L84">        entityExtractor.result().add(obj);</span>
       }
-<span class="nc" id="L84">    } catch (Exception e) {</span>
-<span class="nc" id="L85">      throw new MapperException(e.getMessage(), e);</span>
-<span class="fc" id="L86">    }</span>
-<span class="fc" id="L87">  }</span>
+<span class="nc" id="L86">    } catch (Exception e) {</span>
+<span class="nc" id="L87">      throw new MapperException(e.getMessage(), e);</span>
+<span class="fc" id="L88">    }</span>
+<span class="fc" id="L89">  }</span>
 
   @SuppressWarnings(&quot;rawtypes&quot;)
   private List&lt;EntityExtractor&gt; createEntityExtractors(MultiEntity multiEntity) {
-<span class="fc" id="L91">    int offset = 1;</span>
-<span class="fc" id="L92">    List&lt;EntityExtractor&gt; entityExtractors = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L93" title="All 2 branches covered.">    for (Map.Entry&lt;Class&lt;?&gt;, String&gt; entry : multiEntity.getEntries()) {</span>
-<span class="fc" id="L94">      Class&lt;?&gt; entityType = entry.getKey();</span>
-<span class="fc" id="L95">      EntityRowMapper&lt;?&gt; rowMapper = getEntityRowMapperInstance(entityType, offset);</span>
-<span class="fc" id="L96">      TableMapping tableMapping = tableMappingProvider.getTableMapping(entityType);</span>
-<span class="fc" id="L97">      Method idReadMethod = tableMapping.getIdPropertyMapping().getReadMethod();</span>
-<span class="fc" id="L98">      entityExtractors.add(</span>
+<span class="fc" id="L93">    int offset = 1;</span>
+<span class="fc" id="L94">    List&lt;EntityExtractor&gt; entityExtractors = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">    for (Map.Entry&lt;Class&lt;?&gt;, String&gt; entry : multiEntity.getValues().entrySet()) {</span>
+<span class="fc" id="L96">      Class&lt;?&gt; entityType = entry.getKey();</span>
+<span class="fc" id="L97">      EntityRowMapper&lt;?&gt; rowMapper = getEntityRowMapperInstance(entityType, offset);</span>
+<span class="fc" id="L98">      TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);</span>
+<span class="fc" id="L99">      entityExtractors.add(</span>
           new EntityExtractor(
-              entityType,
-              rowMapper,
-              new ArrayList(),
-              idReadMethod,
-<span class="fc" id="L104">              tableMapping.getIdPropertyName(),</span>
-              new HashSet()));
-<span class="fc" id="L106">      offset += tableMapping.getPropertyMappings().length;</span>
-<span class="fc" id="L107">    }</span>
-<span class="fc" id="L108">    return entityExtractors;</span>
+<span class="fc" id="L101">              entityType, rowMapper, new ArrayList(), tableMapping.getIdDetail(), new HashSet()));</span>
+<span class="fc" id="L102">      offset += tableMapping.getPropertyMappings().size();</span>
+<span class="fc" id="L103">    }</span>
+<span class="fc" id="L104">    return entityExtractors;</span>
   }
 
   private &lt;T&gt; EntityRowMapper&lt;T&gt; getEntityRowMapperInstance(Class&lt;T&gt; entityType, int offset) {
-<span class="fc" id="L112">    TableMapping tableMapping = tableMappingProvider.getTableMapping(entityType);</span>
-<span class="fc" id="L113">    EntityRowMapper&lt;T&gt; rowMapper = new EntityRowMapper&lt;&gt;(tableMapping, conversionService, offset);</span>
-<span class="pc bpc" id="L114" title="1 of 2 branches missed.">    if (logger.isDebugEnabled()) {</span>
-<span class="fc" id="L115">      logger.debug(&quot;EntityRowMapper: {}&quot;, rowMapper);</span>
+<span class="fc" id="L108">    TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);</span>
+<span class="fc" id="L109">    EntityRowMapper&lt;T&gt; rowMapper =</span>
+        new EntityRowMapper&lt;&gt;(tableMapping, this.conversionService, offset);
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">    if (logger.isDebugEnabled()) {</span>
+<span class="fc" id="L112">      logger.debug(&quot;EntityRowMapper: {}&quot;, rowMapper);</span>
     }
-<span class="fc" id="L117">    return rowMapper;</span>
+<span class="fc" id="L114">    return rowMapper;</span>
+  }
+
+  private Object getIdValue(Object obj, IdDetail idDetail)
+      throws IllegalAccessException, InvocationTargetException {
+<span class="fc" id="L119">    Object idVal = null;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">    if (idDetail.isCompositeId()) {</span>
+<span class="fc" id="L121">      List&lt;Object&gt; values = new ArrayList&lt;&gt;(idDetail.getPropertyMappings().size());</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">      for (PropertyMapping propMapping : idDetail.getPropertyMappings()) {</span>
+<span class="fc" id="L123">        values.add(propMapping.getReadMethod().invoke(obj));</span>
+<span class="fc" id="L124">      }</span>
+<span class="pc bpc" id="L125" title="2 of 4 branches missed.">      if (!values.isEmpty() &amp;&amp; !values.contains(null)) {</span>
+<span class="fc" id="L126">        idVal = values;</span>
+      }
+<span class="fc" id="L128">    } else {</span>
+<span class="fc" id="L129">      idVal = idDetail.getPropertyMappings().get(0).getReadMethod().invoke(obj);</span>
+    }
+<span class="fc" id="L131">    return idVal;</span>
   }
 
   @SuppressWarnings(&quot;rawtypes&quot;)
-<span class="fc" id="L121">  record EntityExtractor(</span>
+<span class="fc" id="L135">  record EntityExtractor(</span>
       Class&lt;?&gt; entityType,
       EntityRowMapper&lt;?&gt; rowMapper,
       List result,
-      Method idReadMethod,
-      String idPropertyName,
+      IdDetail idDetail,
       Set idSet) {}
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 98887c10ada62f7047d0ec93eedd7340006b47a3 2026-12-07T18:32:20</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 70c910bbe12c682eb045e2fd93ce2977fdfb36f8 2026-12-17T00:55:24</div></body></html>

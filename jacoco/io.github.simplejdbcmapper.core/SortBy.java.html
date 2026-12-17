@@ -31,9 +31,10 @@ public class SortBy {
    *
    * @param propertyName the property name to sort by. (NOT the column name)
    */
+  @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   public SortBy(String propertyName) {
-<span class="fc" id="L35">    this(propertyName, null);</span>
-<span class="fc" id="L36">  }</span>
+<span class="fc" id="L36">    this(propertyName, null);</span>
+<span class="fc" id="L37">  }</span>
 
   /**
    * The constructor
@@ -41,25 +42,28 @@ public class SortBy {
    * @param propertyName the property name to sort by (NOT the column name)
    * @param direction the direction of the sort. Has to be either &quot;ASC&quot; or &quot;DESC&quot;
    */
-<span class="fc" id="L44">  public SortBy(String propertyName, String direction) {</span>
-<span class="fc" id="L45">    Assert.notNull(propertyName, &quot;propertyName must not be null&quot;);</span>
-<span class="fc" id="L46">    this.propertyName = propertyName;</span>
-<span class="fc bfc" id="L47" title="All 2 branches covered.">    if (direction != null) {</span>
-<span class="fc bfc" id="L48" title="All 4 branches covered.">      if (!&quot;ASC&quot;.equalsIgnoreCase(direction) &amp;&amp; !&quot;DESC&quot;.equalsIgnoreCase(direction)) {</span>
-<span class="fc" id="L49">        throw new IllegalArgumentException(&quot;direction should be ASC or DESC&quot;);</span>
+  @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
+<span class="fc" id="L46">  public SortBy(String propertyName, String direction) {</span>
+<span class="fc" id="L47">    Assert.notNull(propertyName, &quot;propertyName must not be null&quot;);</span>
+<span class="fc" id="L48">    this.propertyName = propertyName;</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">    if (direction != null) {</span>
+<span class="fc bfc" id="L50" title="All 4 branches covered.">      if (!&quot;ASC&quot;.equalsIgnoreCase(direction) &amp;&amp; !&quot;DESC&quot;.equalsIgnoreCase(direction)) {</span>
+<span class="fc" id="L51">        throw new IllegalArgumentException(&quot;direction should be ASC or DESC&quot;);</span>
       }
-<span class="fc" id="L51">      this.direction = direction.toUpperCase();</span>
+<span class="fc" id="L53">      this.direction = direction.toUpperCase();</span>
     } else {
-<span class="fc" id="L53">      this.direction = &quot;&quot;;</span>
+<span class="fc" id="L55">      this.direction = &quot;&quot;;</span>
     }
-<span class="fc" id="L55">  }</span>
+<span class="fc" id="L57">  }</span>
 
+  @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   public String getPropertyName() {
-<span class="fc" id="L58">    return propertyName;</span>
+<span class="fc" id="L61">    return this.propertyName;</span>
   }
 
+  @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   public String getDirection() {
-<span class="fc" id="L62">    return direction;</span>
+<span class="fc" id="L66">    return this.direction;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 98887c10ada62f7047d0ec93eedd7340006b47a3 2026-12-07T18:32:20</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 70c910bbe12c682eb045e2fd93ce2977fdfb36f8 2026-12-17T00:55:24</div></body></html>

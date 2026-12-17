@@ -60,10 +60,10 @@ class SimpleJdbcMapperSupport {
 <span class="fc" id="L60">    this.schemaName = schemaName;</span>
 <span class="fc" id="L61">    this.catalogName = catalogName;</span>
 <span class="fc" id="L62">    this.npJdbcTemplate = new NamedParameterJdbcTemplate(dataSource);</span>
-<span class="fc" id="L63">    this.jdbcTemplate = npJdbcTemplate.getJdbcTemplate();</span>
-<span class="fc" id="L64">    this.jdbcClient = JdbcClient.create(npJdbcTemplate, conversionService);</span>
+<span class="fc" id="L63">    this.jdbcTemplate = this.npJdbcTemplate.getJdbcTemplate();</span>
+<span class="fc" id="L64">    this.jdbcClient = JdbcClient.create(this.npJdbcTemplate, this.conversionService);</span>
 <span class="fc" id="L65">    this.tableMappingProvider = new TableMappingProvider(schemaName, catalogName);</span>
-<span class="fc" id="L66">    this.sqlColumnsProvider = new SqlColumnsProvider(tableMappingProvider);</span>
+<span class="fc" id="L66">    this.sqlColumnsProvider = new SqlColumnsProvider(this.tableMappingProvider);</span>
 <span class="fc" id="L67">  }</span>
 
   public DataSource getDataSource() {
@@ -83,8 +83,8 @@ class SimpleJdbcMapperSupport {
   }
 
   public &lt;T&gt; void setRecordAuditedBySupplier(Supplier&lt;T&gt; supplier) {
-<span class="fc bfc" id="L86" title="All 2 branches covered.">    if (recordAuditedBySupplier == null) {</span>
-<span class="fc" id="L87">      recordAuditedBySupplier = supplier;</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">    if (this.recordAuditedBySupplier == null) {</span>
+<span class="fc" id="L87">      this.recordAuditedBySupplier = supplier;</span>
     } else {
 <span class="fc" id="L89">      throw new IllegalStateException(</span>
           &quot;recordAuditedBySupplier was already set and cannot be changed.&quot;);
@@ -92,8 +92,8 @@ class SimpleJdbcMapperSupport {
 <span class="fc" id="L92">  }</span>
 
   public &lt;T&gt; void setRecordAuditedOnSupplier(Supplier&lt;T&gt; supplier) {
-<span class="fc bfc" id="L95" title="All 2 branches covered.">    if (recordAuditedOnSupplier == null) {</span>
-<span class="fc" id="L96">      recordAuditedOnSupplier = supplier;</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">    if (this.recordAuditedOnSupplier == null) {</span>
+<span class="fc" id="L96">      this.recordAuditedOnSupplier = supplier;</span>
     } else {
 <span class="fc" id="L98">      throw new IllegalStateException(</span>
           &quot;recordAuditedOnSupplier was already set and cannot be changed.&quot;);
@@ -101,7 +101,68 @@ class SimpleJdbcMapperSupport {
 <span class="fc" id="L101">  }</span>
 
   public ConversionService getConversionService() {
-<span class="fc" id="L104">    return conversionService;</span>
+<span class="fc" id="L104">    return this.conversionService;</span>
+  }
+
+  public String getSchemaName() {
+<span class="fc" id="L108">    return this.schemaName;</span>
+  }
+
+  public String getCatalogName() {
+<span class="fc" id="L112">    return this.catalogName;</span>
+  }
+
+  public String getFullyQualifiedTableName(Class&lt;?&gt; entityType) {
+<span class="fc" id="L116">    TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);</span>
+<span class="fc" id="L117">    return tableMapping.fullyQualifiedTableName();</span>
+  }
+
+  public String getSqlColumns(Class&lt;?&gt; entityType) {
+<span class="fc" id="L121">    return this.sqlColumnsProvider.getSqlColumns(entityType);</span>
+  }
+
+  public String getSqlColumns(Class&lt;?&gt; entityType, String tableAlias) {
+<span class="fc" id="L125">    return this.sqlColumnsProvider.getSqlColumns(entityType, tableAlias);</span>
+  }
+
+  public String getSqlColumns(MultiEntity multiEntity) {
+<span class="fc" id="L129">    return this.sqlColumnsProvider.getSqlColumns(multiEntity);</span>
+  }
+
+  public QueryFluent.Query select(MultiEntity multiEntity) {
+<span class="fc" id="L133">    return new Select(getSqlColumns(multiEntity));</span>
+  }
+
+  public QueryFluent.Query select(Class&lt;?&gt; entityType) {
+<span class="fc" id="L137">    return new Select(getSqlColumns(entityType));</span>
+  }
+
+  public QueryFluent.Query select(Class&lt;?&gt; entityType, String tableAlias) {
+<span class="fc" id="L141">    return new Select(getSqlColumns(entityType, tableAlias));</span>
+  }
+
+  public &lt;T&gt; EntityRowMapper&lt;T&gt; entityRowMapper(Class&lt;T&gt; entityType) {
+<span class="fc" id="L145">    TableMapping tableMapping = getTableMapping(entityType);</span>
+<span class="fc" id="L146">    return new EntityRowMapper&lt;&gt;(tableMapping, this.conversionService, 1);</span>
+  }
+
+  public ResultSetExtractor&lt;RelationshipMapper&gt; resultSetExtractor(MultiEntity multiEntity) {
+<span class="fc" id="L150">    return new RelationshipMapperExtractor(</span>
+        multiEntity, this.tableMappingProvider, this.conversionService);
+  }
+
+  TableMapping getTableMapping(Class&lt;?&gt; entityType) {
+<span class="fc" id="L155">    return this.tableMappingProvider.getTableMapping(entityType);</span>
+  }
+
+  @SuppressWarnings(&quot;rawtypes&quot;)
+  Supplier getRecordAuditedBySupplier() {
+<span class="fc" id="L160">    return this.recordAuditedBySupplier;</span>
+  }
+
+  @SuppressWarnings(&quot;rawtypes&quot;)
+  Supplier getRecordAuditedOnSupplier() {
+<span class="fc" id="L165">    return this.recordAuditedOnSupplier;</span>
   }
 
   /**
@@ -110,74 +171,14 @@ class SimpleJdbcMapperSupport {
    */
   @Deprecated(since = &quot;2.5.0&quot;, forRemoval = true)
   public void setConversionService(ConversionService conversionService) {
-<span class="fc" id="L113">    Assert.notNull(conversionService, &quot;conversionService must not be null&quot;);</span>
-<span class="fc bfc" id="L114" title="All 2 branches covered.">    if (conversionServiceManuallySet) {</span>
-<span class="fc" id="L115">      throw new IllegalStateException(&quot;conversionService was already set and cannot be changed.&quot;);</span>
+<span class="fc" id="L174">    Assert.notNull(conversionService, &quot;conversionService must not be null&quot;);</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">    if (this.conversionServiceManuallySet) {</span>
+<span class="fc" id="L176">      throw new IllegalStateException(&quot;conversionService was already set and cannot be changed.&quot;);</span>
     } else {
-<span class="fc" id="L117">      this.conversionService = conversionService;</span>
-<span class="fc" id="L118">      this.jdbcClient = JdbcClient.create(npJdbcTemplate, conversionService);</span>
-<span class="fc" id="L119">      conversionServiceManuallySet = true;</span>
+<span class="fc" id="L178">      this.conversionService = conversionService;</span>
+<span class="fc" id="L179">      this.jdbcClient = JdbcClient.create(this.npJdbcTemplate, conversionService);</span>
+<span class="fc" id="L180">      this.conversionServiceManuallySet = true;</span>
     }
-<span class="fc" id="L121">  }</span>
-
-  public String getSchemaName() {
-<span class="fc" id="L124">    return schemaName;</span>
-  }
-
-  public String getCatalogName() {
-<span class="fc" id="L128">    return catalogName;</span>
-  }
-
-  public String getFullyQualifiedTableName(Class&lt;?&gt; entityType) {
-<span class="fc" id="L132">    TableMapping tableMapping = tableMappingProvider.getTableMapping(entityType);</span>
-<span class="fc" id="L133">    return tableMapping.fullyQualifiedTableName();</span>
-  }
-
-  public String getSqlColumns(Class&lt;?&gt; entityType) {
-<span class="fc" id="L137">    return sqlColumnsProvider.getSqlColumns(entityType);</span>
-  }
-
-  public String getSqlColumns(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="fc" id="L141">    return sqlColumnsProvider.getSqlColumns(entityType, tableAlias);</span>
-  }
-
-  public String getSqlColumns(MultiEntity multiEntity) {
-<span class="fc" id="L145">    return sqlColumnsProvider.getSqlColumns(multiEntity);</span>
-  }
-
-  public QueryFluent.Query select(MultiEntity multiEntity) {
-<span class="fc" id="L149">    return new Select(getSqlColumns(multiEntity));</span>
-  }
-
-  public QueryFluent.Query select(Class&lt;?&gt; entityType) {
-<span class="fc" id="L153">    return new Select(getSqlColumns(entityType));</span>
-  }
-
-  public QueryFluent.Query select(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="fc" id="L157">    return new Select(getSqlColumns(entityType, tableAlias));</span>
-  }
-
-  public &lt;T&gt; EntityRowMapper&lt;T&gt; entityRowMapper(Class&lt;T&gt; entityType) {
-<span class="fc" id="L161">    TableMapping tableMapping = getTableMapping(entityType);</span>
-<span class="fc" id="L162">    return new EntityRowMapper&lt;&gt;(tableMapping, conversionService, 1);</span>
-  }
-
-  public ResultSetExtractor&lt;RelationshipMapper&gt; resultSetExtractor(MultiEntity multiEntity) {
-<span class="fc" id="L166">    return new RelationshipMapperExtractor(multiEntity, tableMappingProvider, conversionService);</span>
-  }
-
-  TableMapping getTableMapping(Class&lt;?&gt; entityType) {
-<span class="fc" id="L170">    return tableMappingProvider.getTableMapping(entityType);</span>
-  }
-
-  @SuppressWarnings(&quot;rawtypes&quot;)
-  Supplier getRecordAuditedBySupplier() {
-<span class="fc" id="L175">    return recordAuditedBySupplier;</span>
-  }
-
-  @SuppressWarnings(&quot;rawtypes&quot;)
-  Supplier getRecordAuditedOnSupplier() {
-<span class="fc" id="L180">    return recordAuditedOnSupplier;</span>
-  }
+<span class="fc" id="L182">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 98887c10ada62f7047d0ec93eedd7340006b47a3 2026-12-07T18:32:20</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 70c910bbe12c682eb045e2fd93ce2977fdfb36f8 2026-12-17T00:55:24</div></body></html>

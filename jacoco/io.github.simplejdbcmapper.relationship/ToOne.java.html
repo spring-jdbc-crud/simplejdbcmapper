@@ -27,97 +27,84 @@ import org.springframework.util.CollectionUtils;
  *
  * @author Antony Joseph
  */
-class ToOne {
+class ToOne extends AbstractRelationship {
   private final Class&lt;?&gt; mainType;
   private final Class&lt;?&gt; relatedType;
-  private Method mainObjJoinPropertyReadMethod;
-  private Method relatedObjJoinPropertyReadMethod;
   private Method mainObjPropertyToPopulateWriteMethod;
+  private JoinCondition joinCondition;
 
-<span class="fc" id="L37">  ToOne(Class&lt;?&gt; mainType, Class&lt;?&gt; relatedType) {</span>
-<span class="fc" id="L38">    Assert.notNull(mainType, &quot;mainType must not be null&quot;);</span>
-<span class="fc" id="L39">    Assert.notNull(relatedType, &quot;relatedType must not be null&quot;);</span>
-<span class="fc" id="L40">    this.mainType = mainType;</span>
-<span class="fc" id="L41">    this.relatedType = relatedType;</span>
-<span class="fc" id="L42">  }</span>
+<span class="fc" id="L36">  ToOne(Class&lt;?&gt; mainType, Class&lt;?&gt; relatedType) {</span>
+<span class="fc" id="L37">    Assert.notNull(mainType, &quot;mainType must not be null&quot;);</span>
+<span class="fc" id="L38">    Assert.notNull(relatedType, &quot;relatedType must not be null&quot;);</span>
+<span class="fc" id="L39">    this.mainType = mainType;</span>
+<span class="fc" id="L40">    this.relatedType = relatedType;</span>
+<span class="fc" id="L41">  }</span>
 
-  void joinOn(String mainObjJoinProperty, String relatedObjJoinProperty) {
-<span class="fc" id="L45">    Assert.notNull(mainObjJoinProperty, &quot;mainObjJoinProperty must not be null&quot;);</span>
-<span class="fc" id="L46">    Assert.notNull(relatedObjJoinProperty, &quot;relatedObjJoinProperty must not be null&quot;);</span>
+  void joinOn(String mainObjProperty, String relatedObjProperty) {
+<span class="fc" id="L44">    Assert.notNull(mainObjProperty, &quot;mainObjProperty must not be null&quot;);</span>
+<span class="fc" id="L45">    Assert.notNull(relatedObjProperty, &quot;relatedObjProperty must not be null&quot;);</span>
+<span class="fc" id="L46">    joinOn(new JoinCondition(mainObjProperty, relatedObjProperty));</span>
+<span class="fc" id="L47">  }</span>
 
-<span class="fc" id="L48">    Class&lt;?&gt; mainObjJoinPropertyType =</span>
-<span class="fc" id="L49">        RelationshipUtils.getPropertyType(mainType, mainObjJoinProperty);</span>
-<span class="fc" id="L50">    Class&lt;?&gt; relatedObjJoinPropertyType =</span>
-<span class="fc" id="L51">        RelationshipUtils.getPropertyType(relatedType, relatedObjJoinProperty);</span>
-<span class="fc bfc" id="L52" title="All 2 branches covered.">    if (mainObjJoinPropertyType != relatedObjJoinPropertyType) {</span>
-<span class="fc" id="L53">      throw new IllegalArgumentException(</span>
-          &quot;Conflicting property types. Property type of %s.%s and %s.%s are not the same.&quot;
-<span class="fc" id="L55">              .formatted(</span>
-<span class="fc" id="L56">                  mainType.getSimpleName(),</span>
-                  mainObjJoinProperty,
-<span class="fc" id="L58">                  relatedType.getSimpleName(),</span>
-                  relatedObjJoinProperty));
-    }
-
-<span class="fc" id="L62">    this.mainObjJoinPropertyReadMethod =</span>
-<span class="fc" id="L63">        RelationshipUtils.getReadMethod(mainType, mainObjJoinProperty);</span>
-<span class="fc" id="L64">    this.relatedObjJoinPropertyReadMethod =</span>
-<span class="fc" id="L65">        RelationshipUtils.getReadMethod(relatedType, relatedObjJoinProperty);</span>
-<span class="fc" id="L66">  }</span>
+  void joinOn(JoinCondition joinCondition) {
+<span class="fc" id="L50">    validateJoinCondition(this.mainType, this.relatedType, joinCondition);</span>
+<span class="fc" id="L51">    this.joinCondition = joinCondition;</span>
+<span class="fc" id="L52">  }</span>
 
   void populate(String mainObjPropertyToPopulate) {
-<span class="fc" id="L69">    Assert.notNull(mainObjPropertyToPopulate, &quot;mainObjPropertyToPopulate must not be null&quot;);</span>
-<span class="fc" id="L70">    this.mainObjPropertyToPopulateWriteMethod =</span>
-<span class="fc" id="L71">        RelationshipUtils.getWriteMethod(mainType, mainObjPropertyToPopulate);</span>
-<span class="fc" id="L72">  }</span>
+<span class="fc" id="L55">    Assert.notNull(mainObjPropertyToPopulate, &quot;mainObjPropertyToPopulate must not be null&quot;);</span>
+<span class="fc" id="L56">    this.mainObjPropertyToPopulateWriteMethod =</span>
+<span class="fc" id="L57">        getWriteMethod(this.mainType, mainObjPropertyToPopulate);</span>
+<span class="fc" id="L58">  }</span>
 
   &lt;T, U&gt; void process(List&lt;T&gt; mainObjList, List&lt;U&gt; relatedObjList) {
-<span class="pc bpc" id="L75" title="1 of 4 branches missed.">    if (CollectionUtils.isEmpty(mainObjList) || CollectionUtils.isEmpty(relatedObjList)) {</span>
-<span class="fc" id="L76">      return;</span>
+<span class="pc bpc" id="L61" title="1 of 4 branches missed.">    if (CollectionUtils.isEmpty(mainObjList) || CollectionUtils.isEmpty(relatedObjList)) {</span>
+<span class="fc" id="L62">      return;</span>
     }
-
     try {
-<span class="fc" id="L80">      Map&lt;Object, U&gt; joinPropToRelatedObjMap =</span>
-<span class="fc" id="L81">          getJoinPropToRelatedObjMap(relatedObjList, relatedObjJoinPropertyReadMethod);</span>
-<span class="fc bfc" id="L82" title="All 2 branches covered.">      for (T mainObj : mainObjList) {</span>
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (mainObj != null) {</span>
-<span class="fc" id="L84">          Object mainObjJoinPropertyValue = mainObjJoinPropertyReadMethod.invoke(mainObj);</span>
-<span class="fc" id="L85">          U relatedObj = joinPropToRelatedObjMap.get(mainObjJoinPropertyValue);</span>
-<span class="fc" id="L86">          populateProperty(mainObj, relatedObj);</span>
+<span class="fc" id="L65">      Map&lt;Object, U&gt; relatedObjByFk = mapRelatedObjByFk(relatedObjList);</span>
+<span class="fc" id="L66">      JoinKey mainObjJoinKey = getJoinKey(this.mainType, this.joinCondition.getValues().keySet());</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">      for (T mainObj : mainObjList) {</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (mainObj != null) {</span>
+<span class="fc" id="L69">          Object mainObjJoinKeyVal = getJoinKeyValue(mainObj, mainObjJoinKey);</span>
+<span class="fc" id="L70">          U relatedObj = relatedObjByFk.get(mainObjJoinKeyVal);</span>
+<span class="fc" id="L71">          populateProperty(mainObj, relatedObj);</span>
         }
-<span class="fc" id="L88">      }</span>
-<span class="fc" id="L89">    } catch (Exception e) {</span>
-<span class="fc" id="L90">      throw new MapperException(e.getMessage(), e);</span>
-<span class="fc" id="L91">    }</span>
-<span class="fc" id="L92">  }</span>
+<span class="fc" id="L73">      }</span>
+<span class="fc" id="L74">    } catch (Exception e) {</span>
+<span class="fc" id="L75">      throw new MapperException(e.getMessage(), e);</span>
+<span class="fc" id="L76">    }</span>
+<span class="fc" id="L77">  }</span>
 
   private &lt;U, T&gt; void populateProperty(T mainObj, U relatedObj) {
     try {
-<span class="fc" id="L96">      mainObjPropertyToPopulateWriteMethod.invoke(mainObj, relatedObj);</span>
-<span class="fc" id="L97">    } catch (Exception e) {</span>
-<span class="fc" id="L98">      throw new MapperException(</span>
-<span class="fc" id="L99">          e.getMessage()</span>
+<span class="fc" id="L81">      this.mainObjPropertyToPopulateWriteMethod.invoke(mainObj, relatedObj);</span>
+<span class="fc" id="L82">    } catch (Exception e) {</span>
+<span class="fc" id="L83">      throw new MapperException(</span>
+<span class="fc" id="L84">          e.getMessage()</span>
               + &quot;. Invoking &quot;
-              + mainObjPropertyToPopulateWriteMethod
+              + this.mainObjPropertyToPopulateWriteMethod
               + &quot; with value &quot;
               + relatedObj,
           e);
-<span class="fc" id="L105">    }</span>
-<span class="fc" id="L106">  }</span>
+<span class="fc" id="L90">    }</span>
+<span class="fc" id="L91">  }</span>
 
-  private &lt;U&gt; Map&lt;Object, U&gt; getJoinPropToRelatedObjMap(
-      List&lt;U&gt; relatedObjList, Method relatedObjJoinPropertyReadMethod)
+  private &lt;U&gt; Map&lt;Object, U&gt; mapRelatedObjByFk(List&lt;U&gt; relatedObjList)
       throws IllegalAccessException, InvocationTargetException {
-<span class="fc" id="L111">    Map&lt;Object, U&gt; joinPropToRelatedObjMap = new HashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L112" title="All 2 branches covered.">    for (U relatedObj : relatedObjList) {</span>
-<span class="fc bfc" id="L113" title="All 2 branches covered.">      if (relatedObj != null) {</span>
-<span class="fc" id="L114">        Object relatedObjJoinPropertyValue = relatedObjJoinPropertyReadMethod.invoke(relatedObj);</span>
-<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (relatedObjJoinPropertyValue != null) {</span>
-<span class="fc" id="L116">          joinPropToRelatedObjMap.put(relatedObjJoinPropertyValue, relatedObj);</span>
+    // using rightOperand of joinCondition
+<span class="fc" id="L96">    JoinKey relatedObjJoinKey =</span>
+<span class="fc" id="L97">        getJoinKey(this.relatedType, this.joinCondition.getValues().values());</span>
+<span class="fc" id="L98">    Map&lt;Object, U&gt; relatedObjByFk = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">    for (U relatedObj : relatedObjList) {</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">      if (relatedObj != null) {</span>
+<span class="fc" id="L101">        Object relatedFkVal = getJoinKeyValue(relatedObj, relatedObjJoinKey);</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (relatedFkVal != null) {</span>
+<span class="fc" id="L103">          relatedObjByFk.put(relatedFkVal, relatedObj);</span>
         }
       }
-<span class="fc" id="L119">    }</span>
-<span class="fc" id="L120">    return joinPropToRelatedObjMap;</span>
+<span class="fc" id="L106">    }</span>
+<span class="fc" id="L107">    return relatedObjByFk;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 98887c10ada62f7047d0ec93eedd7340006b47a3 2026-12-07T18:32:20</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 70c910bbe12c682eb045e2fd93ce2977fdfb36f8 2026-12-17T00:55:24</div></body></html>

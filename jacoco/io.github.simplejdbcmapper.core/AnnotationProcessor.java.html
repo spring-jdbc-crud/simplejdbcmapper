@@ -18,6 +18,7 @@ import io.github.simplejdbcmapper.annotation.ColumnConstants;
 import io.github.simplejdbcmapper.annotation.CreatedBy;
 import io.github.simplejdbcmapper.annotation.CreatedOn;
 import io.github.simplejdbcmapper.annotation.Id;
+import io.github.simplejdbcmapper.annotation.IdType;
 import io.github.simplejdbcmapper.annotation.Table;
 import io.github.simplejdbcmapper.annotation.UpdatedBy;
 import io.github.simplejdbcmapper.annotation.UpdatedOn;
@@ -40,206 +41,228 @@ import org.springframework.util.StringUtils;
  *
  * @author Antony Joseph
  */
-<span class="fc" id="L43">class AnnotationProcessor {</span>
+<span class="fc" id="L44">class AnnotationProcessor {</span>
 
   Table getTableAnnotation(Class&lt;?&gt; entityType) {
-<span class="fc" id="L46">    Table tableAnnotation = AnnotationUtils.findAnnotation(entityType, Table.class);</span>
-<span class="fc" id="L47">    validateTableAnnotation(tableAnnotation, entityType);</span>
-<span class="fc" id="L48">    return tableAnnotation;</span>
+<span class="fc" id="L47">    Table tableAnnotation = AnnotationUtils.findAnnotation(entityType, Table.class);</span>
+<span class="fc" id="L48">    validateTableAnnotation(tableAnnotation, entityType);</span>
+<span class="fc" id="L49">    return tableAnnotation;</span>
   }
 
   void processColumnAnnotation(
       Field field, Map&lt;String, PropertyMapping&gt; propNameToPropertyMapping) {
-<span class="fc" id="L53">    Column colAnnotation = AnnotationUtils.findAnnotation(field, Column.class);</span>
-<span class="fc bfc" id="L54" title="All 2 branches covered.">    if (colAnnotation != null) {</span>
-<span class="fc" id="L55">      String propertyName = field.getName();</span>
-<span class="fc" id="L56">      String colName = colAnnotation.name();</span>
-<span class="fc bfc" id="L57" title="All 2 branches covered.">      if (ColumnConstants.NAME_UNKNOWN.equals(colName)) {</span>
+<span class="fc" id="L54">    Column colAnnotation = AnnotationUtils.findAnnotation(field, Column.class);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">    if (colAnnotation != null) {</span>
+<span class="fc" id="L56">      String propertyName = field.getName();</span>
+<span class="fc" id="L57">      String colName = colAnnotation.name();</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">      if (ColumnConstants.NAME_UNKNOWN.equals(colName)) {</span>
         // default name
-<span class="fc" id="L59">        colName = InternalUtils.toUnderscoreName(propertyName);</span>
+<span class="fc" id="L60">        colName = InternalUtils.toUnderscoreName(propertyName);</span>
       }
-<span class="fc" id="L61">      validateColumnName(colName, propertyName);</span>
-<span class="fc" id="L62">      Integer sqlType = InternalUtils.javaTypeToSqlParameterType(field.getType());</span>
-<span class="fc bfc" id="L63" title="All 2 branches covered.">      if (colAnnotation.sqlType() != ColumnConstants.TYPE_UNKNOWN) {</span>
+<span class="fc" id="L62">      validateColumnName(colName, propertyName);</span>
+<span class="fc" id="L63">      Integer sqlType = InternalUtils.javaTypeToSqlParameterType(field.getType());</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">      if (colAnnotation.sqlType() != ColumnConstants.TYPE_UNKNOWN) {</span>
         // sqlType has been configured in @Column
-<span class="fc" id="L65">        sqlType = colAnnotation.sqlType();</span>
+<span class="fc" id="L66">        sqlType = colAnnotation.sqlType();</span>
       }
 
-<span class="fc" id="L68">      Class&lt;?&gt; converterClass = null;</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">      if (colAnnotation.converter() != Object.class) {</span>
+<span class="fc" id="L69">      Class&lt;?&gt; converterClass = null;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">      if (colAnnotation.converter() != Object.class) {</span>
         // converter has been configured in @Column
-<span class="fc" id="L71">        converterClass = colAnnotation.converter();</span>
+<span class="fc" id="L72">        converterClass = colAnnotation.converter();</span>
       }
 
-<span class="fc" id="L74">      PropertyMapping propertyMapping =</span>
-<span class="fc" id="L75">          new PropertyMapping(propertyName, field.getType(), colName, sqlType, converterClass);</span>
-<span class="fc" id="L76">      propNameToPropertyMapping.put(propertyName, propertyMapping);</span>
+<span class="fc" id="L75">      PropertyMapping propertyMapping =</span>
+<span class="fc" id="L76">          new PropertyMapping(propertyName, field.getType(), colName, sqlType, converterClass);</span>
+<span class="fc" id="L77">      propNameToPropertyMapping.put(propertyName, propertyMapping);</span>
     }
-<span class="fc" id="L78">  }</span>
+<span class="fc" id="L79">  }</span>
 
   void processIdAnnotation(Field field, Map&lt;String, PropertyMapping&gt; propNameToPropertyMapping) {
-<span class="fc" id="L81">    processAnnotation(Id.class, field, propNameToPropertyMapping);</span>
-<span class="fc" id="L82">  }</span>
+<span class="fc" id="L82">    processAnnotation(Id.class, field, propNameToPropertyMapping);</span>
+<span class="fc" id="L83">  }</span>
 
   void processVersionAnnotation(
       Field field, Map&lt;String, PropertyMapping&gt; propNameToPropertyMapping) {
-<span class="fc" id="L86">    processAnnotation(Version.class, field, propNameToPropertyMapping);</span>
-<span class="fc" id="L87">  }</span>
+<span class="fc" id="L87">    processAnnotation(Version.class, field, propNameToPropertyMapping);</span>
+<span class="fc" id="L88">  }</span>
 
   void processCreatedOnAnnotation(
       Field field, Map&lt;String, PropertyMapping&gt; propNameToPropertyMapping) {
-<span class="fc" id="L91">    processAnnotation(CreatedOn.class, field, propNameToPropertyMapping);</span>
-<span class="fc" id="L92">  }</span>
+<span class="fc" id="L92">    processAnnotation(CreatedOn.class, field, propNameToPropertyMapping);</span>
+<span class="fc" id="L93">  }</span>
 
   void processUpdatedOnAnnotation(
       Field field, Map&lt;String, PropertyMapping&gt; propNameToPropertyMapping) {
-<span class="fc" id="L96">    processAnnotation(UpdatedOn.class, field, propNameToPropertyMapping);</span>
-<span class="fc" id="L97">  }</span>
+<span class="fc" id="L97">    processAnnotation(UpdatedOn.class, field, propNameToPropertyMapping);</span>
+<span class="fc" id="L98">  }</span>
 
   void processCreatedByAnnotation(
       Field field, Map&lt;String, PropertyMapping&gt; propNameToPropertyMapping) {
-<span class="fc" id="L101">    processAnnotation(CreatedBy.class, field, propNameToPropertyMapping);</span>
-<span class="fc" id="L102">  }</span>
+<span class="fc" id="L102">    processAnnotation(CreatedBy.class, field, propNameToPropertyMapping);</span>
+<span class="fc" id="L103">  }</span>
 
   void processUpdatedByAnnotation(
       Field field, Map&lt;String, PropertyMapping&gt; propNameToPropertyMapping) {
-<span class="fc" id="L106">    processAnnotation(UpdatedBy.class, field, propNameToPropertyMapping);</span>
-<span class="fc" id="L107">  }</span>
+<span class="fc" id="L107">    processAnnotation(UpdatedBy.class, field, propNameToPropertyMapping);</span>
+<span class="fc" id="L108">  }</span>
 
   void validateAnnotations(List&lt;PropertyMapping&gt; propertyMappings, Class&lt;?&gt; type) {
-<span class="fc" id="L110">    annotationTypeCheck(propertyMappings, type);</span>
-<span class="fc" id="L111">    annotationDuplicateCheck(propertyMappings, type);</span>
-<span class="fc" id="L112">    annotationConflictCheck(propertyMappings, type);</span>
-<span class="fc" id="L113">  }</span>
+<span class="fc" id="L111">    validateIdAnnotations(propertyMappings, type);</span>
+<span class="fc" id="L112">    annotationTypeCheck(propertyMappings, type);</span>
+<span class="fc" id="L113">    annotationDuplicateCheck(propertyMappings, type);</span>
+<span class="fc" id="L114">    annotationConflictCheck(propertyMappings, type);</span>
+<span class="fc" id="L115">  }</span>
 
   private &lt;T extends Annotation&gt; void processAnnotation(
       Class&lt;T&gt; annotationType,
       Field field,
       Map&lt;String, PropertyMapping&gt; propNameToPropertyMapping) {
-<span class="fc" id="L119">    Annotation annotation = AnnotationUtils.findAnnotation(field, annotationType);</span>
-<span class="fc bfc" id="L120" title="All 2 branches covered.">    if (annotation != null) {</span>
-<span class="fc" id="L121">      String propertyName = field.getName();</span>
-<span class="fc" id="L122">      PropertyMapping propMapping = propNameToPropertyMapping.get(propertyName);</span>
-<span class="fc bfc" id="L123" title="All 2 branches covered.">      if (propMapping == null) { // it means there is no @Column annotation for the property</span>
-<span class="fc" id="L124">        String colName = InternalUtils.toUnderscoreName(propertyName); // the default column name</span>
-<span class="fc" id="L125">        Integer sqlType = InternalUtils.javaTypeToSqlParameterType(field.getType());</span>
-<span class="fc" id="L126">        propMapping = new PropertyMapping(propertyName, field.getType(), colName, sqlType, null);</span>
-<span class="fc" id="L127">        propNameToPropertyMapping.put(propertyName, propMapping);</span>
+<span class="fc" id="L121">    Annotation annotation = AnnotationUtils.findAnnotation(field, annotationType);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">    if (annotation != null) {</span>
+<span class="fc" id="L123">      String propertyName = field.getName();</span>
+<span class="fc" id="L124">      PropertyMapping propMapping = propNameToPropertyMapping.get(propertyName);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">      if (propMapping == null) { // it means there is no @Column annotation for the property</span>
+<span class="fc" id="L126">        String colName = InternalUtils.toUnderscoreName(propertyName); // the default column name</span>
+<span class="fc" id="L127">        Integer sqlType = InternalUtils.javaTypeToSqlParameterType(field.getType());</span>
+<span class="fc" id="L128">        propMapping = new PropertyMapping(propertyName, field.getType(), colName, sqlType, null);</span>
+<span class="fc" id="L129">        propNameToPropertyMapping.put(propertyName, propMapping);</span>
       }
-<span class="fc" id="L129">      BeanWrapper bw = new BeanWrapperImpl(propMapping);</span>
+<span class="fc" id="L131">      BeanWrapper bw = new BeanWrapperImpl(propMapping);</span>
       // set idAnnotation, versionAnnotation, createdOnAnnotation etc on
       // PropertyMapping object
-<span class="fc" id="L132">      bw.setPropertyValue(</span>
-<span class="fc" id="L133">          StringUtils.uncapitalize(annotationType.getSimpleName()) + &quot;Annotation&quot;, true);</span>
+<span class="fc" id="L134">      bw.setPropertyValue(</span>
+<span class="fc" id="L135">          StringUtils.uncapitalize(annotationType.getSimpleName()) + &quot;Annotation&quot;, true);</span>
+
+<span class="fc bfc" id="L137" title="All 4 branches covered.">      if (annotationType == Id.class &amp;&amp; ((Id) annotation).type() == IdType.AUTO_GENERATED) {</span>
+<span class="fc" id="L138">        bw.setPropertyValue(&quot;idAutoGenerated&quot;, true);</span>
+      }
     }
-<span class="fc" id="L135">  }</span>
+<span class="fc" id="L141">  }</span>
 
   private void validateTableAnnotation(Table tableAnnotation, Class&lt;?&gt; entityType) {
-<span class="fc bfc" id="L138" title="All 2 branches covered.">    if (tableAnnotation == null) {</span>
-<span class="fc" id="L139">      throw new AnnotationException(</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">    if (tableAnnotation == null) {</span>
+<span class="fc" id="L145">      throw new AnnotationException(</span>
           &quot;%s does not have the @Table annotation. It is required&quot;
-<span class="fc" id="L141">              .formatted(entityType.getSimpleName()));</span>
+<span class="fc" id="L147">              .formatted(entityType.getSimpleName()));</span>
     }
-<span class="fc bfc" id="L143" title="All 2 branches covered.">    if (!StringUtils.hasText(tableAnnotation.name())) {</span>
-<span class="fc" id="L144">      throw new AnnotationException(</span>
-          &quot;%s - @Table annotation: table name should not be blank.&quot;
-<span class="fc" id="L146">              .formatted(entityType.getSimpleName()));</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">    if (!StringUtils.hasText(tableAnnotation.name())) {</span>
+<span class="fc" id="L150">      throw new AnnotationException(</span>
+          &quot;%s - @Table annotation: table name must not be blank.&quot;
+<span class="fc" id="L152">              .formatted(entityType.getSimpleName()));</span>
     }
-<span class="fc bfc" id="L148" title="All 2 branches covered.">    if (StringUtils.containsWhitespace(tableAnnotation.name())) {</span>
-<span class="fc" id="L149">      throw new AnnotationException(</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">    if (StringUtils.containsWhitespace(tableAnnotation.name())) {</span>
+<span class="fc" id="L155">      throw new AnnotationException(</span>
           &quot;%s - @Table annotation: no support for table names with spaces.&quot;
-<span class="fc" id="L151">              .formatted(entityType.getSimpleName()));</span>
+<span class="fc" id="L157">              .formatted(entityType.getSimpleName()));</span>
     }
-<span class="fc" id="L153">  }</span>
+<span class="fc" id="L159">  }</span>
 
   private void validateColumnName(String colName, String propertyName) {
-<span class="fc bfc" id="L156" title="All 2 branches covered.">    if (!StringUtils.hasText(colName)) {</span>
-<span class="fc" id="L157">      throw new AnnotationException(</span>
-          &quot;@Column annotation: column name should not be blank. property: %s&quot;
-<span class="fc" id="L159">              .formatted(propertyName));</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">    if (!StringUtils.hasText(colName)) {</span>
+<span class="fc" id="L163">      throw new AnnotationException(</span>
+          &quot;@Column annotation: column name must not be blank. property: %s&quot;
+<span class="fc" id="L165">              .formatted(propertyName));</span>
     }
-<span class="fc bfc" id="L161" title="All 2 branches covered.">    if (StringUtils.containsWhitespace(colName)) {</span>
-<span class="fc" id="L162">      throw new AnnotationException(</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">    if (StringUtils.containsWhitespace(colName)) {</span>
+<span class="fc" id="L168">      throw new AnnotationException(</span>
           &quot;@Column annotation: no support for column names with spaces. property: %s&quot;
-<span class="fc" id="L164">              .formatted(propertyName));</span>
+<span class="fc" id="L170">              .formatted(propertyName));</span>
     }
-<span class="fc" id="L166">  }</span>
+<span class="fc" id="L172">  }</span>
 
   private void annotationTypeCheck(List&lt;PropertyMapping&gt; propertyMappings, Class&lt;?&gt; entityType) {
-<span class="fc bfc" id="L169" title="All 2 branches covered.">    for (PropertyMapping propMapping : propertyMappings) {</span>
-<span class="fc bfc" id="L170" title="All 2 branches covered.">      if (propMapping.getPropertyType().isPrimitive()) {</span>
-<span class="fc" id="L171">        throw new AnnotationException(</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">    for (PropertyMapping propMapping : propertyMappings) {</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">      if (propMapping.getPropertyType().isPrimitive()) {</span>
+<span class="fc" id="L177">        throw new AnnotationException(</span>
             &quot;%s.%s is a primitive. Mapper does not support primitive types. Use the corresponding java wrapper type.&quot;
-<span class="fc" id="L173">                .formatted(entityType.getSimpleName(), propMapping.getPropertyName()));</span>
-<span class="fc bfc" id="L174" title="All 2 branches covered.">      } else if (propMapping.getPropertyType() == Blob.class) {</span>
-<span class="fc" id="L175">        throw new AnnotationException(</span>
+<span class="fc" id="L179">                .formatted(entityType.getSimpleName(), propMapping.getPropertyName()));</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">      } else if (propMapping.getPropertyType() == Blob.class) {</span>
+<span class="fc" id="L181">        throw new AnnotationException(</span>
             &quot;%s.%s is of type java.sql.Blob and is not supported. Try using java type byte[] instead.&quot;
-<span class="fc" id="L177">                .formatted(entityType.getSimpleName(), propMapping.getPropertyName()));</span>
-<span class="fc bfc" id="L178" title="All 2 branches covered.">      } else if (propMapping.getPropertyType() == Clob.class) {</span>
-<span class="fc" id="L179">        throw new AnnotationException(</span>
+<span class="fc" id="L183">                .formatted(entityType.getSimpleName(), propMapping.getPropertyName()));</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">      } else if (propMapping.getPropertyType() == Clob.class) {</span>
+<span class="fc" id="L185">        throw new AnnotationException(</span>
             &quot;%s.%s is of type java.sql.Clob and is not supported. Try using java type String instead.&quot;
-<span class="fc" id="L181">                .formatted(entityType.getSimpleName(), propMapping.getPropertyName()));</span>
-<span class="fc bfc" id="L182" title="All 2 branches covered.">      } else if (propMapping.isVersionAnnotation()</span>
-<span class="fc bfc" id="L183" title="All 2 branches covered.">          &amp;&amp; propMapping.getPropertyType() != Integer.class) {</span>
-<span class="fc" id="L184">        throw new AnnotationException(</span>
+<span class="fc" id="L187">                .formatted(entityType.getSimpleName(), propMapping.getPropertyName()));</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">      } else if (propMapping.isVersionAnnotation()</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">          &amp;&amp; propMapping.getPropertyType() != Integer.class) {</span>
+<span class="fc" id="L190">        throw new AnnotationException(</span>
             &quot;@Version requires the type of property %s.%s to be Integer&quot;
-<span class="fc" id="L186">                .formatted(entityType.getSimpleName(), propMapping.getPropertyName()));</span>
+<span class="fc" id="L192">                .formatted(entityType.getSimpleName(), propMapping.getPropertyName()));</span>
       }
-<span class="fc" id="L188">    }</span>
-<span class="fc" id="L189">  }</span>
+<span class="fc" id="L194">    }</span>
+<span class="fc" id="L195">  }</span>
 
   private void annotationDuplicateCheck(
       List&lt;PropertyMapping&gt; propertyMappings, Class&lt;?&gt; entityType) {
-<span class="fc" id="L193">    Map&lt;Class&lt;?&gt;, Integer&gt; map = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L194">    map.put(Id.class, 0);</span>
-<span class="fc" id="L195">    map.put(Version.class, 0);</span>
-<span class="fc" id="L196">    map.put(CreatedOn.class, 0);</span>
-<span class="fc" id="L197">    map.put(CreatedBy.class, 0);</span>
-<span class="fc" id="L198">    map.put(UpdatedOn.class, 0);</span>
-<span class="fc" id="L199">    map.put(UpdatedBy.class, 0);</span>
+<span class="fc" id="L199">    Map&lt;Class&lt;?&gt;, Integer&gt; map = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L200">    map.put(Version.class, 0);</span>
+<span class="fc" id="L201">    map.put(CreatedOn.class, 0);</span>
+<span class="fc" id="L202">    map.put(CreatedBy.class, 0);</span>
+<span class="fc" id="L203">    map.put(UpdatedOn.class, 0);</span>
+<span class="fc" id="L204">    map.put(UpdatedBy.class, 0);</span>
 
-<span class="fc bfc" id="L201" title="All 2 branches covered.">    for (PropertyMapping propMapping : propertyMappings) {</span>
-<span class="fc bfc" id="L202" title="All 2 branches covered.">      for (Map.Entry&lt;Class&lt;?&gt;, Integer&gt; entry : map.entrySet()) {</span>
-<span class="fc bfc" id="L203" title="All 2 branches covered.">        if (propMapping.hasAnnotation(entry.getKey())) {</span>
-<span class="fc" id="L204">          map.merge(entry.getKey(), 1, Integer::sum); // add 1</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">    for (PropertyMapping propMapping : propertyMappings) {</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">      for (Map.Entry&lt;Class&lt;?&gt;, Integer&gt; entry : map.entrySet()) {</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">        if (propMapping.hasAnnotation(entry.getKey())) {</span>
+<span class="fc" id="L209">          map.merge(entry.getKey(), 1, Integer::sum); // add 1</span>
         }
-<span class="fc bfc" id="L206" title="All 2 branches covered.">        if (entry.getValue() &gt; 1) {</span>
-<span class="fc" id="L207">          throw new AnnotationException(</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">        if (entry.getValue() &gt; 1) {</span>
+<span class="fc" id="L212">          throw new AnnotationException(</span>
               &quot;%s has multiple @%s annotations&quot;
-<span class="fc" id="L209">                  .formatted(entityType.getSimpleName(), entry.getKey().getSimpleName()));</span>
+<span class="fc" id="L214">                  .formatted(entityType.getSimpleName(), entry.getKey().getSimpleName()));</span>
         }
-<span class="fc" id="L211">      }</span>
-<span class="fc" id="L212">    }</span>
-<span class="fc" id="L213">  }</span>
+<span class="fc" id="L216">      }</span>
+<span class="fc" id="L217">    }</span>
+<span class="fc" id="L218">  }</span>
 
   private void annotationConflictCheck(
       List&lt;PropertyMapping&gt; propertyMappings, Class&lt;?&gt; entityType) {
-<span class="fc bfc" id="L217" title="All 2 branches covered.">    for (PropertyMapping propMapping : propertyMappings) {</span>
-<span class="fc" id="L218">      int conflictCnt = 0;</span>
-<span class="fc bfc" id="L219" title="All 2 branches covered.">      if (propMapping.isIdAnnotation()) {</span>
-<span class="fc" id="L220">        conflictCnt++;</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">    for (PropertyMapping propMapping : propertyMappings) {</span>
+<span class="fc" id="L223">      int conflictCnt = 0;</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">      if (propMapping.isIdAnnotation()) {</span>
+<span class="fc" id="L225">        conflictCnt++;</span>
       }
-<span class="fc bfc" id="L222" title="All 2 branches covered.">      if (propMapping.isVersionAnnotation()) {</span>
-<span class="fc" id="L223">        conflictCnt++;</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">      if (propMapping.isVersionAnnotation()) {</span>
+<span class="fc" id="L228">        conflictCnt++;</span>
       }
-<span class="fc bfc" id="L225" title="All 2 branches covered.">      if (propMapping.isCreatedOnAnnotation()) {</span>
-<span class="fc" id="L226">        conflictCnt++;</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">      if (propMapping.isCreatedOnAnnotation()) {</span>
+<span class="fc" id="L231">        conflictCnt++;</span>
       }
-<span class="fc bfc" id="L228" title="All 2 branches covered.">      if (propMapping.isCreatedByAnnotation()) {</span>
-<span class="fc" id="L229">        conflictCnt++;</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">      if (propMapping.isCreatedByAnnotation()) {</span>
+<span class="fc" id="L234">        conflictCnt++;</span>
       }
-<span class="fc bfc" id="L231" title="All 2 branches covered.">      if (propMapping.isUpdatedOnAnnotation()) {</span>
-<span class="fc" id="L232">        conflictCnt++;</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">      if (propMapping.isUpdatedOnAnnotation()) {</span>
+<span class="fc" id="L237">        conflictCnt++;</span>
       }
-<span class="fc bfc" id="L234" title="All 2 branches covered.">      if (propMapping.isUpdatedByAnnotation()) {</span>
-<span class="fc" id="L235">        conflictCnt++;</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">      if (propMapping.isUpdatedByAnnotation()) {</span>
+<span class="fc" id="L240">        conflictCnt++;</span>
       }
-<span class="fc bfc" id="L237" title="All 2 branches covered.">      if (conflictCnt &gt; 1) {</span>
-<span class="fc" id="L238">        throw new AnnotationException(</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">      if (conflictCnt &gt; 1) {</span>
+<span class="fc" id="L243">        throw new AnnotationException(</span>
             &quot;%s.%s has multiple annotations that conflict&quot;
-<span class="fc" id="L240">                .formatted(entityType.getSimpleName(), propMapping.getPropertyName()));</span>
+<span class="fc" id="L245">                .formatted(entityType.getSimpleName(), propMapping.getPropertyName()));</span>
       }
-<span class="fc" id="L242">    }</span>
-<span class="fc" id="L243">  }</span>
+<span class="fc" id="L247">    }</span>
+<span class="fc" id="L248">  }</span>
+
+  void validateIdAnnotations(List&lt;PropertyMapping&gt; propertyMappings, Class&lt;?&gt; entityType) {
+<span class="fc" id="L251">    int idCnt = 0;</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">    for (PropertyMapping propMapping : propertyMappings) {</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">      if (propMapping.hasAnnotation(Id.class)) {</span>
+<span class="fc" id="L254">        idCnt++;</span>
+<span class="pc bpc" id="L255" title="1 of 2 branches missed.">        if (propMapping.isWithConverterAttribute()) {</span>
+<span class="nc" id="L256">          throw new AnnotationException(</span>
+              &quot;%s: @Id annotations do not support converters.&quot;
+<span class="nc" id="L258">                  .formatted(entityType.getSimpleName()));</span>
+        }
+      }
+<span class="fc" id="L261">    }</span>
+<span class="fc bfc" id="L262" title="All 2 branches covered.">    if (idCnt == 0) {</span>
+<span class="fc" id="L263">      throw new AnnotationException(</span>
+<span class="fc" id="L264">          &quot;@Id annotation not found in class %s . It is required&quot;.formatted(entityType.getName()));</span>
+    }
+<span class="fc" id="L266">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 98887c10ada62f7047d0ec93eedd7340006b47a3 2026-12-07T18:32:20</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 70c910bbe12c682eb045e2fd93ce2977fdfb36f8 2026-12-17T00:55:24</div></body></html>

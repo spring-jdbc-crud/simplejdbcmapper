@@ -32,23 +32,25 @@ public class Select implements QueryFluent.Query, QueryFluent.Clauses {
 <span class="fc" id="L32">    this.sqlColumns = sqlColumns;</span>
 <span class="fc" id="L33">  }</span>
 
+  @Override
   public QueryFluent.Clauses hint(String hint) {
-<span class="fc bfc" id="L36" title="All 2 branches covered.">    if (!StringUtils.hasText(hint)) {</span>
-<span class="fc" id="L37">      throw new IllegalArgumentException(&quot;hint should not be empty&quot;);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">    if (!StringUtils.hasText(hint)) {</span>
+<span class="fc" id="L38">      throw new IllegalArgumentException(&quot;hint must not be empty&quot;);</span>
     }
-<span class="fc" id="L39">    this.hint = hint;</span>
-<span class="fc" id="L40">    return this;</span>
+<span class="fc" id="L40">    this.hint = hint;</span>
+<span class="fc" id="L41">    return this;</span>
   }
 
+  @Override
   public String clauses(String clauses) {
-<span class="fc bfc" id="L44" title="All 2 branches covered.">    if (!StringUtils.hasText(clauses)) {</span>
-<span class="fc" id="L45">      throw new IllegalArgumentException(&quot;clauses should not be empty&quot;);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">    if (!StringUtils.hasText(clauses)) {</span>
+<span class="fc" id="L47">      throw new IllegalArgumentException(&quot;clauses must not be empty&quot;);</span>
     }
-<span class="fc" id="L47">    return &quot;&quot;&quot;</span>
+<span class="fc" id="L49">    return &quot;&quot;&quot;</span>
     SELECT %s %s
     %s
     &quot;&quot;&quot;
-<span class="fc" id="L51">        .formatted(hint, sqlColumns, clauses);</span>
+<span class="fc" id="L53">        .formatted(this.hint, this.sqlColumns, clauses);</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 98887c10ada62f7047d0ec93eedd7340006b47a3 2026-12-07T18:32:20</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 70c910bbe12c682eb045e2fd93ce2977fdfb36f8 2026-12-17T00:55:24</div></body></html>

@@ -13,6 +13,7 @@
  */
 package io.github.simplejdbcmapper.relationship;
 
+import io.github.simplejdbcmapper.relationship.RelationshipFluent.Populate;
 import org.springframework.util.Assert;
 
 /**
@@ -21,7 +22,7 @@ import org.springframework.util.Assert;
  *
  * &lt;pre&gt;
  * Relationship orderToManyOrderLine =
- *      Relationshp.type(Order.class).toMany(OrderLine.class).joinOn(&quot;id&quot;, &quot;orderId&quot;.populate(&quot;orderLines&quot;);
+ *      Relationshp.type(Order.class).toMany(OrderLine.class).match(&quot;id&quot;, &quot;orderId&quot;).populate(&quot;orderLines&quot;);
  *
  * {@code List&lt;Order&gt;} orders = relationshipMapper.assemble(orderToManyOrderLine).getList(Order.class);
  *
@@ -33,6 +34,10 @@ import org.springframework.util.Assert;
  * @author Antony Joseph
  */
 public class Relationship {
+  static final String TO_MANY = &quot;toMany&quot;;
+  static final String TO_ONE = &quot;toOne&quot;;
+  static final String TO_MANY_THROUGH = &quot;toManyThrough&quot;;
+
   private final Class&lt;?&gt; mainType;
   private final Class&lt;?&gt; relatedType;
   private final Class&lt;?&gt; throughType;
@@ -41,15 +46,15 @@ public class Relationship {
   private final ToManyThrough toManyThrough;
   private final String relationshipType;
 
-<span class="fc" id="L44">  Relationship(RelationshipBuilder builder) {</span>
-<span class="fc" id="L45">    this.mainType = builder.mainType;</span>
-<span class="fc" id="L46">    this.relatedType = builder.relatedType;</span>
-<span class="fc" id="L47">    this.throughType = builder.throughType;</span>
-<span class="fc" id="L48">    this.toOne = builder.toOne;</span>
-<span class="fc" id="L49">    this.toMany = builder.toMany;</span>
-<span class="fc" id="L50">    this.toManyThrough = builder.toManyThrough;</span>
-<span class="fc" id="L51">    this.relationshipType = builder.relationshipType;</span>
-<span class="fc" id="L52">  }</span>
+<span class="fc" id="L49">  Relationship(RelationshipBuilder builder) {</span>
+<span class="fc" id="L50">    this.mainType = builder.mainType;</span>
+<span class="fc" id="L51">    this.relatedType = builder.relatedType;</span>
+<span class="fc" id="L52">    this.throughType = builder.throughType;</span>
+<span class="fc" id="L53">    this.toOne = builder.toOne;</span>
+<span class="fc" id="L54">    this.toMany = builder.toMany;</span>
+<span class="fc" id="L55">    this.toManyThrough = builder.toManyThrough;</span>
+<span class="fc" id="L56">    this.relationshipType = builder.relationshipType;</span>
+<span class="fc" id="L57">  }</span>
 
   /**
    * Starts the relationship fluent flow.
@@ -58,41 +63,45 @@ public class Relationship {
    * @return RelationshipFluent.RelationshipType
    */
   public static RelationshipFluent.RelationshipType type(Class&lt;?&gt; type) {
-<span class="fc" id="L61">    Assert.notNull(type, &quot;type must not be null&quot;);</span>
-<span class="fc" id="L62">    return new RelationshipBuilder(type);</span>
+<span class="fc" id="L66">    Assert.notNull(type, &quot;type must not be null&quot;);</span>
+<span class="fc" id="L67">    return new RelationshipBuilder(type);</span>
   }
 
   Class&lt;?&gt; getMainType() {
-<span class="fc" id="L66">    return mainType;</span>
+<span class="fc" id="L71">    return this.mainType;</span>
   }
 
   Class&lt;?&gt; getRelatedType() {
-<span class="fc" id="L70">    return relatedType;</span>
+<span class="fc" id="L75">    return this.relatedType;</span>
   }
 
   String getRelationshipType() {
-<span class="fc" id="L74">    return relationshipType;</span>
+<span class="fc" id="L79">    return this.relationshipType;</span>
   }
 
   Class&lt;?&gt; getThroughType() {
-<span class="fc" id="L78">    return throughType;</span>
+<span class="fc" id="L83">    return this.throughType;</span>
   }
 
   ToOne getToOne() {
-<span class="fc" id="L82">    return toOne;</span>
+<span class="fc" id="L87">    return this.toOne;</span>
   }
 
   ToMany getToMany() {
-<span class="fc" id="L86">    return toMany;</span>
+<span class="fc" id="L91">    return this.toMany;</span>
   }
 
   ToManyThrough getToManyThrough() {
-<span class="fc" id="L90">    return toManyThrough;</span>
+<span class="fc" id="L95">    return this.toManyThrough;</span>
   }
 
   @Override
   public String toString() {
-<span class="nc" id="L95">    return mainType.getSimpleName() + &quot; &quot; + relationshipType + &quot; &quot; + relatedType.getSimpleName();</span>
+<span class="nc" id="L100">    return this.mainType.getSimpleName()</span>
+        + &quot; &quot;
+        + this.relationshipType
+        + &quot; &quot;
+<span class="nc" id="L104">        + this.relatedType.getSimpleName();</span>
   }
 
   private static class RelationshipBuilder
@@ -108,63 +117,97 @@ public class Relationship {
     private ToManyThrough toManyThrough;
     private String relationshipType;
 
-<span class="fc" id="L111">    public RelationshipBuilder(Class&lt;?&gt; mainType) {</span>
-<span class="fc" id="L112">      this.mainType = mainType;</span>
-<span class="fc" id="L113">    }</span>
+<span class="fc" id="L120">    public RelationshipBuilder(Class&lt;?&gt; mainType) {</span>
+<span class="fc" id="L121">      this.mainType = mainType;</span>
+<span class="fc" id="L122">    }</span>
 
+    @Override
     public RelationshipFluent.ToOne toOne(Class&lt;?&gt; relatedType) {
-<span class="fc" id="L116">      Assert.notNull(relatedType, &quot;relatedType must not be null&quot;);</span>
-<span class="fc bfc" id="L117" title="All 2 branches covered.">      if (mainType == relatedType) {</span>
-<span class="fc" id="L118">        throw new IllegalArgumentException(&quot;mainType and relatedType cannot be same.&quot;);</span>
+<span class="fc" id="L126">      Assert.notNull(relatedType, &quot;relatedType must not be null&quot;);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">      if (this.mainType == relatedType) {</span>
+<span class="fc" id="L128">        throw new IllegalArgumentException(&quot;mainType and relatedType cannot be same.&quot;);</span>
       }
-<span class="fc" id="L120">      this.relatedType = relatedType;</span>
-<span class="fc" id="L121">      this.relationshipType = RelationshipUtils.TO_ONE;</span>
-<span class="fc" id="L122">      this.toOne = new ToOne(mainType, relatedType);</span>
-<span class="fc" id="L123">      return this;</span>
+<span class="fc" id="L130">      this.relatedType = relatedType;</span>
+<span class="fc" id="L131">      this.relationshipType = TO_ONE;</span>
+<span class="fc" id="L132">      this.toOne = new ToOne(this.mainType, relatedType);</span>
+<span class="fc" id="L133">      return this;</span>
     }
 
+    @Override
     public RelationshipFluent.ToMany toMany(Class&lt;?&gt; relatedType) {
-<span class="fc" id="L127">      Assert.notNull(relatedType, &quot;relatedType must not be null&quot;);</span>
-<span class="fc bfc" id="L128" title="All 2 branches covered.">      if (mainType == relatedType) {</span>
-<span class="fc" id="L129">        throw new IllegalArgumentException(&quot;mainType and relatedType cannot be same.&quot;);</span>
+<span class="fc" id="L138">      Assert.notNull(relatedType, &quot;relatedType must not be null&quot;);</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">      if (this.mainType == relatedType) {</span>
+<span class="fc" id="L140">        throw new IllegalArgumentException(&quot;mainType and relatedType cannot be same.&quot;);</span>
       }
-<span class="fc" id="L131">      this.relatedType = relatedType;</span>
-<span class="fc" id="L132">      this.relationshipType = RelationshipUtils.TO_MANY;</span>
-<span class="fc" id="L133">      this.toMany = new ToMany(mainType, relatedType);</span>
-<span class="fc" id="L134">      return this;</span>
+<span class="fc" id="L142">      this.relatedType = relatedType;</span>
+<span class="fc" id="L143">      this.relationshipType = TO_MANY;</span>
+<span class="fc" id="L144">      this.toMany = new ToMany(this.mainType, relatedType);</span>
+<span class="fc" id="L145">      return this;</span>
     }
 
-    public RelationshipFluent.Populate joinOn(
-        String mainObjJoinProperty, String relatedObjJoinProperty) {
-<span class="fc bfc" id="L139" title="All 2 branches covered.">      if (relationshipType.equals(RelationshipUtils.TO_ONE)) {</span>
-<span class="fc" id="L140">        toOne.joinOn(mainObjJoinProperty, relatedObjJoinProperty);</span>
-<span class="pc bpc" id="L141" title="1 of 2 branches missed.">      } else if (relationshipType.equals(RelationshipUtils.TO_MANY)) {</span>
-<span class="fc" id="L142">        toMany.joinOn(mainObjJoinProperty, relatedObjJoinProperty);</span>
+    @Override
+    public Populate joinOn(String mainProperty, String relatedProperty) {
+<span class="fc bfc" id="L150" title="All 2 branches covered.">      if (this.relationshipType.equals(TO_ONE)) {</span>
+<span class="fc" id="L151">        this.toOne.joinOn(mainProperty, relatedProperty);</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">      } else if (this.relationshipType.equals(TO_MANY)) {</span>
+<span class="fc" id="L153">        this.toMany.joinOn(mainProperty, relatedProperty);</span>
       }
-<span class="fc" id="L144">      return this;</span>
+<span class="fc" id="L155">      return this;</span>
     }
 
-    public RelationshipFluent.Populate through(
-        Class&lt;?&gt; throughType, String fkPropertyToMainObjId, String fkPropertyToRelatedObjId) {
-<span class="fc" id="L149">      this.toMany = null;</span>
-<span class="fc" id="L150">      this.throughType = throughType;</span>
-<span class="fc" id="L151">      this.relationshipType = RelationshipUtils.TO_MANY_THROUGH;</span>
-<span class="fc" id="L152">      this.toManyThrough = new ToManyThrough(mainType, relatedType);</span>
-<span class="fc" id="L153">      toManyThrough.through(throughType, fkPropertyToMainObjId, fkPropertyToRelatedObjId);</span>
-<span class="fc" id="L154">      return this;</span>
-    }
-
+    @Override
     public Relationship populate(String mainObjPropertyToPopulate) {
-<span class="fc bfc" id="L158" title="All 2 branches covered.">      if (relationshipType.equals(RelationshipUtils.TO_ONE)) {</span>
-<span class="fc" id="L159">        toOne.populate(mainObjPropertyToPopulate);</span>
-<span class="fc bfc" id="L160" title="All 2 branches covered.">      } else if (relationshipType.equals(RelationshipUtils.TO_MANY)) {</span>
-<span class="fc" id="L161">        toMany.populate(mainObjPropertyToPopulate);</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">      if (this.relationshipType.equals(TO_ONE)) {</span>
+<span class="fc" id="L161">        this.toOne.populate(mainObjPropertyToPopulate);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">      } else if (this.relationshipType.equals(TO_MANY)) {</span>
+<span class="fc" id="L163">        this.toMany.populate(mainObjPropertyToPopulate);</span>
       } else {
         // toManyThrough
-<span class="fc" id="L164">        toManyThrough.populate(mainObjPropertyToPopulate);</span>
+<span class="fc" id="L166">        this.toManyThrough.populate(mainObjPropertyToPopulate);</span>
       }
-<span class="fc" id="L166">      return new Relationship(this);</span>
+<span class="fc" id="L168">      return new Relationship(this);</span>
+    }
+
+    @Override
+    public Populate joinOn(JoinCondition joinCondition) {
+<span class="fc bfc" id="L173" title="All 2 branches covered.">      if (this.relationshipType.equals(TO_ONE)) {</span>
+<span class="fc" id="L174">        this.toOne.joinOn(joinCondition);</span>
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">      } else if (this.relationshipType.equals(TO_MANY)) {</span>
+<span class="fc" id="L176">        this.toMany.joinOn(joinCondition);</span>
+      }
+<span class="fc" id="L178">      return this;</span>
+    }
+
+    @Override
+    public RelationshipFluent.Populate through(
+        Class&lt;?&gt; throughType,
+        JoinCondition mainIdPropertiesToThroughFkProperties,
+        JoinCondition relatedIdPropertiesToThroughFkProperties) {
+<span class="fc" id="L186">      this.toMany = null;</span>
+<span class="fc" id="L187">      this.throughType = throughType;</span>
+<span class="fc" id="L188">      this.relationshipType = TO_MANY_THROUGH;</span>
+<span class="fc" id="L189">      this.toManyThrough = new ToManyThrough(this.mainType, this.relatedType);</span>
+<span class="fc" id="L190">      this.toManyThrough.through(</span>
+          throughType,
+          mainIdPropertiesToThroughFkProperties,
+          relatedIdPropertiesToThroughFkProperties);
+<span class="fc" id="L194">      return this;</span>
+    }
+
+    /**
+     * @deprecated
+     */
+    @Override
+    @Deprecated(since = &quot;2.7.0&quot;, forRemoval = true)
+    public RelationshipFluent.Populate through(
+        Class&lt;?&gt; throughType, String throughFkToMainId, String throughFkToRelatedId) {
+<span class="fc" id="L204">      this.toMany = null;</span>
+<span class="fc" id="L205">      this.throughType = throughType;</span>
+<span class="fc" id="L206">      this.relationshipType = TO_MANY_THROUGH;</span>
+<span class="fc" id="L207">      this.toManyThrough = new ToManyThrough(this.mainType, this.relatedType);</span>
+<span class="fc" id="L208">      this.toManyThrough.through(throughType, throughFkToMainId, throughFkToRelatedId);</span>
+<span class="fc" id="L209">      return this;</span>
     }
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 98887c10ada62f7047d0ec93eedd7340006b47a3 2026-12-07T18:32:20</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 70c910bbe12c682eb045e2fd93ce2977fdfb36f8 2026-12-17T00:55:24</div></body></html>

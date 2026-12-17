@@ -151,11 +151,68 @@ CREATE TABLE schema1.jsonb_data (
 	CONSTRAINT jsonb_data_pk PRIMARY KEY (id)
 );
 
+CREATE TABLE schema1.vehicle (
+	model varchar(20) NOT NULL,
+	year varchar(20) NOT NULL,
+    description varchar(100),
+	CONSTRAINT vehicle_pk PRIMARY KEY (model, year)
+);
+
+CREATE TABLE schema1.part (
+	part_num varchar(20) NOT NULL,
+	part_suffix varchar(20) NOT NULL,
+	name varchar(100),
+    description varchar(100),
+	CONSTRAINT part_pk PRIMARY KEY (part_num, part_suffix)
+);
+
+CREATE TABLE schema1.vehicle_part (
+    model varchar(20) NOT NULL,
+	year varchar(20) NOT NULL,
+	part_num varchar(20) NOT NULL,
+	part_suffix varchar(20) NOT NULL,
+	quantity integer NOT NULL,
+	CONSTRAINT vehicle_part_pk PRIMARY KEY (model, year, part_num, part_suffix)
+);
+
+CREATE TABLE schema1.post (
+    id serial NOT NULL,
+	user_id integer NOT NULL,
+	title varchar(100),
+	message varchar(100),
+	CONSTRAINT post_pk PRIMARY KEY (id, user_id)
+);
+
+CREATE TABLE schema1.post_multigeneratedids (
+    id serial NOT NULL,
+	user_id integer NOT NULL,
+	group_id serial NOT NULL,
+	title varchar(100),
+	message varchar(100),
+	CONSTRAINT post_multigeneratedids_pk PRIMARY KEY (id, user_id, group_id)
+);
 
 
+CREATE TABLE schema1.post_compositeid_with_enum (
+    id serial NOT NULL,
+	group_enum varchar(100) NOT NULL,
+	title varchar(100),
+	message varchar(100),
+	CONSTRAINT post_compositeid_with_enum_pk PRIMARY KEY (id, group_enum)
+);
 
+CREATE TABLE schema1.tax_payer (
+    company_id integer NOT NULL,
+    employee_id integer NOT NULL,
+    full_name VARCHAR(100),
+    CONSTRAINT tax_payer_pk PRIMARY KEY (company_id, employee_id)
+);
 
-
-
-
+CREATE TABLE schema1.tax_profile (
+    company_id integer NOT NULL,
+    employee_id integer NOT NULL,
+    tax_code VARCHAR(20),
+    filing_status VARCHAR(20),
+    CONSTRAINT tax_profile_pk PRIMARY KEY (company_id, employee_id)
+);
 

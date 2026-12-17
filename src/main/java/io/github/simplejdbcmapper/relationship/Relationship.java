@@ -13,6 +13,7 @@
  */
 package io.github.simplejdbcmapper.relationship;
 
+import io.github.simplejdbcmapper.relationship.RelationshipFluent.Populate;
 import org.springframework.util.Assert;
 
 /**
@@ -21,7 +22,7 @@ import org.springframework.util.Assert;
  *
  * <pre>
  * Relationship orderToManyOrderLine =
- *      Relationshp.type(Order.class).toMany(OrderLine.class).joinOn("id", "orderId".populate("orderLines");
+ *      Relationshp.type(Order.class).toMany(OrderLine.class).match("id", "orderId").populate("orderLines");
  *
  * {@code List<Order>} orders = relationshipMapper.assemble(orderToManyOrderLine).getList(Order.class);
  *
@@ -33,6 +34,10 @@ import org.springframework.util.Assert;
  * @author Antony Joseph
  */
 public class Relationship {
+  static final String TO_MANY = "toMany";
+  static final String TO_ONE = "toOne";
+  static final String TO_MANY_THROUGH = "toManyThrough";
+
   private final Class<?> mainType;
   private final Class<?> relatedType;
   private final Class<?> throughType;
@@ -63,36 +68,40 @@ public class Relationship {
   }
 
   Class<?> getMainType() {
-    return mainType;
+    return this.mainType;
   }
 
   Class<?> getRelatedType() {
-    return relatedType;
+    return this.relatedType;
   }
 
   String getRelationshipType() {
-    return relationshipType;
+    return this.relationshipType;
   }
 
   Class<?> getThroughType() {
-    return throughType;
+    return this.throughType;
   }
 
   ToOne getToOne() {
-    return toOne;
+    return this.toOne;
   }
 
   ToMany getToMany() {
-    return toMany;
+    return this.toMany;
   }
 
   ToManyThrough getToManyThrough() {
-    return toManyThrough;
+    return this.toManyThrough;
   }
 
   @Override
   public String toString() {
-    return mainType.getSimpleName() + " " + relationshipType + " " + relatedType.getSimpleName();
+    return this.mainType.getSimpleName()
+        + " "
+        + this.relationshipType
+        + " "
+        + this.relatedType.getSimpleName();
   }
 
   private static class RelationshipBuilder
@@ -112,58 +121,92 @@ public class Relationship {
       this.mainType = mainType;
     }
 
+    @Override
     public RelationshipFluent.ToOne toOne(Class<?> relatedType) {
       Assert.notNull(relatedType, "relatedType must not be null");
-      if (mainType == relatedType) {
+      if (this.mainType == relatedType) {
         throw new IllegalArgumentException("mainType and relatedType cannot be same.");
       }
       this.relatedType = relatedType;
-      this.relationshipType = RelationshipUtils.TO_ONE;
-      this.toOne = new ToOne(mainType, relatedType);
+      this.relationshipType = TO_ONE;
+      this.toOne = new ToOne(this.mainType, relatedType);
       return this;
     }
 
+    @Override
     public RelationshipFluent.ToMany toMany(Class<?> relatedType) {
       Assert.notNull(relatedType, "relatedType must not be null");
-      if (mainType == relatedType) {
+      if (this.mainType == relatedType) {
         throw new IllegalArgumentException("mainType and relatedType cannot be same.");
       }
       this.relatedType = relatedType;
-      this.relationshipType = RelationshipUtils.TO_MANY;
-      this.toMany = new ToMany(mainType, relatedType);
+      this.relationshipType = TO_MANY;
+      this.toMany = new ToMany(this.mainType, relatedType);
       return this;
     }
 
-    public RelationshipFluent.Populate joinOn(
-        String mainObjJoinProperty, String relatedObjJoinProperty) {
-      if (relationshipType.equals(RelationshipUtils.TO_ONE)) {
-        toOne.joinOn(mainObjJoinProperty, relatedObjJoinProperty);
-      } else if (relationshipType.equals(RelationshipUtils.TO_MANY)) {
-        toMany.joinOn(mainObjJoinProperty, relatedObjJoinProperty);
+    @Override
+    public Populate joinOn(String mainProperty, String relatedProperty) {
+      if (this.relationshipType.equals(TO_ONE)) {
+        this.toOne.joinOn(mainProperty, relatedProperty);
+      } else if (this.relationshipType.equals(TO_MANY)) {
+        this.toMany.joinOn(mainProperty, relatedProperty);
       }
       return this;
     }
 
-    public RelationshipFluent.Populate through(
-        Class<?> throughType, String fkPropertyToMainObjId, String fkPropertyToRelatedObjId) {
-      this.toMany = null;
-      this.throughType = throughType;
-      this.relationshipType = RelationshipUtils.TO_MANY_THROUGH;
-      this.toManyThrough = new ToManyThrough(mainType, relatedType);
-      toManyThrough.through(throughType, fkPropertyToMainObjId, fkPropertyToRelatedObjId);
-      return this;
-    }
-
+    @Override
     public Relationship populate(String mainObjPropertyToPopulate) {
-      if (relationshipType.equals(RelationshipUtils.TO_ONE)) {
-        toOne.populate(mainObjPropertyToPopulate);
-      } else if (relationshipType.equals(RelationshipUtils.TO_MANY)) {
-        toMany.populate(mainObjPropertyToPopulate);
+      if (this.relationshipType.equals(TO_ONE)) {
+        this.toOne.populate(mainObjPropertyToPopulate);
+      } else if (this.relationshipType.equals(TO_MANY)) {
+        this.toMany.populate(mainObjPropertyToPopulate);
       } else {
         // toManyThrough
-        toManyThrough.populate(mainObjPropertyToPopulate);
+        this.toManyThrough.populate(mainObjPropertyToPopulate);
       }
       return new Relationship(this);
+    }
+
+    @Override
+    public Populate joinOn(JoinCondition joinCondition) {
+      if (this.relationshipType.equals(TO_ONE)) {
+        this.toOne.joinOn(joinCondition);
+      } else if (this.relationshipType.equals(TO_MANY)) {
+        this.toMany.joinOn(joinCondition);
+      }
+      return this;
+    }
+
+    @Override
+    public RelationshipFluent.Populate through(
+        Class<?> throughType,
+        JoinCondition mainIdPropertiesToThroughFkProperties,
+        JoinCondition relatedIdPropertiesToThroughFkProperties) {
+      this.toMany = null;
+      this.throughType = throughType;
+      this.relationshipType = TO_MANY_THROUGH;
+      this.toManyThrough = new ToManyThrough(this.mainType, this.relatedType);
+      this.toManyThrough.through(
+          throughType,
+          mainIdPropertiesToThroughFkProperties,
+          relatedIdPropertiesToThroughFkProperties);
+      return this;
+    }
+
+    /**
+     * @deprecated
+     */
+    @Override
+    @Deprecated(since = "2.7.0", forRemoval = true)
+    public RelationshipFluent.Populate through(
+        Class<?> throughType, String throughFkToMainId, String throughFkToRelatedId) {
+      this.toMany = null;
+      this.throughType = throughType;
+      this.relationshipType = TO_MANY_THROUGH;
+      this.toManyThrough = new ToManyThrough(this.mainType, this.relatedType);
+      this.toManyThrough.through(throughType, throughFkToMainId, throughFkToRelatedId);
+      return this;
     }
   }
 }

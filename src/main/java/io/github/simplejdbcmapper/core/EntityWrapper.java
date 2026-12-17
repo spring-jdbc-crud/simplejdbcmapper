@@ -29,7 +29,7 @@ class EntityWrapper {
 
   public Object getPropertyValue(PropertyMapping propMapping) {
     try {
-      return propMapping == null ? null : propMapping.getReadMethod().invoke(entityObj);
+      return propMapping == null ? null : propMapping.getReadMethod().invoke(this.entityObj);
     } catch (Exception e) {
       throw new MapperException(e);
     }
@@ -37,17 +37,17 @@ class EntityWrapper {
 
   public void setPropertyValue(PropertyMapping propMapping, Object val) {
     try {
-      propMapping.getWriteMethod().invoke(entityObj, val);
+      propMapping.getWriteMethod().invoke(this.entityObj, val);
     } catch (Exception e) {
       throw new MapperException(e);
     }
   }
 
   public Class<?> getWrappedClass() {
-    return entityObj.getClass();
+    return this.entityObj.getClass();
   }
 
   public Object getWrappedInstance() {
-    return entityObj;
+    return this.entityObj;
   }
 }

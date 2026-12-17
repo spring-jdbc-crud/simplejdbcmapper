@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.StringJoiner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -33,7 +35,9 @@ import org.springframework.util.ObjectUtils;
  *
  * @author Antony Joseph
  */
-class FindOperation {
+class FindOperation extends AbstractCrud {
+  private static final Logger logger = LoggerFactory.getLogger(FindOperation.class);
+
   private static final String ENTITY_TYPE_MUST_NOT_BE_NULL = "entityType must not be null";
   private static final String IS_NULL = " IS NULL";
   private static final String SELECT = "SELECT ";
@@ -49,31 +53,90 @@ class FindOperation {
 
   public <T> T findById(Class<T> entityType, Object id) {
     Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
-    TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
-    String sql = findByIdSqlCache.get(entityType);
+    if (id == null) {
+      if (logger.isWarnEnabled()) {
+        logger.warn(
+            "id was null for entityType %s. No query was issued."
+                .formatted(entityType.getSimpleName()));
+      }
+      return null;
+    }
+
+    if (id instanceof Record compositeId) {
+      return findByCompositeId(entityType, compositeId);
+    } else {
+      return findByIdInternal(entityType, id);
+    }
+  }
+
+  private <T> T findByIdInternal(Class<T> entityType, Object id) {
+    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
+    PropertyMapping idPropertyMapping = tableMapping.getIdDetail().getPropertyMappings().get(0);
+    String sql = this.findByIdSqlCache.get(entityType);
     if (sql == null) {
       sql =
           "SELECT %s FROM %s WHERE %s = ?"
               .formatted(
-                  sjmSupport.getSqlColumns(entityType),
+                  this.sjmSupport.getSqlColumns(entityType),
                   tableMapping.fullyQualifiedTableName(),
-                  tableMapping.getIdColumnName());
-      findByIdSqlCache.put(entityType, sql);
+                  idPropertyMapping.getColumnName());
+      this.findByIdSqlCache.put(entityType, sql);
     }
     T obj = null;
     try {
       obj =
-          sjmSupport
+          this.sjmSupport
               .getJdbcTemplate()
               .queryForObject(
                   sql,
-                  sjmSupport.entityRowMapper(entityType),
-                  new SqlParameterValue(
-                      tableMapping.getIdPropertyMapping().getColumnSqlType(), getValue(id)));
+                  this.sjmSupport.entityRowMapper(entityType),
+                  new SqlParameterValue(idPropertyMapping.getColumnSqlType(), getValueForId(id)));
     } catch (EmptyResultDataAccessException e) {
       // do nothing
     }
     return obj;
+  }
+
+  private <T> T findByCompositeId(Class<T> entityType, Record id) {
+    Map<String, Object> compositeId = recordToMap(id);
+    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
+    IdDetail idDetail = tableMapping.getIdDetail();
+    validateCompositeId(entityType, compositeId, idDetail);
+    String sql = this.findByIdSqlCache.get(entityType);
+    if (sql == null) {
+      String whereClause = whereClauseForCompositeId(tableMapping.getIdDetail());
+      sql =
+          "SELECT %s FROM %s WHERE %s"
+              .formatted(
+                  this.sjmSupport.getSqlColumns(entityType),
+                  tableMapping.fullyQualifiedTableName(),
+                  whereClause);
+
+      this.findByIdSqlCache.put(entityType, sql);
+    }
+    T obj = null;
+    try {
+      MapSqlParameterSource sqlParameters =
+          createMapSqlParameterSourceForCompositeId(compositeId, tableMapping.getIdDetail());
+      obj =
+          this.sjmSupport
+              .getNamedParameterJdbcTemplate()
+              .queryForObject(sql, sqlParameters, this.sjmSupport.entityRowMapper(entityType));
+
+    } catch (EmptyResultDataAccessException e) {
+      // do nothing
+    }
+    return obj;
+  }
+
+  public Map<String, String> getPropertyToColumnMappings(Class<?> entityType) {
+    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
+    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
+    Map<String, String> map = new LinkedHashMap<>();
+    for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {
+      map.put(propMapping.getPropertyName(), propMapping.getColumnName());
+    }
+    return map;
   }
 
   /**
@@ -82,16 +145,16 @@ class FindOperation {
   @Deprecated(since = "2.5.1", forRemoval = true)
   public <T> List<T> findAll(Class<T> entityType, SortBy... sortByArray) {
     Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
-    TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
+    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
     StringBuilder sql = new StringBuilder(256);
     sql.append(SELECT)
-        .append(sjmSupport.getSqlColumns(entityType))
+        .append(this.sjmSupport.getSqlColumns(entityType))
         .append(FROM)
         .append(tableMapping.fullyQualifiedTableName())
         .append(orderByClause(entityType, sortByArray, tableMapping));
-    return sjmSupport
+    return this.sjmSupport
         .getJdbcTemplate()
-        .query(sql.toString(), sjmSupport.entityRowMapper(entityType));
+        .query(sql.toString(), this.sjmSupport.entityRowMapper(entityType));
   }
 
   /**
@@ -102,7 +165,7 @@ class FindOperation {
       Class<T> entityType, String propertyName, Object propertyValue, SortBy... sortByArray) {
     Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
     Assert.notNull(propertyName, "propertyName must not be null");
-    TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
+    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
     PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);
     if (propMapping == null) {
       throw new MapperException(
@@ -110,7 +173,7 @@ class FindOperation {
     }
     StringBuilder sql = new StringBuilder(256);
     sql.append(SELECT)
-        .append(sjmSupport.getSqlColumns(entityType))
+        .append(this.sjmSupport.getSqlColumns(entityType))
         .append(FROM)
         .append(tableMapping.fullyQualifiedTableName())
         .append(WHERE);
@@ -121,16 +184,16 @@ class FindOperation {
     }
     sql.append(orderByClause(entityType, sortByArray, tableMapping));
     if (propertyValue == null) {
-      return sjmSupport
+      return this.sjmSupport
           .getJdbcTemplate()
-          .query(sql.toString(), sjmSupport.entityRowMapper(entityType));
+          .query(sql.toString(), this.sjmSupport.entityRowMapper(entityType));
     } else {
-      return sjmSupport
+      return this.sjmSupport
           .getJdbcTemplate()
           .query(
               sql.toString(),
-              sjmSupport.entityRowMapper(entityType),
-              new SqlParameterValue(propMapping.getColumnSqlType(), getValue(propertyValue)));
+              this.sjmSupport.entityRowMapper(entityType),
+              new SqlParameterValue(propMapping.getColumnSqlType(), getValueForId(propertyValue)));
     }
   }
 
@@ -146,7 +209,7 @@ class FindOperation {
     Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
     Assert.notNull(propertyName, "propertyName must not be null");
     Assert.notNull(propertyValues, "propertyValues must not be null");
-    TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
+    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
     PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);
     if (propMapping == null) {
       throw new MapperException(
@@ -159,7 +222,7 @@ class FindOperation {
     boolean hasNullInSet = localPropertyValues.remove(null); // need to handle nulls in the set.
     StringBuilder sql = new StringBuilder(256);
     sql.append(SELECT)
-        .append(sjmSupport.getSqlColumns(entityType))
+        .append(this.sjmSupport.getSqlColumns(entityType))
         .append(FROM)
         .append(tableMapping.fullyQualifiedTableName())
         .append(WHERE);
@@ -173,16 +236,16 @@ class FindOperation {
     }
     sql.append(orderByClause(entityType, sortByArray, tableMapping));
     if (ObjectUtils.isEmpty(localPropertyValues)) {
-      return sjmSupport
+      return this.sjmSupport
           .getJdbcTemplate()
-          .query(sql.toString(), sjmSupport.entityRowMapper(entityType));
+          .query(sql.toString(), this.sjmSupport.entityRowMapper(entityType));
     } else {
       Set<?> values = getValues(localPropertyValues);
       MapSqlParameterSource param = new MapSqlParameterSource();
       param.addValue("propertyValues", values, propMapping.getColumnSqlType());
-      return sjmSupport
+      return this.sjmSupport
           .getNamedParameterJdbcTemplate()
-          .query(sql.toString(), param, sjmSupport.entityRowMapper(entityType));
+          .query(sql.toString(), param, this.sjmSupport.entityRowMapper(entityType));
     }
   }
 
@@ -192,7 +255,7 @@ class FindOperation {
   @Deprecated(since = "2.5.1", forRemoval = true)
   public String getBeanFriendlySqlColumns(Class<?> entityType) {
     Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
-    TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
+    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
     StringJoiner sj = new StringJoiner(", ", " ", " ");
     for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {
       String underscorePropertyName = InternalUtils.toUnderscoreName(propMapping.getPropertyName());
@@ -213,7 +276,7 @@ class FindOperation {
     Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
     InternalUtils.validateTableAlias(tableAlias);
     String tablePrefix = tableAlias + ".";
-    TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
+    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
     StringJoiner sj = new StringJoiner(", ", " ", " ");
     for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {
       String underscorePropertyName = InternalUtils.toUnderscoreName(propMapping.getPropertyName());
@@ -224,16 +287,6 @@ class FindOperation {
       }
     }
     return sj.toString();
-  }
-
-  public Map<String, String> getPropertyToColumnMappings(Class<?> entityType) {
-    Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
-    TableMapping tableMapping = sjmSupport.getTableMapping(entityType);
-    Map<String, String> map = new LinkedHashMap<>();
-    for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {
-      map.put(propMapping.getPropertyName(), propMapping.getColumnName());
-    }
-    return map;
   }
 
   /**
@@ -265,13 +318,6 @@ class FindOperation {
     } else {
       return "";
     }
-  }
-
-  private Object getValue(Object obj) {
-    if (obj != null && obj.getClass().isEnum()) {
-      return ((Enum<?>) obj).name();
-    }
-    return obj;
   }
 
   /**

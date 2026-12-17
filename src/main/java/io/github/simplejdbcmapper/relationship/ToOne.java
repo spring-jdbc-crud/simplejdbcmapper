@@ -27,12 +27,11 @@ import org.springframework.util.CollectionUtils;
  *
  * @author Antony Joseph
  */
-class ToOne {
+class ToOne extends AbstractRelationship {
   private final Class<?> mainType;
   private final Class<?> relatedType;
-  private Method mainObjJoinPropertyReadMethod;
-  private Method relatedObjJoinPropertyReadMethod;
   private Method mainObjPropertyToPopulateWriteMethod;
+  private JoinCondition joinCondition;
 
   ToOne(Class<?> mainType, Class<?> relatedType) {
     Assert.notNull(mainType, "mainType must not be null");
@@ -41,48 +40,34 @@ class ToOne {
     this.relatedType = relatedType;
   }
 
-  void joinOn(String mainObjJoinProperty, String relatedObjJoinProperty) {
-    Assert.notNull(mainObjJoinProperty, "mainObjJoinProperty must not be null");
-    Assert.notNull(relatedObjJoinProperty, "relatedObjJoinProperty must not be null");
+  void joinOn(String mainObjProperty, String relatedObjProperty) {
+    Assert.notNull(mainObjProperty, "mainObjProperty must not be null");
+    Assert.notNull(relatedObjProperty, "relatedObjProperty must not be null");
+    joinOn(new JoinCondition(mainObjProperty, relatedObjProperty));
+  }
 
-    Class<?> mainObjJoinPropertyType =
-        RelationshipUtils.getPropertyType(mainType, mainObjJoinProperty);
-    Class<?> relatedObjJoinPropertyType =
-        RelationshipUtils.getPropertyType(relatedType, relatedObjJoinProperty);
-    if (mainObjJoinPropertyType != relatedObjJoinPropertyType) {
-      throw new IllegalArgumentException(
-          "Conflicting property types. Property type of %s.%s and %s.%s are not the same."
-              .formatted(
-                  mainType.getSimpleName(),
-                  mainObjJoinProperty,
-                  relatedType.getSimpleName(),
-                  relatedObjJoinProperty));
-    }
-
-    this.mainObjJoinPropertyReadMethod =
-        RelationshipUtils.getReadMethod(mainType, mainObjJoinProperty);
-    this.relatedObjJoinPropertyReadMethod =
-        RelationshipUtils.getReadMethod(relatedType, relatedObjJoinProperty);
+  void joinOn(JoinCondition joinCondition) {
+    validateJoinCondition(this.mainType, this.relatedType, joinCondition);
+    this.joinCondition = joinCondition;
   }
 
   void populate(String mainObjPropertyToPopulate) {
     Assert.notNull(mainObjPropertyToPopulate, "mainObjPropertyToPopulate must not be null");
     this.mainObjPropertyToPopulateWriteMethod =
-        RelationshipUtils.getWriteMethod(mainType, mainObjPropertyToPopulate);
+        getWriteMethod(this.mainType, mainObjPropertyToPopulate);
   }
 
   <T, U> void process(List<T> mainObjList, List<U> relatedObjList) {
     if (CollectionUtils.isEmpty(mainObjList) || CollectionUtils.isEmpty(relatedObjList)) {
       return;
     }
-
     try {
-      Map<Object, U> joinPropToRelatedObjMap =
-          getJoinPropToRelatedObjMap(relatedObjList, relatedObjJoinPropertyReadMethod);
+      Map<Object, U> relatedObjByFk = mapRelatedObjByFk(relatedObjList);
+      JoinKey mainObjJoinKey = getJoinKey(this.mainType, this.joinCondition.getValues().keySet());
       for (T mainObj : mainObjList) {
         if (mainObj != null) {
-          Object mainObjJoinPropertyValue = mainObjJoinPropertyReadMethod.invoke(mainObj);
-          U relatedObj = joinPropToRelatedObjMap.get(mainObjJoinPropertyValue);
+          Object mainObjJoinKeyVal = getJoinKeyValue(mainObj, mainObjJoinKey);
+          U relatedObj = relatedObjByFk.get(mainObjJoinKeyVal);
           populateProperty(mainObj, relatedObj);
         }
       }
@@ -93,30 +78,32 @@ class ToOne {
 
   private <U, T> void populateProperty(T mainObj, U relatedObj) {
     try {
-      mainObjPropertyToPopulateWriteMethod.invoke(mainObj, relatedObj);
+      this.mainObjPropertyToPopulateWriteMethod.invoke(mainObj, relatedObj);
     } catch (Exception e) {
       throw new MapperException(
           e.getMessage()
               + ". Invoking "
-              + mainObjPropertyToPopulateWriteMethod
+              + this.mainObjPropertyToPopulateWriteMethod
               + " with value "
               + relatedObj,
           e);
     }
   }
 
-  private <U> Map<Object, U> getJoinPropToRelatedObjMap(
-      List<U> relatedObjList, Method relatedObjJoinPropertyReadMethod)
+  private <U> Map<Object, U> mapRelatedObjByFk(List<U> relatedObjList)
       throws IllegalAccessException, InvocationTargetException {
-    Map<Object, U> joinPropToRelatedObjMap = new HashMap<>();
+    // using rightOperand of joinCondition
+    JoinKey relatedObjJoinKey =
+        getJoinKey(this.relatedType, this.joinCondition.getValues().values());
+    Map<Object, U> relatedObjByFk = new HashMap<>();
     for (U relatedObj : relatedObjList) {
       if (relatedObj != null) {
-        Object relatedObjJoinPropertyValue = relatedObjJoinPropertyReadMethod.invoke(relatedObj);
-        if (relatedObjJoinPropertyValue != null) {
-          joinPropToRelatedObjMap.put(relatedObjJoinPropertyValue, relatedObj);
+        Object relatedFkVal = getJoinKeyValue(relatedObj, relatedObjJoinKey);
+        if (relatedFkVal != null) {
+          relatedObjByFk.put(relatedFkVal, relatedObj);
         }
       }
     }
-    return joinPropToRelatedObjMap;
+    return relatedObjByFk;
   }
 }

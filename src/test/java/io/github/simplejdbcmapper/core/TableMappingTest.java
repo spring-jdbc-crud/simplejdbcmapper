@@ -97,7 +97,7 @@ class TableMappingTest extends AbstractIntegrationTest {
       SimpleJdbcMapper sjm = new SimpleJdbcMapper(dataSource, null, "schema1");
       SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
       TableMapping tm = sjmSupport.getTableMapping(Product.class);
-      assertEquals(Types.INTEGER, tm.getIdColumnSqlType());
+      assertEquals(Types.INTEGER, tm.getIdDetail().getPropertyMappings().get(0).getColumnSqlType());
     }
   }
 

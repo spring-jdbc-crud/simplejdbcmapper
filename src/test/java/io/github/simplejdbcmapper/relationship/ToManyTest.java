@@ -13,6 +13,9 @@ import io.github.simplejdbcmapper.model.Order;
 import io.github.simplejdbcmapper.model.OrderLine;
 import io.github.simplejdbcmapper.model.OrderLineOrderIdInteger;
 import io.github.simplejdbcmapper.model.Product;
+import io.github.simplejdbcmapper.model.Vehicle;
+import io.github.simplejdbcmapper.model.VehiclePart;
+import io.github.simplejdbcmapper.model.VehiclePartWithDifferentPropertyName;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
@@ -25,9 +28,142 @@ class ToManyTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
   @Test
+  void givenEntitiesWithCompositeIds_whenOneToManyWithQuery_thenSuccess() {
+    MultiEntity multiEntity = new MultiEntity(Vehicle.class, "v").add(VehiclePart.class, "vp");
+    String sql =
+        """
+          SELECT %s
+          FROM vehicle v
+          JOIN vehicle_part vp
+              ON v.model = vp.model
+              AND v.year = vp.year
+          ORDER BY v.model, v.year
+        """
+            .formatted(this.sjm.getSqlColumns(multiEntity));
+
+    Relationship vehicleToManyVehiclePart =
+        Relationship.type(Vehicle.class)
+            .toMany(VehiclePart.class)
+            .joinOn(new JoinCondition("model", "model").add("year", "year"))
+            .populate("vehicleParts");
+
+    RelationshipMapper rm =
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
+
+    List<Vehicle> list = rm.assemble(vehicleToManyVehiclePart).getList(Vehicle.class);
+
+    assertEquals(4, list.get(0).getVehicleParts().size());
+    assertEquals(2, list.get(1).getVehicleParts().size());
+
+    assertEquals("f150", list.get(0).getModel());
+    assertEquals("2026", list.get(0).getYear());
+    assertEquals("ford truck", list.get(0).getDescription());
+    assertEquals("mustang", list.get(1).getModel());
+    assertEquals("2027", list.get(1).getYear());
+    assertEquals("muscle car", list.get(1).getDescription());
+
+    assertEquals("f150", list.get(0).getVehicleParts().get(0).getModel());
+    assertEquals("2026", list.get(0).getVehicleParts().get(0).getYear());
+    assertEquals("part01", list.get(0).getVehicleParts().get(0).getPartNum());
+    assertEquals("part01-suffix", list.get(0).getVehicleParts().get(0).getPartSuffix());
+    assertEquals(1, list.get(0).getVehicleParts().get(0).getQuantity());
+
+    assertEquals("f150", list.get(0).getVehicleParts().get(3).getModel());
+    assertEquals("2026", list.get(0).getVehicleParts().get(3).getYear());
+    assertEquals("part04", list.get(0).getVehicleParts().get(3).getPartNum());
+    assertEquals("part04-suffix", list.get(0).getVehicleParts().get(3).getPartSuffix());
+    assertEquals(4, list.get(0).getVehicleParts().get(3).getQuantity());
+
+    assertEquals("mustang", list.get(1).getVehicleParts().get(0).getModel());
+    assertEquals("2027", list.get(1).getVehicleParts().get(0).getYear());
+    assertEquals("part04", list.get(1).getVehicleParts().get(0).getPartNum());
+    assertEquals("part04-suffix", list.get(1).getVehicleParts().get(0).getPartSuffix());
+    assertEquals(4, list.get(1).getVehicleParts().get(0).getQuantity());
+
+    assertEquals("mustang", list.get(1).getVehicleParts().get(1).getModel());
+    assertEquals("2027", list.get(1).getVehicleParts().get(1).getYear());
+    assertEquals("part05", list.get(1).getVehicleParts().get(1).getPartNum());
+    assertEquals("part05-suffix", list.get(1).getVehicleParts().get(1).getPartSuffix());
+    assertEquals(5, list.get(1).getVehicleParts().get(1).getQuantity());
+  }
+
+  @Test
+  void givenEntitesWithCompositeIdsWithDifferentPropertyNames_whenOneToMany_thenSuccess() {
+    List<Vehicle> vList = new ArrayList<>();
+    vList.add(new Vehicle("f150", "2020", "Ford truck"));
+    vList.add(new Vehicle("mustang", "2021", "muscle car"));
+
+    List<VehiclePartWithDifferentPropertyName> vpList = new ArrayList<>();
+    vpList.add(new VehiclePartWithDifferentPropertyName("f150", "2020", "part01", "part01-suffix"));
+    vpList.add(new VehiclePartWithDifferentPropertyName("f150", "2020", "part02", "part02-suffix"));
+    vpList.add(new VehiclePartWithDifferentPropertyName("f150", "2020", "part03", "part03-suffix"));
+    vpList.add(
+        new VehiclePartWithDifferentPropertyName("mustang", "2021", "part04", "part04-suffix"));
+    vpList.add(
+        new VehiclePartWithDifferentPropertyName("mustang", "2021", "part01", "part01-suffix"));
+
+    RelationshipMapper rm = new RelationshipMapper();
+    rm.addEntityResult(Vehicle.class, vList);
+    rm.addEntityResult(VehiclePartWithDifferentPropertyName.class, vpList);
+
+    Relationship vehicleToManyVehiclePart2 =
+        Relationship.type(Vehicle.class)
+            .toMany(VehiclePartWithDifferentPropertyName.class)
+            .joinOn(new JoinCondition().add("model", "ymodel").add("year", "xyear"))
+            .populate("vehicleParts");
+
+    List<Vehicle> list = rm.assemble(vehicleToManyVehiclePart2).getList(Vehicle.class);
+
+    assertEquals(3, list.get(0).getVehicleParts().size());
+    assertEquals(2, list.get(1).getVehicleParts().size());
+  }
+
+  @Test
+  void givenEntitesWithCompositeIds_whenOneToManyWithNullJoinCondition_thenSuccess() {
+    Exception exception =
+        Assertions.assertThrows(
+            Exception.class,
+            () -> {
+              Relationship.type(Vehicle.class)
+                  .toMany(VehiclePart.class)
+                  .joinOn(null)
+                  .populate("vehicleParts");
+            });
+    assertTrue(exception.getMessage().contains("joinCondition must not be null"));
+  }
+
+  @Test
+  void givenEntitesWithCompositeIds_whenOneToManyWithEmptyJoinCondition_thenSuccess() {
+    Exception exception =
+        Assertions.assertThrows(
+            Exception.class,
+            () -> {
+              Relationship.type(Vehicle.class)
+                  .toMany(VehiclePart.class)
+                  .joinOn(new JoinCondition())
+                  .populate("vehicleParts");
+            });
+    assertTrue(exception.getMessage().contains("joinCondition must not be empty"));
+  }
+
+  @Test
+  void givenEntitesWithCompositeIds_whenOneToManyWithEmptyInvalid2ndJoinCondition_thenSuccess() {
+    Exception exception =
+        Assertions.assertThrows(
+            Exception.class,
+            () -> {
+              Relationship.type(Vehicle.class)
+                  .toMany(VehiclePart.class)
+                  .joinOn(new JoinCondition().add("model", "model").add("yearx", "year"))
+                  .populate("vehicleParts");
+            });
+    assertTrue(exception.getMessage().contains("Invalid argument"));
+  }
+
+  @Test
   void givenInvalidJoinOnDetails_whenConstructingToMany_thenExceptions() {
-    List<Order> orders = sjm.findAll(Order.class);
-    List<OrderLine> orderLines = sjm.findAll(OrderLine.class);
+    List<Order> orders = this.sjm.findAll(Order.class);
+    List<OrderLine> orderLines = this.sjm.findAll(OrderLine.class);
 
     RelationshipMapper relMapper = new RelationshipMapper();
     relMapper.addEntityResult(Order.class, orders, "id");
@@ -68,7 +204,7 @@ class ToManyTest extends AbstractIntegrationTest {
 
   @Test
   void givenJoinOnPropertyTypesNotSame_whenConstructingToMany_thenException() {
-    List<Order> orders = sjm.findAll(Order.class);
+    List<Order> orders = this.sjm.findAll(Order.class);
     List<OrderLineOrderIdInteger> orderLines = new ArrayList<>();
 
     orderLines.add(new OrderLineOrderIdInteger());
@@ -95,7 +231,8 @@ class ToManyTest extends AbstractIntegrationTest {
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
     String sql =
-        sjm.select(multiEntity)
+        this.sjm
+            .select(multiEntity)
             .clauses(
                 """
                   FROM orders o
@@ -105,7 +242,7 @@ class ToManyTest extends AbstractIntegrationTest {
                 """);
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     Exception exception =
         Assertions.assertThrows(
@@ -150,7 +287,8 @@ class ToManyTest extends AbstractIntegrationTest {
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
     String sql =
-        sjm.select(multiEntity)
+        this.sjm
+            .select(multiEntity)
             .clauses(
                 """
                   FROM orders o
@@ -160,7 +298,7 @@ class ToManyTest extends AbstractIntegrationTest {
                 """);
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     Relationship orderToManyOrderLines =
         Relationship.type(Order.class)
@@ -192,7 +330,8 @@ class ToManyTest extends AbstractIntegrationTest {
     MultiEntity multiEntity = new MultiEntity().add(OrderLine.class, "ol").add(Order.class, "o");
 
     String sql =
-        sjm.select(multiEntity)
+        this.sjm
+            .select(multiEntity)
             .clauses(
                 """
                   FROM orders o
@@ -202,7 +341,7 @@ class ToManyTest extends AbstractIntegrationTest {
                 """);
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     Relationship orderToManyOrderLines =
         Relationship.type(Order.class)
@@ -234,7 +373,8 @@ class ToManyTest extends AbstractIntegrationTest {
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
     String sql =
-        sjm.select(multiEntity)
+        this.sjm
+            .select(multiEntity)
             .clauses(
                 """
                 FROM orders o
@@ -244,7 +384,7 @@ class ToManyTest extends AbstractIntegrationTest {
                 """);
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     assertEquals(0, relMapper.getList(Order.class).size());
     assertEquals(0, relMapper.getList(Order.class).size());
@@ -269,7 +409,8 @@ class ToManyTest extends AbstractIntegrationTest {
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
     String sql =
-        sjm.select(multiEntity)
+        this.sjm
+            .select(multiEntity)
             .clauses(
                 """
                 FROM orders o
@@ -278,7 +419,7 @@ class ToManyTest extends AbstractIntegrationTest {
                 ORDER BY o.id, ol.order_line_id
                 """);
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     List<Order> orders = relMapper.getList(Order.class);
     List<OrderLine> orderLines = relMapper.getList(OrderLine.class);
@@ -304,7 +445,8 @@ class ToManyTest extends AbstractIntegrationTest {
     MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
 
     String sql =
-        sjm.select(multiEntity)
+        this.sjm
+            .select(multiEntity)
             .clauses(
                 """
                 FROM orders o
@@ -314,7 +456,7 @@ class ToManyTest extends AbstractIntegrationTest {
                 """);
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     List<Order> orders = relMapper.getList(Order.class);
     List<OrderLine> orderLines = relMapper.getList(OrderLine.class);
@@ -342,7 +484,8 @@ class ToManyTest extends AbstractIntegrationTest {
         new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol").add(Product.class, "p");
 
     String sql =
-        sjm.select(multiEntity)
+        this.sjm
+            .select(multiEntity)
             .clauses(
                 """
                 FROM orders o
@@ -352,7 +495,7 @@ class ToManyTest extends AbstractIntegrationTest {
                 """);
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     Relationship orderLineToOneProduct =
         Relationship.type(OrderLine.class)
@@ -382,6 +525,7 @@ class ToManyTest extends AbstractIntegrationTest {
         "shoes",
         orders.get(0).getOrderLines().get(0).getProduct().getName(),
         "ord 1 ordline 1 product name failed");
+
     assertEquals(
         4.55,
         orders.get(0).getOrderLines().get(1).getProduct().getCost(),

@@ -14,21 +14,36 @@
 package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.util.Assert;
 
 /**
- * Used in multi-entity processing. Holds information used to generate the multi-entity sql columns
- * using {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(MultiEntity)} and for the
- * library's ResultSetExtractor {@link
- * io.github.simplejdbcmapper.core.SimpleJdbcMapper#resultSetExtractor} to process the ResultSet
+ * Used for generating columns for SELECT and assembling relationships. Holds information used to
+ * generate the multi-entity sql columns using {@link
+ * io.github.simplejdbcmapper.core.SimpleJdbcMapper#getSqlColumns(MultiEntity)} or {@link
+ * io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(MultiEntity)} and for the library's
+ * ResultSetExtractor {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#resultSetExtractor} to
+ * process the ResultSet
  *
  * @author Antony Joseph
  */
 public class MultiEntity {
-  private final List<Map.Entry<Class<?>, String>> entries = new ArrayList<>();
+  private final Map<Class<?>, String> values = new LinkedHashMap<>();
+
+  /** Create an empty MultiEntity, with values to be added via {@code add}. */
+  public MultiEntity() {}
+
+  /**
+   * Initialize an MultiEntity with values
+   *
+   * @param entityType The entity type
+   * @param tableAlias The table alias
+   */
+  public MultiEntity(Class<?> entityType, String tableAlias) {
+    add(entityType, tableAlias);
+  }
 
   /**
    * Add entities for multi-entity processing.
@@ -41,19 +56,19 @@ public class MultiEntity {
     Assert.notNull(entityType, "entityType must not be null");
     InternalUtils.validateTableAlias(tableAlias);
     checkDuplicates(entityType, tableAlias);
-    entries.add(Map.entry(entityType, tableAlias));
+    this.values.put(entityType, tableAlias);
     return this;
   }
 
-  List<Map.Entry<Class<?>, String>> getEntries() {
-    if (entries.size() < 2) {
+  Map<Class<?>, String> getValues() {
+    if (this.values.size() < 2) {
       throw new MapperException("MultiEntity should have 2 or more entities configured.");
     }
-    return entries;
+    return Collections.unmodifiableMap(this.values);
   }
 
   private void checkDuplicates(Class<?> entityType, String tableAlias) {
-    for (Map.Entry<Class<?>, String> entry : entries) {
+    for (Map.Entry<Class<?>, String> entry : this.values.entrySet()) {
       if (entry.getValue().equals(tableAlias)) {
         throw new IllegalArgumentException("duplicate tableAlias " + tableAlias);
       }

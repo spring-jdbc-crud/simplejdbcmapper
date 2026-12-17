@@ -11,7 +11,9 @@ import io.github.simplejdbcmapper.model.Customer;
 import io.github.simplejdbcmapper.model.NoDefaultConstructor;
 import io.github.simplejdbcmapper.model.Order;
 import io.github.simplejdbcmapper.model.OrderLine;
+import io.github.simplejdbcmapper.model.Part;
 import io.github.simplejdbcmapper.model.PersonView;
+import io.github.simplejdbcmapper.model.PostMultigeneratedids;
 import io.github.simplejdbcmapper.model.Product;
 import io.github.simplejdbcmapper.model.ProductMismatchType;
 import java.util.ArrayList;
@@ -29,9 +31,93 @@ class FindTest extends AbstractIntegrationTest {
 
   @Autowired private SimpleJdbcMapper sjm;
 
+  record PartId(String partNum, String partSuffix) {}
+
+  record PartIdInvalidProperty(String ssss, String partSuffix) {}
+
+  record PartIdOneProperty(String partNum) {}
+
+  record PartIdTypeMismatch(String partNum, Integer partSuffix) {}
+
+  record PostMultigeneratedidsNameListMismatch(Long id, Integer userId) {}
+
+  @Test
+  void givenEntityWithCompositeId_whenFindById_thenFindSuccessfull() {
+    Part part = sjm.findById(Part.class, new PartId("part01", "part01-suffix"));
+    assertNotNull(part.getDescription());
+  }
+
+  @Test
+  void givenEntityWithCompositeId_whenFindByIdInvalidRecord_thenException() {
+    Exception exception =
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+              sjm.findById(Part.class, new PartIdInvalidProperty("part01", "part01-suffix"));
+            });
+    assertTrue(exception.getMessage().contains("is not part of composite id"));
+  }
+
+  @Test
+  void givenEntityWithCompositeId_whenFindByIdRecordWithOnlyOneProperty_thenException() {
+    Exception exception =
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+              sjm.findById(Part.class, new PartIdOneProperty("part01"));
+            });
+    assertTrue(
+        exception.getMessage().contains("composite id record should have atleast 2 entries"));
+  }
+
+  @Test
+  void givenEntityWithCompositeId_whenFindByIdInvalidProperty_thenException() {
+    Exception exception =
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+              sjm.findById(Part.class, new PartIdInvalidProperty("part01", "part01-suffix"));
+            });
+    assertTrue(exception.getMessage().contains("is not part of composite id"));
+  }
+
+  @Test
+  void givenEntityWithCompositeId_whenFindByIdPropertyNull_thenException() {
+    Exception exception =
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+              sjm.findById(Part.class, new PartId(null, "part01-suffix"));
+            });
+    assertTrue(exception.getMessage().contains("must not be null"));
+  }
+
+  @Test
+  void givenEntityWithCompositeId_whenFindByIdTypeMismatch_thenException() {
+    Exception exception =
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+              sjm.findById(Part.class, new PartIdTypeMismatch("part01", 1));
+            });
+    assertTrue(exception.getMessage().contains("Type mismatch for composite id property"));
+  }
+
+  @Test
+  void givenEntityWithCompositeId_whenFindByIdNameListMismatch_thenException() {
+    Exception exception =
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+              sjm.findById(
+                  PostMultigeneratedids.class, new PostMultigeneratedidsNameListMismatch(1L, 1));
+            });
+    assertTrue(exception.getMessage().contains("composite id property names count mismatch"));
+  }
+
   @Test
   void givenId_whenFindById_thenFindSuccessfull() {
-    Order order = sjm.findById(Order.class, 1);
+    Order order = sjm.findById(Order.class, 1l);
 
     assertNotNull(order.getId());
     assertNotNull(order.getOrderDate());
@@ -43,10 +129,9 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenNullId_whenFindById_thenReturnedObjectIsNull() {
-    Order order = sjm.findById(Order.class, null);
-
-    assertNull(order);
+  void givenNullId_whenFindById_thenNullReturned() {
+    var val = sjm.findById(Order.class, null);
+    assertNull(val);
   }
 
   @Test

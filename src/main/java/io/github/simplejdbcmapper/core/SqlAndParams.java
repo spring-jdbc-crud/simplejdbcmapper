@@ -35,10 +35,10 @@ class SqlAndParams {
   }
 
   public String getSql() {
-    return sql;
+    return this.sql;
   }
 
   public Set<String> getParams() {
-    return params;
+    return this.params;
   }
 }

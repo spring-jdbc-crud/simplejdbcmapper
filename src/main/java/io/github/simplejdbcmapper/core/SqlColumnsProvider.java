@@ -37,15 +37,15 @@ class SqlColumnsProvider {
 
   public String getSqlColumns(Class<?> entityType) {
     Assert.notNull(entityType, "entityType must not be null");
-    String columnsSql = sqlColumnsCache.get(entityType);
+    String columnsSql = this.sqlColumnsCache.get(entityType);
     if (columnsSql == null) {
-      TableMapping tableMapping = tableMappingProvider.getTableMapping(entityType);
+      TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);
       StringJoiner sj = new StringJoiner(", ", " ", " ");
       for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {
         sj.add(propMapping.getColumnName());
       }
       columnsSql = sj.toString();
-      sqlColumnsCache.put(entityType, columnsSql);
+      this.sqlColumnsCache.put(entityType, columnsSql);
     }
     return columnsSql;
   }
@@ -54,16 +54,16 @@ class SqlColumnsProvider {
     Assert.notNull(entityType, "entityType must not be null");
     InternalUtils.validateTableAlias(tableAlias);
     String cacheKey = entityType.getName() + "-" + tableAlias;
-    String columnsSql = sqlColumnsAliasCache.get(cacheKey);
+    String columnsSql = this.sqlColumnsAliasCache.get(cacheKey);
     if (columnsSql == null) {
       String tablePrefix = tableAlias + ".";
-      TableMapping tableMapping = tableMappingProvider.getTableMapping(entityType);
+      TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);
       StringJoiner sj = new StringJoiner(", ");
       for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {
         sj.add(tablePrefix + propMapping.getColumnName());
       }
       columnsSql = sj.toString();
-      sqlColumnsAliasCache.put(cacheKey, columnsSql);
+      this.sqlColumnsAliasCache.put(cacheKey, columnsSql);
     }
     return columnsSql;
   }
@@ -72,7 +72,7 @@ class SqlColumnsProvider {
     Assert.notNull(multiEntity, "multiEntity must not be null");
     StringBuilder sb = new StringBuilder(256);
     int cnt = 0;
-    for (Map.Entry<Class<?>, String> entry : multiEntity.getEntries()) {
+    for (Map.Entry<Class<?>, String> entry : multiEntity.getValues().entrySet()) {
       if (cnt > 0) {
         sb.append(", ");
       }

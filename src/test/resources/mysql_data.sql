@@ -135,4 +135,68 @@ INSERT INTO schema1.employee_skill
 (employee_id, skill_id)
 VALUES (3, 4);
 
+INSERT INTO schema1.vehicle
+(model, year, description)
+VALUES ('f150', '2026', 'ford truck');
+INSERT INTO schema1.vehicle
+(model, year, description)
+VALUES ('mustang', '2027', 'muscle car');
+
+
+INSERT INTO schema1.part
+(part_num, part_suffix, name, description)
+VALUES ('part01', 'part01-suffix', 'part01-name', 'part01-description');
+INSERT INTO schema1.part
+(part_num, part_suffix, name, description)
+VALUES ('part02', 'part02-suffix', 'part02-name', 'part02-description');
+INSERT INTO schema1.part
+(part_num, part_suffix, name, description)
+VALUES ('part03', 'part03-suffix', 'part03-name', 'part03-description');
+INSERT INTO schema1.part
+(part_num, part_suffix, name, description)
+VALUES ('part04', 'part04-suffix', 'part04-name', 'part04-description');
+INSERT INTO schema1.part
+(part_num, part_suffix, name, description)
+VALUES ('part05', 'part05-suffix', 'part05-name', 'part05-description');
+
+INSERT INTO schema1.vehicle_part
+(model, year, part_num, part_suffix, quantity)
+VALUES ('f150', '2026', 'part01', 'part01-suffix',1);
+INSERT INTO schema1.vehicle_part
+(model, year, part_num, part_suffix, quantity)
+VALUES ('f150', '2026', 'part02', 'part02-suffix',2);
+INSERT INTO schema1.vehicle_part
+(model, year, part_num, part_suffix, quantity)
+VALUES ('f150', '2026', 'part03', 'part03-suffix',3);
+INSERT INTO schema1.vehicle_part
+(model, year, part_num, part_suffix, quantity)
+VALUES ('f150', '2026', 'part04', 'part04-suffix',4);
+INSERT INTO schema1.vehicle_part
+(model, year, part_num, part_suffix, quantity)
+VALUES ('mustang', '2027', 'part04', 'part04-suffix',4);
+INSERT INTO schema1.vehicle_part
+(model, year, part_num, part_suffix, quantity)
+VALUES ('mustang', '2027', 'part05', 'part05-suffix',5);
+
+INSERT INTO schema1.tax_payer
+(company_id, employee_id, full_name)
+VALUES (1, 1, '1-1-name');
+INSERT INTO schema1.tax_payer
+(company_id, employee_id, full_name)
+VALUES (1, 2, '1-2-name');
+INSERT INTO schema1.tax_payer
+(company_id, employee_id, full_name)
+VALUES (2, 11, '2-11-name');
+
+INSERT INTO schema1.tax_profile
+(company_id, employee_id, tax_code, filing_status)
+VALUES (1, 1, '1-1-taxcode', '1-1-filingstatus');
+INSERT INTO schema1.tax_profile
+(company_id, employee_id, tax_code, filing_status)
+VALUES (1, 2, '1-2-taxcode', '1-2-filingstatus');
+INSERT INTO schema1.tax_profile
+(company_id, employee_id, tax_code, filing_status)
+VALUES (2, 11, '2-11-taxcode', '2-11-filingstatus');
+
+
 

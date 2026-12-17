@@ -69,23 +69,23 @@ public final class EntityRowMapper<T> implements RowMapper<T> {
   @SuppressWarnings("unchecked")
   EntityRowMapper(TableMapping tableMapping, ConversionService conversionService, int offset) {
     this.conversionService = conversionService;
-    this.propertyMappings = tableMapping.getPropertyMappings();
+    this.propertyMappings = tableMapping.getPropertyMappingArray();
     this.mappedObjConstructor = tableMapping.getMappedObjConstructor();
     // offset is used for multi entity query resultSet
     this.startIndex = offset;
-    this.endIndex = propertyMappings.length + offset - 1;
+    this.endIndex = this.propertyMappings.length + offset - 1;
   }
 
   @Override
   public T mapRow(ResultSet rs, int rowNumber) throws SQLException {
     T obj = null;
     try {
-      obj = mappedObjConstructor.newInstance();
+      obj = this.mappedObjConstructor.newInstance();
       // since the sql columns were generated using the property mappings the
       // resultset columns will be in same order.
-      for (int index = startIndex; index <= endIndex; index++) {
+      for (int index = this.startIndex; index <= this.endIndex; index++) {
         // propertyMappings index starts at 0
-        PropertyMapping propMapping = propertyMappings[index - startIndex];
+        PropertyMapping propMapping = this.propertyMappings[index - this.startIndex];
         Object value = getResultSetValue(rs, index, propMapping);
         propMapping.getWriteMethod().invoke(obj, value);
       }
@@ -166,11 +166,11 @@ public final class EntityRowMapper<T> implements RowMapper<T> {
     Object val = rs.getObject(index);
     if (val != null) {
       if (val instanceof String) {
-        return conversionService.convert(val, propMapping.getPropertyType());
+        return this.conversionService.convert(val, propMapping.getPropertyType());
       } else {
         // for example, on Postgres: getObject returns a PGObject, but we need a String
         val = rs.getString(index);
-        return conversionService.convert(val, propMapping.getPropertyType());
+        return this.conversionService.convert(val, propMapping.getPropertyType());
       }
     } else {
       return null;
@@ -219,12 +219,12 @@ public final class EntityRowMapper<T> implements RowMapper<T> {
         val = JdbcUtils.getResultSetValue(rs, index);
     }
     // Use conversionService to convert.
-    return val == null ? null : conversionService.convert(val, propMapping.getPropertyType());
+    return val == null ? null : this.conversionService.convert(val, propMapping.getPropertyType());
   }
 
   @Override
   public String toString() {
     return "%s startIndex: %d endIndex: %d"
-        .formatted(mappedObjConstructor.getName(), startIndex, endIndex);
+        .formatted(this.mappedObjConstructor.getName(), this.startIndex, this.endIndex);
   }
 }

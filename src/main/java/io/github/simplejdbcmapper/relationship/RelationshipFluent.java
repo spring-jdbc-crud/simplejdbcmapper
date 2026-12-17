@@ -42,11 +42,25 @@ public interface RelationshipFluent {
      *
      * <p>For example one should not be Long and the other an Integer.
      *
-     * @param mainObjJoinProperty The main object property for matching
-     * @param relatedObjJoinProperty The related object property for matching
+     * @param mainProperty The main object property for matching
+     * @param relatedProperty The related object property for matching
      * @return Populate
      */
-    Populate joinOn(String mainObjJoinProperty, String relatedObjJoinProperty);
+    Populate joinOn(String mainProperty, String relatedProperty);
+
+    /**
+     * The properties on each list whose values should be matched to populate the toOne
+     * relationship.
+     *
+     * <p>See {@link JoinCondition}. It can handle composite keys. The java type of the
+     * corresponding properties have to be the same.
+     *
+     * @param mainPropertiesToRelatedProperties The main object properties that needs to be matched
+     *     to the related Objects properties
+     * @return Populate
+     * @since 2.7.0
+     */
+    Populate joinOn(JoinCondition mainPropertiesToRelatedProperties);
   }
 
   /** The toMany interface. */
@@ -57,23 +71,56 @@ public interface RelationshipFluent {
      *
      * <p><b>The java type of both the properties have to be exactly the same.</b>
      *
-     * @param mainObjIdProperty The main object id
-     * @param relatedObjFkProperty The related object foreign key used for matching
+     * @param mainIdProperty The main object id
+     * @param relatedFkProperty The related object foreign key used for matching
      * @return Populate
      */
-    Populate joinOn(String mainObjIdProperty, String relatedObjFkProperty);
+    Populate joinOn(String mainIdProperty, String relatedFkProperty);
 
     /**
-     * The 'through' information when defining a toMany relationship through an intermediate table
-     * (one side of many to many).
+     * The properties on each list whose values should be matched to populate the toMany
+     * relationship.
      *
+     * <p>See {@link JoinCondition}. It can handle composite keys. The java type of the
+     * corresponding properties have to be the same.
+     *
+     * @param mainIdPropertiesToRelatedFkProperties. The main id and corresponding related fk
+     *     properties
+     * @return Populate
+     * @since 2.7.0
+     */
+    Populate joinOn(JoinCondition mainIdPropertiesToRelatedFkProperties);
+
+    /**
+     * @deprecated Instead use @link{#through(Class, JoinCondition, JoinCondition)} The 'through'
+     *     information when defining a toMany relationship through an intermediate table (one side
+     *     of many to many).
      * @param throughType The intermediate type
-     * @param fkPropertyToMainObjId the foreign key property that matches the main object's id
-     * @param fkPropertyToRelatedObjId The foreign key property that matches the related object's id
+     * @param throughFkToMainId the through object foreign key property that matches the main
+     *     object's id
+     * @param throughFkToRelatedId The through object foreign key property that matches the related
+     *     object's id
      * @return Populate
      */
+    @Deprecated(since = "2.7.0", forRemoval = true)
+    Populate through(Class<?> throughType, String throughFkToMainId, String throughFkToRelatedId);
+
+    /**
+     * Define a toMany relationship through an intermediate class (one side of many to many) using
+     * composite keys
+     *
+     * @param throughType The intermediate type
+     * @param mainIdPropertiesToThroughFkProperties The properties that should match between main
+     *     object and through object.
+     * @param relatedIdPropertiesToThroughFkProperties The properties that should match between
+     *     related object and through object.
+     * @return Populate
+     * @since 2.7.0
+     */
     Populate through(
-        Class<?> throughType, String fkPropertyToMainObjId, String fkPropertyToRelatedObjId);
+        Class<?> throughType,
+        JoinCondition mainIdPropertiesToThroughFkProperties,
+        JoinCondition relatedIdPropertiesToThroughFkProperties);
   }
 
   /** The populate interface. */
@@ -81,7 +128,7 @@ public interface RelationshipFluent {
     /**
      * The property to populate on the main object.
      *
-     * @param mainObjPropertyToPopulate the target property on the main object which needs to be
+     * @param mainObjPropertyToPopulate the target property on the main object that needs to be
      *     populated.
      */
     Relationship populate(String mainObjPropertyToPopulate);

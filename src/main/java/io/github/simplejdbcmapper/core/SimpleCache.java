@@ -34,24 +34,24 @@ class SimpleCache<K, V> {
   }
 
   public V get(K key) {
-    return cache.get(key);
+    return this.cache.get(key);
   }
 
   public void put(K key, V value) {
-    if (capacity == UNLIMITED || cache.size() < capacity) {
-      cache.putIfAbsent(key, value);
+    if (this.capacity == UNLIMITED || this.cache.size() < this.capacity) {
+      this.cache.putIfAbsent(key, value);
     }
   }
 
   public V remove(K key) {
-    return cache.remove(key);
+    return this.cache.remove(key);
   }
 
   public int size() {
-    return cache.size();
+    return this.cache.size();
   }
 
   public void clear() {
-    cache.clear();
+    this.cache.clear();
   }
 }

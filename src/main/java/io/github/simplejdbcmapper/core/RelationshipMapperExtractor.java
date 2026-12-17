@@ -15,7 +15,7 @@ package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
 import io.github.simplejdbcmapper.relationship.RelationshipMapper;
-import java.lang.reflect.Method;
+import java.lang.reflect.InvocationTargetException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -53,7 +53,7 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
   @SuppressWarnings("unchecked")
   @Override
   public RelationshipMapper extractData(ResultSet rs) throws SQLException, DataAccessException {
-    List<EntityExtractor> entityExtractors = createEntityExtractors(multiEntity);
+    List<EntityExtractor> entityExtractors = createEntityExtractors(this.multiEntity);
     int rowCnt = 1;
     while (rs.next()) {
       for (EntityExtractor entityExtractor : entityExtractors) {
@@ -64,20 +64,22 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
     RelationshipMapper relationshipMapper = new RelationshipMapper();
     for (EntityExtractor entityExtractor : entityExtractors) {
       relationshipMapper.addEntityResult(
-          entityExtractor.entityType(), entityExtractor.result(), entityExtractor.idPropertyName());
+          entityExtractor.entityType(),
+          entityExtractor.result(),
+          entityExtractor.idDetail().getPropertyNames());
     }
     return relationshipMapper;
   }
 
-  @SuppressWarnings("unchecked")
+  @SuppressWarnings({"unchecked"})
   private void processEntityRow(ResultSet rs, int rowCnt, EntityExtractor entityExtractor)
       throws SQLException {
     EntityRowMapper<?> rowMapper = entityExtractor.rowMapper();
     // rowMapper will always return an object
     Object obj = rowMapper.mapRow(rs, rowCnt);
     try {
-      Object id = entityExtractor.idReadMethod().invoke(obj);
-      if (id != null && entityExtractor.idSet().add(id)) {
+      Object idVal = getIdValue(obj, entityExtractor.idDetail());
+      if (idVal != null && entityExtractor.idSet().add(idVal)) {
         // unique by id
         entityExtractor.result().add(obj);
       }
@@ -90,31 +92,43 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
   private List<EntityExtractor> createEntityExtractors(MultiEntity multiEntity) {
     int offset = 1;
     List<EntityExtractor> entityExtractors = new ArrayList<>();
-    for (Map.Entry<Class<?>, String> entry : multiEntity.getEntries()) {
+    for (Map.Entry<Class<?>, String> entry : multiEntity.getValues().entrySet()) {
       Class<?> entityType = entry.getKey();
       EntityRowMapper<?> rowMapper = getEntityRowMapperInstance(entityType, offset);
-      TableMapping tableMapping = tableMappingProvider.getTableMapping(entityType);
-      Method idReadMethod = tableMapping.getIdPropertyMapping().getReadMethod();
+      TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);
       entityExtractors.add(
           new EntityExtractor(
-              entityType,
-              rowMapper,
-              new ArrayList(),
-              idReadMethod,
-              tableMapping.getIdPropertyName(),
-              new HashSet()));
-      offset += tableMapping.getPropertyMappings().length;
+              entityType, rowMapper, new ArrayList(), tableMapping.getIdDetail(), new HashSet()));
+      offset += tableMapping.getPropertyMappings().size();
     }
     return entityExtractors;
   }
 
   private <T> EntityRowMapper<T> getEntityRowMapperInstance(Class<T> entityType, int offset) {
-    TableMapping tableMapping = tableMappingProvider.getTableMapping(entityType);
-    EntityRowMapper<T> rowMapper = new EntityRowMapper<>(tableMapping, conversionService, offset);
+    TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);
+    EntityRowMapper<T> rowMapper =
+        new EntityRowMapper<>(tableMapping, this.conversionService, offset);
     if (logger.isDebugEnabled()) {
       logger.debug("EntityRowMapper: {}", rowMapper);
     }
     return rowMapper;
+  }
+
+  private Object getIdValue(Object obj, IdDetail idDetail)
+      throws IllegalAccessException, InvocationTargetException {
+    Object idVal = null;
+    if (idDetail.isCompositeId()) {
+      List<Object> values = new ArrayList<>(idDetail.getPropertyMappings().size());
+      for (PropertyMapping propMapping : idDetail.getPropertyMappings()) {
+        values.add(propMapping.getReadMethod().invoke(obj));
+      }
+      if (!values.isEmpty() && !values.contains(null)) {
+        idVal = values;
+      }
+    } else {
+      idVal = idDetail.getPropertyMappings().get(0).getReadMethod().invoke(obj);
+    }
+    return idVal;
   }
 
   @SuppressWarnings("rawtypes")
@@ -122,7 +136,6 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
       Class<?> entityType,
       EntityRowMapper<?> rowMapper,
       List result,
-      Method idReadMethod,
-      String idPropertyName,
+      IdDetail idDetail,
       Set idSet) {}
 }

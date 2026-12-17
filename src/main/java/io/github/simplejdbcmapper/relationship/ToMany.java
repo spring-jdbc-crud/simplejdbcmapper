@@ -28,12 +28,11 @@ import org.springframework.util.CollectionUtils;
  *
  * @author Antony Joseph
  */
-class ToMany {
+class ToMany extends AbstractRelationship {
   private final Class<?> mainType;
   private final Class<?> relatedType;
-  private Method mainObjIdPropertyReadMethod;
-  private Method relatedObjFkPropertyReadMethod;
   private Method mainObjPropertyToPopulateWriteMethod;
+  private JoinCondition joinCondition;
 
   ToMany(Class<?> mainType, Class<?> relatedType) {
     Assert.notNull(mainType, "mainType must not be null");
@@ -45,28 +44,18 @@ class ToMany {
   void joinOn(String mainObjIdProperty, String relatedObjFkProperty) {
     Assert.notNull(mainObjIdProperty, "mainObjIdProperty must not be null");
     Assert.notNull(relatedObjFkProperty, "relatedObjFkProperty must not be null");
+    joinOn(new JoinCondition(mainObjIdProperty, relatedObjFkProperty));
+  }
 
-    Class<?> mainObjIdPropertyType = RelationshipUtils.getPropertyType(mainType, mainObjIdProperty);
-    Class<?> relatedObjFkPropertyType =
-        RelationshipUtils.getPropertyType(relatedType, relatedObjFkProperty);
-    if (mainObjIdPropertyType != relatedObjFkPropertyType) {
-      throw new IllegalArgumentException(
-          "Conflicting property types. Property type of %s.%s and %s.%s are not the same."
-              .formatted(
-                  mainType.getSimpleName(),
-                  mainObjIdProperty,
-                  relatedType.getSimpleName(),
-                  relatedObjFkProperty));
-    }
-    this.mainObjIdPropertyReadMethod = RelationshipUtils.getReadMethod(mainType, mainObjIdProperty);
-    this.relatedObjFkPropertyReadMethod =
-        RelationshipUtils.getReadMethod(relatedType, relatedObjFkProperty);
+  void joinOn(JoinCondition joinCondition) {
+    validateJoinCondition(this.mainType, this.relatedType, joinCondition);
+    this.joinCondition = joinCondition;
   }
 
   void populate(String mainObjPropertyToPopulate) {
     Assert.notNull(mainObjPropertyToPopulate, "mainObjPropertyToPopulate must not be null");
     this.mainObjPropertyToPopulateWriteMethod =
-        RelationshipUtils.getWriteMethod(mainType, mainObjPropertyToPopulate);
+        getWriteMethod(this.mainType, mainObjPropertyToPopulate);
   }
 
   <T, U> void process(List<T> mainObjList, List<U> relatedObjList) {
@@ -74,12 +63,12 @@ class ToMany {
       return;
     }
     try {
-      Map<Object, List<U>> fkToRelatedObjListMap =
-          getFkToRelatedObjListMap(relatedObjList, relatedObjFkPropertyReadMethod);
+      Map<Object, List<U>> relatedObjsToFk = mapRelatedObjsToFk(relatedObjList);
+      JoinKey mainIdJoinKey = getJoinKey(this.mainType, this.joinCondition.getValues().keySet());
       for (T mainObj : mainObjList) {
         if (mainObj != null) {
-          Object mainObjIdPropertyValue = mainObjIdPropertyReadMethod.invoke(mainObj);
-          List<U> populaterList = fkToRelatedObjListMap.get(mainObjIdPropertyValue);
+          Object mainIdVal = getJoinKeyValue(mainObj, mainIdJoinKey);
+          List<U> populaterList = relatedObjsToFk.get(mainIdVal);
           if (populaterList == null) {
             populaterList = new ArrayList<>();
           }
@@ -93,38 +82,40 @@ class ToMany {
 
   private <T, U> void populateProperty(T mainObj, List<U> populaterList) {
     try {
-      mainObjPropertyToPopulateWriteMethod.invoke(mainObj, populaterList);
+      this.mainObjPropertyToPopulateWriteMethod.invoke(mainObj, populaterList);
     } catch (Exception e) {
       throw new MapperException(
           e.getMessage()
               + ". Invoking "
-              + mainObjPropertyToPopulateWriteMethod
+              + this.mainObjPropertyToPopulateWriteMethod
               + " with value "
               + populaterList,
           e);
     }
   }
 
-  private <U> Map<Object, List<U>> getFkToRelatedObjListMap(
-      List<U> relatedObjList, Method relatedObjFkPropertyReadMethod)
+  private <U> Map<Object, List<U>> mapRelatedObjsToFk(List<U> relatedObjList)
       throws IllegalAccessException, InvocationTargetException {
+    // using rightOperand of joinCondition
+    JoinKey relatedFkJoinKey =
+        getJoinKey(this.relatedType, this.joinCondition.getValues().values());
     // relatedObjFk - List of relatedObj
-    Map<Object, List<U>> foreignKeyToListMap = new HashMap<>();
+    Map<Object, List<U>> relatedObjsByFk = new HashMap<>();
     for (U relatedObj : relatedObjList) {
       if (relatedObj != null) {
-        Object foreignKeyPropertyValue = relatedObjFkPropertyReadMethod.invoke(relatedObj);
-        if (foreignKeyPropertyValue != null) {
-          List<U> list = foreignKeyToListMap.get(foreignKeyPropertyValue);
+        Object relatedFkVal = getJoinKeyValue(relatedObj, relatedFkJoinKey);
+        if (relatedFkVal != null) {
+          List<U> list = relatedObjsByFk.get(relatedFkVal);
           if (list == null) {
             list = new ArrayList<>();
             list.add(relatedObj);
-            foreignKeyToListMap.put(foreignKeyPropertyValue, list);
+            relatedObjsByFk.put(relatedFkVal, list);
           } else {
             list.add(relatedObj);
           }
         }
       }
     }
-    return foreignKeyToListMap;
+    return relatedObjsByFk;
   }
 }

@@ -60,10 +60,10 @@ class SimpleJdbcMapperSupport {
     this.schemaName = schemaName;
     this.catalogName = catalogName;
     this.npJdbcTemplate = new NamedParameterJdbcTemplate(dataSource);
-    this.jdbcTemplate = npJdbcTemplate.getJdbcTemplate();
-    this.jdbcClient = JdbcClient.create(npJdbcTemplate, conversionService);
+    this.jdbcTemplate = this.npJdbcTemplate.getJdbcTemplate();
+    this.jdbcClient = JdbcClient.create(this.npJdbcTemplate, this.conversionService);
     this.tableMappingProvider = new TableMappingProvider(schemaName, catalogName);
-    this.sqlColumnsProvider = new SqlColumnsProvider(tableMappingProvider);
+    this.sqlColumnsProvider = new SqlColumnsProvider(this.tableMappingProvider);
   }
 
   public DataSource getDataSource() {
@@ -83,8 +83,8 @@ class SimpleJdbcMapperSupport {
   }
 
   public <T> void setRecordAuditedBySupplier(Supplier<T> supplier) {
-    if (recordAuditedBySupplier == null) {
-      recordAuditedBySupplier = supplier;
+    if (this.recordAuditedBySupplier == null) {
+      this.recordAuditedBySupplier = supplier;
     } else {
       throw new IllegalStateException(
           "recordAuditedBySupplier was already set and cannot be changed.");
@@ -92,8 +92,8 @@ class SimpleJdbcMapperSupport {
   }
 
   public <T> void setRecordAuditedOnSupplier(Supplier<T> supplier) {
-    if (recordAuditedOnSupplier == null) {
-      recordAuditedOnSupplier = supplier;
+    if (this.recordAuditedOnSupplier == null) {
+      this.recordAuditedOnSupplier = supplier;
     } else {
       throw new IllegalStateException(
           "recordAuditedOnSupplier was already set and cannot be changed.");
@@ -101,48 +101,32 @@ class SimpleJdbcMapperSupport {
   }
 
   public ConversionService getConversionService() {
-    return conversionService;
-  }
-
-  /**
-   * @deprecated Not needed anymore. See AttributeConverter
-   * @param conversionService
-   */
-  @Deprecated(since = "2.5.0", forRemoval = true)
-  public void setConversionService(ConversionService conversionService) {
-    Assert.notNull(conversionService, "conversionService must not be null");
-    if (conversionServiceManuallySet) {
-      throw new IllegalStateException("conversionService was already set and cannot be changed.");
-    } else {
-      this.conversionService = conversionService;
-      this.jdbcClient = JdbcClient.create(npJdbcTemplate, conversionService);
-      conversionServiceManuallySet = true;
-    }
+    return this.conversionService;
   }
 
   public String getSchemaName() {
-    return schemaName;
+    return this.schemaName;
   }
 
   public String getCatalogName() {
-    return catalogName;
+    return this.catalogName;
   }
 
   public String getFullyQualifiedTableName(Class<?> entityType) {
-    TableMapping tableMapping = tableMappingProvider.getTableMapping(entityType);
+    TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);
     return tableMapping.fullyQualifiedTableName();
   }
 
   public String getSqlColumns(Class<?> entityType) {
-    return sqlColumnsProvider.getSqlColumns(entityType);
+    return this.sqlColumnsProvider.getSqlColumns(entityType);
   }
 
   public String getSqlColumns(Class<?> entityType, String tableAlias) {
-    return sqlColumnsProvider.getSqlColumns(entityType, tableAlias);
+    return this.sqlColumnsProvider.getSqlColumns(entityType, tableAlias);
   }
 
   public String getSqlColumns(MultiEntity multiEntity) {
-    return sqlColumnsProvider.getSqlColumns(multiEntity);
+    return this.sqlColumnsProvider.getSqlColumns(multiEntity);
   }
 
   public QueryFluent.Query select(MultiEntity multiEntity) {
@@ -159,24 +143,41 @@ class SimpleJdbcMapperSupport {
 
   public <T> EntityRowMapper<T> entityRowMapper(Class<T> entityType) {
     TableMapping tableMapping = getTableMapping(entityType);
-    return new EntityRowMapper<>(tableMapping, conversionService, 1);
+    return new EntityRowMapper<>(tableMapping, this.conversionService, 1);
   }
 
   public ResultSetExtractor<RelationshipMapper> resultSetExtractor(MultiEntity multiEntity) {
-    return new RelationshipMapperExtractor(multiEntity, tableMappingProvider, conversionService);
+    return new RelationshipMapperExtractor(
+        multiEntity, this.tableMappingProvider, this.conversionService);
   }
 
   TableMapping getTableMapping(Class<?> entityType) {
-    return tableMappingProvider.getTableMapping(entityType);
+    return this.tableMappingProvider.getTableMapping(entityType);
   }
 
   @SuppressWarnings("rawtypes")
   Supplier getRecordAuditedBySupplier() {
-    return recordAuditedBySupplier;
+    return this.recordAuditedBySupplier;
   }
 
   @SuppressWarnings("rawtypes")
   Supplier getRecordAuditedOnSupplier() {
-    return recordAuditedOnSupplier;
+    return this.recordAuditedOnSupplier;
+  }
+
+  /**
+   * @deprecated Not needed anymore. See AttributeConverter
+   * @param conversionService
+   */
+  @Deprecated(since = "2.5.0", forRemoval = true)
+  public void setConversionService(ConversionService conversionService) {
+    Assert.notNull(conversionService, "conversionService must not be null");
+    if (this.conversionServiceManuallySet) {
+      throw new IllegalStateException("conversionService was already set and cannot be changed.");
+    } else {
+      this.conversionService = conversionService;
+      this.jdbcClient = JdbcClient.create(this.npJdbcTemplate, conversionService);
+      this.conversionServiceManuallySet = true;
+    }
   }
 }

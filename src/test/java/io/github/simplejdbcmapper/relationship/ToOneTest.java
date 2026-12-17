@@ -12,6 +12,8 @@ import io.github.simplejdbcmapper.model.OrderLine;
 import io.github.simplejdbcmapper.model.Product;
 import io.github.simplejdbcmapper.model.Profile;
 import io.github.simplejdbcmapper.model.ProfileUserIdLong;
+import io.github.simplejdbcmapper.model.TaxPayer;
+import io.github.simplejdbcmapper.model.TaxProfile;
 import io.github.simplejdbcmapper.model.User;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,8 +28,8 @@ class ToOneTest extends AbstractIntegrationTest {
 
   @Test
   void givenInvalidJoinOnDetails_whenConstructingToOne_thenExceptions() {
-    List<OrderLine> orderLines = sjm.findAll(OrderLine.class);
-    List<Product> products = sjm.findAll(Product.class);
+    List<OrderLine> orderLines = this.sjm.findAll(OrderLine.class);
+    List<Product> products = this.sjm.findAll(Product.class);
 
     RelationshipMapper relMapper = new RelationshipMapper();
     relMapper.addEntityResult(OrderLine.class, orderLines, "orderLineId");
@@ -35,11 +37,11 @@ class ToOneTest extends AbstractIntegrationTest {
 
     Exception exception =
         Assertions.assertThrows(
-            Exception.class,
+            IllegalArgumentException.class,
             () -> {
               Relationship.type(OrderLine.class).toOne(Product.class).joinOn(null, "id");
             });
-    assertTrue(exception.getMessage().contains("mainObjJoinProperty must not be null"));
+    assertTrue(exception.getMessage().contains("mainObjProperty must not be null"));
 
     exception =
         Assertions.assertThrows(
@@ -47,7 +49,7 @@ class ToOneTest extends AbstractIntegrationTest {
             () -> {
               Relationship.type(OrderLine.class).toOne(Product.class).joinOn("orderLineId", null);
             });
-    assertTrue(exception.getMessage().contains("relatedObjJoinProperty must not be null"));
+    assertTrue(exception.getMessage().contains("relatedObjProperty must not be null"));
 
     exception =
         Assertions.assertThrows(
@@ -101,8 +103,8 @@ class ToOneTest extends AbstractIntegrationTest {
 
   @Test
   void givenInvalidPopulateDetails_whenConstructingToOne_thenExceptions() {
-    List<OrderLine> orderLines = sjm.findAll(OrderLine.class);
-    List<Product> products = sjm.findAll(Product.class);
+    List<OrderLine> orderLines = this.sjm.findAll(OrderLine.class);
+    List<Product> products = this.sjm.findAll(Product.class);
 
     RelationshipMapper relMapper = new RelationshipMapper();
     relMapper.addEntityResult(OrderLine.class, orderLines, "orderLineId");
@@ -336,11 +338,47 @@ class ToOneTest extends AbstractIntegrationTest {
   }
 
   @Test
+  void givenEntitiesWithCompositeIds_whenAssemblingToOneFromQueryResults_thenSuccess() {
+    MultiEntity multiEntity =
+        new MultiEntity().add(TaxPayer.class, "t").add(TaxProfile.class, "tp");
+    String sql =
+        """
+        SELECT %s
+              FROM tax_payer t
+              	JOIN tax_profile tp
+              	    ON  t.company_id = tp.company_id
+              	    AND t.employee_id = tp.employee_id
+              ORDER BY t.company_id, t.employee_id
+        """
+            .formatted(this.sjm.getSqlColumns(multiEntity));
+
+    RelationshipMapper relMapper =
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
+
+    Relationship taxPayerToOneTaxProfile =
+        Relationship.type(TaxPayer.class)
+            .toOne(TaxProfile.class)
+            .joinOn(new JoinCondition("companyId", "companyId").add("employeeId", "employeeId"))
+            .populate("taxProfile");
+
+    List<TaxPayer> taxPayers = relMapper.assemble(taxPayerToOneTaxProfile).getList(TaxPayer.class);
+
+    assertEquals(3, taxPayers.size());
+
+    assertEquals("1-1-name", taxPayers.get(0).getFullName());
+    assertEquals("2-11-name", taxPayers.get(2).getFullName());
+
+    assertEquals("1-1-taxcode", taxPayers.get(0).getTaxProfile().getTaxCode());
+    assertEquals("1-2-filingstatus", taxPayers.get(1).getTaxProfile().getFilingStatus());
+  }
+
+  @Test
   void givenValidDetails_whenAssemblingToOneFromQueryResults_thenSuccess() {
     MultiEntity multiEntity = new MultiEntity().add(OrderLine.class, "ol").add(Product.class, "p");
 
     String sql =
-        sjm.select(multiEntity)
+        this.sjm
+            .select(multiEntity)
             .clauses(
                 """
                 	FROM order_line ol
@@ -349,7 +387,7 @@ class ToOneTest extends AbstractIntegrationTest {
                 """);
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     Relationship orderLineToOneProduct =
         Relationship.type(OrderLine.class)
@@ -377,10 +415,10 @@ class ToOneTest extends AbstractIntegrationTest {
         	WHERE ol.order_line_id <= 4
         	ORDER BY ol.order_line_id;
         """
-            .formatted(sjm.getSqlColumns(multiEntity));
+            .formatted(this.sjm.getSqlColumns(multiEntity));
 
     RelationshipMapper rMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     Relationship orderLineToOneProduct =
         Relationship.type(OrderLine.class)
@@ -406,10 +444,10 @@ class ToOneTest extends AbstractIntegrationTest {
         WHERE ol.order_line_id < 0
         ORDER BY ol.order_line_id;
         """
-            .formatted(sjm.getSqlColumns(multiEntity));
+            .formatted(this.sjm.getSqlColumns(multiEntity));
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     Relationship orderLineToOneProduct =
         Relationship.type(OrderLine.class)

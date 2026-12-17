@@ -14,6 +14,7 @@
 package io.github.simplejdbcmapper.relationship;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -54,14 +55,51 @@ public class RelationshipMapper implements GetListSpec {
    * @param <T> the type
    * @param entityType the entity type
    * @param list the list of results with no duplicates (unique by id)
-   * @param idPropertyName the id property name of the entity
    */
-  public <T> void addEntityResult(Class<T> entityType, List<T> list, String idPropertyName) {
+  public <T> void addEntityResult(Class<T> entityType, List<T> list) {
     Assert.notNull(entityType, "entityType must not be null");
     Assert.notNull(list, "list must not be null");
-    Assert.notNull(idPropertyName, "idPropertyName must not be null");
     checkDuplicatesForAddEntityResult(entityType);
-    results.add(new ExtractorEntityResult(entityType, list, idPropertyName));
+    this.results.add(new ExtractorEntityResult(entityType, list, new ArrayList<>()));
+  }
+
+  /**
+   * @deprecated Instead use @link{#addEntityResult(Class, List)}
+   *     <p>Add an entity result
+   * @param <T> the type
+   * @param entityType the entity type
+   * @param list the list of results with no duplicates (unique by id)
+   * @param idPropertyName the id property name of the entity
+   */
+  @Deprecated(since = "2.7.0", forRemoval = true)
+  public <T> void addEntityResult(Class<T> entityType, List<T> list, String idPropertyName) {
+    addEntityResult(entityType, list, List.of(idPropertyName));
+  }
+
+  /**
+   * @deprecated Not needed Add an entity result
+   * @param <T> the type
+   * @param entityType the entity type
+   * @param list the list of results with no duplicates (unique by id)
+   * @param idPropertyNames the list of id propertyNames of the composite id of entity
+   */
+  @Deprecated(since = "2.7.0", forRemoval = true)
+  public <T> void addEntityResult(Class<T> entityType, List<T> list, List<String> idPropertyNames) {
+    Assert.notNull(entityType, "entityType must not be null");
+    Assert.notNull(list, "list must not be null");
+    checkDuplicatesForAddEntityResult(entityType);
+    this.results.add(new ExtractorEntityResult(entityType, list, idPropertyNames));
+  }
+
+  /**
+   * @deprecated Not needed anymore with new api since 2.7.0 Get the Id property name for type.
+   * @param type The type
+   * @return String the id property name
+   */
+  @Deprecated(since = "2.7.0", forRemoval = true)
+  public String getIdPropertyName(Class<?> type) {
+    ExtractorEntityResult result = getExtractorEntityResult(type);
+    return result.idPropertyNames().get(0);
   }
 
   /**
@@ -79,35 +117,30 @@ public class RelationshipMapper implements GetListSpec {
   }
 
   /**
-   * Get the Id property name for type.
-   *
-   * @param type The type
-   * @return String the id property name
-   */
-  public String getIdPropertyName(Class<?> type) {
-    ExtractorEntityResult result = getExtractorEntityResult(type);
-    return result.idPropertyName();
-  }
-
-  /**
    * returns the results for the type
    *
    * @param <T> the type
    * @param type the type
    * @return list of results
    */
+  @Override
   @SuppressWarnings("unchecked")
   public <T> List<T> getList(Class<T> type) {
     ExtractorEntityResult result = getExtractorEntityResult(type);
     return (List<T>) result.list();
   }
 
+  List<String> getIdPropertyNames(Class<?> type) {
+    ExtractorEntityResult result = getExtractorEntityResult(type);
+    return Collections.unmodifiableList(result.idPropertyNames);
+  }
+
   void process(Relationship rel) {
     List<?> mainList = getList(rel.getMainType());
     List<?> relatedList = getList(rel.getRelatedType());
-    if (rel.getRelationshipType().equals(RelationshipUtils.TO_ONE)) {
+    if (rel.getRelationshipType().equals(Relationship.TO_ONE)) {
       rel.getToOne().process(mainList, relatedList);
-    } else if (rel.getRelationshipType().equals(RelationshipUtils.TO_MANY)) {
+    } else if (rel.getRelationshipType().equals(Relationship.TO_MANY)) {
       rel.getToMany().process(mainList, relatedList);
     } else {
       // toManyThrough
@@ -117,13 +150,13 @@ public class RelationshipMapper implements GetListSpec {
               mainList,
               relatedList,
               throughList,
-              getIdPropertyName(rel.getMainType()),
-              getIdPropertyName(rel.getRelatedType()));
+              getIdPropertyNames(rel.getMainType()),
+              getIdPropertyNames(rel.getRelatedType()));
     }
   }
 
   private void checkDuplicatesForAddEntityResult(Class<?> entityType) {
-    for (ExtractorEntityResult result : results) {
+    for (ExtractorEntityResult result : this.results) {
       if (result.entityType() == entityType) {
         throw new IllegalArgumentException("duplicate entityType " + entityType);
       }
@@ -150,7 +183,7 @@ public class RelationshipMapper implements GetListSpec {
   }
 
   private ExtractorEntityResult getExtractorEntityResult(Class<?> type) {
-    for (ExtractorEntityResult entityResult : results) {
+    for (ExtractorEntityResult entityResult : this.results) {
       if (entityResult.entityType() == type) {
         return entityResult;
       }
@@ -158,5 +191,5 @@ public class RelationshipMapper implements GetListSpec {
     throw new IllegalArgumentException(type + " was not part of the query results");
   }
 
-  record ExtractorEntityResult(Class<?> entityType, List<?> list, String idPropertyName) {}
+  record ExtractorEntityResult(Class<?> entityType, List<?> list, List<String> idPropertyNames) {}
 }

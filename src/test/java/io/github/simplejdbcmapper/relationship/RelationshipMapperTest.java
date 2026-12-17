@@ -82,19 +82,6 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenNullIdPropertyName_whenAddingItToRelationshipMapper_thenException() {
-    RelationshipMapper relMapper = new RelationshipMapper();
-    List<OrderLine> orderLines = new ArrayList<>();
-    Exception exception =
-        Assertions.assertThrows(
-            Exception.class,
-            () -> {
-              relMapper.addEntityResult(OrderLine.class, orderLines, null);
-            });
-    assertTrue(exception.getMessage().contains("idPropertyName must not be null"));
-  }
-
-  @Test
   void givenValidDetails_whenAssemblingToOneFromQueryResults_thenSuccess() {
     MultiEntity multiEntity =
         new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol").add(Product.class, "p");
@@ -244,15 +231,15 @@ class RelationshipMapperTest extends AbstractIntegrationTest {
     RelationshipMapper relMapper =
         sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
 
-    assertEquals("id", relMapper.getIdPropertyName(Order.class));
+    assertEquals("id", relMapper.getIdPropertyNames(Order.class).get(0));
 
-    assertEquals("orderLineId", relMapper.getIdPropertyName(OrderLine.class));
+    assertEquals("orderLineId", relMapper.getIdPropertyNames(OrderLine.class).get(0));
 
     Exception exception =
         Assertions.assertThrows(
             Exception.class,
             () -> {
-              relMapper.getIdPropertyName(Employee.class);
+              relMapper.getIdPropertyNames(Employee.class);
             });
     assertTrue(exception.getMessage().contains("was not part of the query result"));
   }

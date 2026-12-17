@@ -15,7 +15,6 @@ import io.github.simplejdbcmapper.model.JavaBlobTypePropertyWhichIsAnnotated;
 import io.github.simplejdbcmapper.model.JavaClobTypePropertyWhichIsAnnotated;
 import io.github.simplejdbcmapper.model.MultipleCreatedByAnnotaition;
 import io.github.simplejdbcmapper.model.MultipleCreatedOnAnnotation;
-import io.github.simplejdbcmapper.model.MultipleIdAnnotion;
 import io.github.simplejdbcmapper.model.MultipleUpdatedByAnnotation;
 import io.github.simplejdbcmapper.model.MultipleUpdatedOnAnnotation;
 import io.github.simplejdbcmapper.model.MultipleVersionAnnotation;
@@ -72,8 +71,7 @@ class AnnotationTest extends AbstractIntegrationTest {
             () -> {
               sjm.findById(TableAnnotationNameIsBlank.class, 1);
             });
-    assertTrue(
-        exception.getMessage().contains("@Table annotation: table name should not be blank."));
+    assertTrue(exception.getMessage().contains("@Table annotation: table name must not be blank."));
   }
 
   @Test
@@ -99,7 +97,7 @@ class AnnotationTest extends AbstractIntegrationTest {
               sjm.findById(ColumnAnnotationNameIsBlank.class, 1);
             });
     assertTrue(
-        exception.getMessage().contains("@Column annotation: column name should not be blank"));
+        exception.getMessage().contains("@Column annotation: column name must not be blank"));
   }
 
   @Test
@@ -143,17 +141,6 @@ class AnnotationTest extends AbstractIntegrationTest {
         () -> {
           sjm.findById(ColumnNameDoesNotExistInTable.class, 1);
         });
-  }
-
-  @Test
-  void givenMultipleIdAnnotations_whenMapping_thenAnnotationException() {
-    Exception exception =
-        Assertions.assertThrows(
-            AnnotationException.class,
-            () -> {
-              sjm.findById(MultipleIdAnnotion.class, 1);
-            });
-    assertTrue(exception.getMessage().contains("has multiple @Id annotations"));
   }
 
   @Test

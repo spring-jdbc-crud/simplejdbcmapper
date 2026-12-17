@@ -31,6 +31,7 @@ public class SortBy {
    *
    * @param propertyName the property name to sort by. (NOT the column name)
    */
+  @Deprecated(since = "2.5.1", forRemoval = true)
   public SortBy(String propertyName) {
     this(propertyName, null);
   }
@@ -41,6 +42,7 @@ public class SortBy {
    * @param propertyName the property name to sort by (NOT the column name)
    * @param direction the direction of the sort. Has to be either "ASC" or "DESC"
    */
+  @Deprecated(since = "2.5.1", forRemoval = true)
   public SortBy(String propertyName, String direction) {
     Assert.notNull(propertyName, "propertyName must not be null");
     this.propertyName = propertyName;
@@ -54,11 +56,13 @@ public class SortBy {
     }
   }
 
+  @Deprecated(since = "2.5.1", forRemoval = true)
   public String getPropertyName() {
-    return propertyName;
+    return this.propertyName;
   }
 
+  @Deprecated(since = "2.5.1", forRemoval = true)
   public String getDirection() {
-    return direction;
+    return this.direction;
   }
 }

@@ -32,22 +32,24 @@ public class Select implements QueryFluent.Query, QueryFluent.Clauses {
     this.sqlColumns = sqlColumns;
   }
 
+  @Override
   public QueryFluent.Clauses hint(String hint) {
     if (!StringUtils.hasText(hint)) {
-      throw new IllegalArgumentException("hint should not be empty");
+      throw new IllegalArgumentException("hint must not be empty");
     }
     this.hint = hint;
     return this;
   }
 
+  @Override
   public String clauses(String clauses) {
     if (!StringUtils.hasText(clauses)) {
-      throw new IllegalArgumentException("clauses should not be empty");
+      throw new IllegalArgumentException("clauses must not be empty");
     }
     return """
     SELECT %s %s
     %s
     """
-        .formatted(hint, sqlColumns, clauses);
+        .formatted(this.hint, this.sqlColumns, clauses);
   }
 }

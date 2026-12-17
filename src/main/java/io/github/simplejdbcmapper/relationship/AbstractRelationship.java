@@ -1,0 +1,112 @@
+package io.github.simplejdbcmapper.relationship;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import org.springframework.util.Assert;
+import org.springframework.util.ReflectionUtils;
+import org.springframework.util.StringUtils;
+
+abstract class AbstractRelationship {
+  private static final String IS_PREFIX = "is";
+  private static final String GET_PREFIX = "get";
+  private static final String SET_PREFIX = "set";
+
+  Method getReadMethod(Class<?> type, String propertyName) {
+    Method m = ReflectionUtils.findMethod(type, GET_PREFIX + StringUtils.capitalize(propertyName));
+    if (m == null) {
+      m = ReflectionUtils.findMethod(type, IS_PREFIX + StringUtils.capitalize(propertyName));
+    }
+    if (m == null) {
+      throw new IllegalArgumentException(
+          "Invalid argument. Could not find getter for %s.%s"
+              .formatted(type.getSimpleName(), propertyName));
+    }
+    // turn off jvm access verification for invoke()
+    m.trySetAccessible();
+    return m;
+  }
+
+  Method getWriteMethod(Class<?> type, String propertyName) {
+    Class<?> propertyType = getPropertyType(type, propertyName);
+    Method m =
+        ReflectionUtils.findMethod(
+            type, SET_PREFIX + StringUtils.capitalize(propertyName), propertyType);
+    if (m == null) {
+      throw new IllegalArgumentException(
+          "Invalid argument. Could not find setter for %s.%s"
+              .formatted(type.getSimpleName(), propertyName));
+    }
+    // turn off jvm access verification for invoke()
+    m.trySetAccessible();
+    return m;
+  }
+
+  Class<?> getPropertyType(Class<?> type, String propertyName) {
+    Field field = ReflectionUtils.findField(type, propertyName);
+    if (field != null) {
+      return field.getType();
+    } else {
+      throw new IllegalArgumentException(
+          "Invalid argument. Property name %s does not exist for %s"
+              .formatted(propertyName, type.getName()));
+    }
+  }
+
+  void validateJoinCondition(
+      Class<?> leftOperandType, Class<?> rightOperandType, JoinCondition joinCondition) {
+    Assert.notNull(joinCondition, "joinCondition must not be null");
+    if (!joinCondition.hasValues()) {
+      throw new IllegalArgumentException("joinCondition must not be empty");
+    }
+    for (Map.Entry<String, String> entry : joinCondition.getValues().entrySet()) {
+      Class<?> leftOperandPropertyType = getPropertyType(leftOperandType, entry.getKey());
+      Class<?> rightOperandPropertyType = getPropertyType(rightOperandType, entry.getValue());
+      if (leftOperandPropertyType != rightOperandPropertyType) {
+        throw new IllegalArgumentException(
+            "Conflicting property types. Property type of %s.%s and %s.%s are not the same."
+                .formatted(
+                    leftOperandType.getSimpleName(),
+                    entry.getKey(),
+                    rightOperandType.getSimpleName(),
+                    entry.getValue()));
+      }
+    }
+  }
+
+  JoinKey getJoinKey(Class<?> clazz, Collection<String> propertyNames) {
+    List<JoinPropertyGetter> joinPropertyGetters = new ArrayList<>(propertyNames.size());
+    for (String propertyName : propertyNames) {
+      Method m = getReadMethod(clazz, propertyName);
+      joinPropertyGetters.add(new JoinPropertyGetter(propertyName, m));
+    }
+    return new JoinKey(joinPropertyGetters);
+  }
+
+  Object getJoinKeyValue(Object obj, JoinKey joinKey)
+      throws IllegalAccessException, InvocationTargetException {
+    List<JoinPropertyGetter> joinPropertyGetters = joinKey.joinPropertyGetters();
+    boolean isCompositeKey = joinKey.joinPropertyGetters().size() > 1;
+    Object val = null;
+    if (isCompositeKey) {
+      List<Object> compositeVal = new ArrayList<>(joinPropertyGetters.size());
+      for (JoinPropertyGetter propertyGetter : joinPropertyGetters) {
+        compositeVal.add(propertyGetter.readMethod().invoke(obj));
+      }
+      val = compositeVal.contains(null) ? null : compositeVal;
+    } else {
+      val = joinPropertyGetters.get(0).readMethod().invoke(obj);
+    }
+    return val;
+  }
+
+  // This is the key whose value is matched between entities.
+  // This will handle single/composite keys
+  record JoinKey(List<JoinPropertyGetter> joinPropertyGetters) {}
+
+  record JoinPropertyGetter(String propertyName, Method readMethod) {}
+}

@@ -11,7 +11,12 @@ import io.github.simplejdbcmapper.model.Employee;
 import io.github.simplejdbcmapper.model.EmployeeSkill;
 import io.github.simplejdbcmapper.model.EmployeeSkill2;
 import io.github.simplejdbcmapper.model.EmployeeSkill3;
+import io.github.simplejdbcmapper.model.Part;
 import io.github.simplejdbcmapper.model.Skill;
+import io.github.simplejdbcmapper.model.Vehicle;
+import io.github.simplejdbcmapper.model.VehiclePart;
+import io.github.simplejdbcmapper.model.VehiclePartWithDifferentPropertyName;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -22,11 +27,102 @@ import org.springframework.boot.test.context.SpringBootTest;
 class ToManyThroughTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
 
+  static Relationship vehicleToManyPartThrough =
+      Relationship.type(Vehicle.class)
+          .toMany(Part.class)
+          .through(
+              VehiclePart.class,
+              new JoinCondition("model", "model").add("year", "year"),
+              new JoinCondition("partNum", "partNum").add("partSuffix", "partSuffix"))
+          .populate("parts");
+
+  @Test
+  void givenEntitesWithCompositeIds_whenOneToManyThroughWithQuery_thenSuccess() {
+
+    MultiEntity multiEntity =
+        new MultiEntity(Vehicle.class, "v").add(VehiclePart.class, "vp").add(Part.class, "p");
+    String sql =
+        """
+          SELECT %s
+          FROM vehicle v
+          JOIN vehicle_part vp
+              ON v.model = vp.model
+              AND v.year = vp.year
+          JOIN part p
+              ON vp.part_num = p.part_num
+              AND vp.part_suffix = p.part_suffix
+          ORDER BY v.model, v.year, p.part_num, p.part_suffix
+        """
+            .formatted(this.sjm.getSqlColumns(multiEntity));
+
+    RelationshipMapper rm =
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
+
+    List<Vehicle> list = rm.assemble(vehicleToManyPartThrough).getList(Vehicle.class);
+
+    assertEquals(4, list.get(0).getParts().size());
+    assertEquals(2, list.get(1).getParts().size());
+
+    assertEquals("f150", list.get(0).getModel());
+    assertEquals("2026", list.get(0).getYear());
+    assertEquals("ford truck", list.get(0).getDescription());
+    assertEquals("mustang", list.get(1).getModel());
+    assertEquals("2027", list.get(1).getYear());
+    assertEquals("muscle car", list.get(1).getDescription());
+
+    // f150 parts
+    assertEquals("part01", list.get(0).getParts().get(0).getPartNum());
+    assertEquals("part01-suffix", list.get(0).getParts().get(0).getPartSuffix());
+    assertEquals("part04", list.get(0).getParts().get(3).getPartNum());
+    assertEquals("part04-suffix", list.get(0).getParts().get(3).getPartSuffix());
+
+    // mustang parts
+    assertEquals("part04", list.get(1).getParts().get(0).getPartNum());
+    assertEquals("part04-suffix", list.get(1).getParts().get(0).getPartSuffix());
+    assertEquals("part05", list.get(1).getParts().get(1).getPartNum());
+    assertEquals("part05-suffix", list.get(1).getParts().get(1).getPartSuffix());
+  }
+
+  @Test
+  void givenEntitesWithCompositeIdsWithDifferentPropertyNames_whenOneToManyThrough_thenSuccess() {
+
+    List<Vehicle> vList = new ArrayList<>();
+    vList.add(new Vehicle("f150", "2020", "Ford truck"));
+
+    List<VehiclePartWithDifferentPropertyName> vpList = new ArrayList<>();
+    vpList.add(new VehiclePartWithDifferentPropertyName("f150", "2020", "part01", "part01-suffix"));
+    vpList.add(new VehiclePartWithDifferentPropertyName("f150", "2020", "part02", "part02-suffix"));
+    vpList.add(new VehiclePartWithDifferentPropertyName("f150", "2020", "part03", "part03-suffix"));
+
+    List<Part> pList = new ArrayList<>();
+    pList.add(new Part("part01", "part01-suffix", "part01-name", "part01-description"));
+    pList.add(new Part("part02", "part02-suffix", "part02-name", "part02-description"));
+    pList.add(new Part("part03", "part03-suffix", "part03-name", "part03-description"));
+
+    RelationshipMapper rm = new RelationshipMapper();
+    rm.addEntityResult(Vehicle.class, vList);
+    rm.addEntityResult(VehiclePartWithDifferentPropertyName.class, vpList);
+    rm.addEntityResult(Part.class, pList);
+
+    Relationship vehicleToManyVehiclePart2 =
+        Relationship.type(Vehicle.class)
+            .toMany(Part.class)
+            .through(
+                VehiclePartWithDifferentPropertyName.class,
+                new JoinCondition("model", "ymodel").add("year", "xyear"),
+                new JoinCondition("partNum", "xpartNum").add("partSuffix", "ypartSuffix"))
+            .populate("parts");
+
+    List<Vehicle> list = rm.assemble(vehicleToManyVehiclePart2).getList(Vehicle.class);
+
+    assertEquals(3, list.get(0).getParts().size());
+  }
+
   @Test
   void givenInvalidThroughDetails_whenConstructingToManyThrough_thenException() {
-    List<Employee> employees = sjm.findAll(Employee.class);
-    List<Skill> skills = sjm.findAll(Skill.class);
-    List<EmployeeSkill> employeeSkillList = sjm.findAll(EmployeeSkill.class);
+    List<Employee> employees = this.sjm.findAll(Employee.class);
+    List<Skill> skills = this.sjm.findAll(Skill.class);
+    List<EmployeeSkill> employeeSkillList = this.sjm.findAll(EmployeeSkill.class);
 
     RelationshipMapper relMapper = new RelationshipMapper();
     relMapper.addEntityResult(Employee.class, employees, "id");
@@ -102,9 +198,9 @@ class ToManyThroughTest extends AbstractIntegrationTest {
 
   @Test
   void givenInvalidPopulateDetails_whenConstructingToManyThrough_thenException() {
-    List<Employee> employees = sjm.findAll(Employee.class);
-    List<Skill> skills = sjm.findAll(Skill.class);
-    List<EmployeeSkill> employeeSkillList = sjm.findAll(EmployeeSkill.class);
+    List<Employee> employees = this.sjm.findAll(Employee.class);
+    List<Skill> skills = this.sjm.findAll(Skill.class);
+    List<EmployeeSkill> employeeSkillList = this.sjm.findAll(EmployeeSkill.class);
 
     RelationshipMapper relMapper = new RelationshipMapper();
     relMapper.addEntityResult(Employee.class, employees, "id");
@@ -167,10 +263,10 @@ class ToManyThroughTest extends AbstractIntegrationTest {
         WHERE emp.id <= 4
         ORDER BY emp.id, s.name
         """
-            .formatted(sjm.getSqlColumns(multiEntity));
+            .formatted(this.sjm.getSqlColumns(multiEntity));
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     Relationship empToManySkills =
         Relationship.type(Employee.class)
@@ -211,10 +307,10 @@ class ToManyThroughTest extends AbstractIntegrationTest {
         WHERE emp.id <= 4
         ORDER BY emp.id, s.id
         """
-            .formatted(sjm.getSqlColumns(multiEntity));
+            .formatted(this.sjm.getSqlColumns(multiEntity));
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     List<Employee> employees = relMapper.getList(Employee.class);
     employees.add(1, null);
@@ -254,10 +350,10 @@ class ToManyThroughTest extends AbstractIntegrationTest {
         	LEFT JOIN skill s ON es.skill_id = s.id
         	WHERE emp.id <= 4 ORDER BY emp.id, s.id
         """
-            .formatted(sjm.getSqlColumns(multiEntity));
+            .formatted(this.sjm.getSqlColumns(multiEntity));
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     List<Employee> employees = relMapper.getList(Employee.class);
     employees.add(1, new Employee());
@@ -296,10 +392,10 @@ class ToManyThroughTest extends AbstractIntegrationTest {
         LEFT JOIN skill s ON es.skill_id = s.id
         WHERE emp.id < 0 ORDER BY emp.id, s.id
         """
-            .formatted(sjm.getSqlColumns(multiEntity));
+            .formatted(this.sjm.getSqlColumns(multiEntity));
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     List<Employee> employees = relMapper.getList(Employee.class);
     List<EmployeeSkill> employeeSkillList = relMapper.getList(EmployeeSkill.class);
@@ -341,10 +437,10 @@ class ToManyThroughTest extends AbstractIntegrationTest {
         WHERE emp.id <= 4
         ORDER BY emp.id, s.name
         """
-            .formatted(sjm.getSqlColumns(multiEntity));
+            .formatted(this.sjm.getSqlColumns(multiEntity));
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     Exception exception =
         Assertions.assertThrows(
@@ -380,10 +476,10 @@ class ToManyThroughTest extends AbstractIntegrationTest {
         WHERE emp.id <= 4
         ORDER BY emp.id, s.name
         """
-            .formatted(sjm.getSqlColumns(multiEntity));
+            .formatted(this.sjm.getSqlColumns(multiEntity));
 
     RelationshipMapper relMapper =
-        sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity));
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
 
     Exception exception =
         Assertions.assertThrows(

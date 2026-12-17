@@ -19,7 +19,7 @@ import java.util.Map;
 import org.springframework.util.StringUtils;
 
 /**
- * Join condition can handle single and composite key matches for relationship processing.
+ * A join condition that can handle single and composite key matches for relationship processing.
  *
  * @author Antony Joseph
  * @since 2.7.0

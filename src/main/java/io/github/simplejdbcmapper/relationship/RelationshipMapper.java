@@ -77,13 +77,12 @@ public class RelationshipMapper implements GetListSpec {
   }
 
   /**
-   * @deprecated Not needed Add an entity result
+   * Add an entity result
    * @param <T> the type
    * @param entityType the entity type
    * @param list the list of results with no duplicates (unique by id)
    * @param idPropertyNames the list of id propertyNames of the composite id of entity
    */
-  @Deprecated(since = "2.7.0", forRemoval = true)
   public <T> void addEntityResult(Class<T> entityType, List<T> list, List<String> idPropertyNames) {
     Assert.notNull(entityType, "entityType must not be null");
     Assert.notNull(list, "list must not be null");

@@ -96,7 +96,7 @@ class DeleteTest extends AbstractIntegrationTest {
             () -> {
               this.sjm.deleteById(Part.class, new PartIdInvalidProperty("dt-aaa", "dt-aaa-suffix"));
             });
-    assertTrue(exception.getMessage().contains("is not part of composite id"));
+    assertTrue(exception.getMessage().contains("is not an id property"));
   }
 
   @Test

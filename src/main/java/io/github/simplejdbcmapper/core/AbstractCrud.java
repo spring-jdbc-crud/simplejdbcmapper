@@ -109,12 +109,12 @@ abstract class AbstractCrud {
   }
 
   MapSqlParameterSource createMapSqlParameterSourceForId(
-      Map<String, Object> compositeId, IdDetail idDetail) {
+      Map<String, Object> idMap, IdDetail idDetail) {
     MapSqlParameterSource mapParameter = new MapSqlParameterSource();
     for (PropertyMapping propMapping : idDetail.getPropertyMappings()) {
       mapParameter.addValue(
           propMapping.getPropertyName(),
-          getConvertedValue(compositeId.get(propMapping.getPropertyName())),
+          getConvertedValue(idMap.get(propMapping.getPropertyName())),
           propMapping.getColumnSqlType());
     }
     return mapParameter;
@@ -143,22 +143,22 @@ abstract class AbstractCrud {
   }
 
   // used by find and delete
-  <T> void validateIdMap(Class<T> entityType, Map<String, Object> compositeId, IdDetail idDetail) {
-    for (Map.Entry<String, Object> entry : compositeId.entrySet()) {
+  <T> void validateIdMap(Class<T> entityType, Map<String, Object> idMap, IdDetail idDetail) {
+    for (Map.Entry<String, Object> entry : idMap.entrySet()) {
       if (entry.getValue() == null) {
         throw new IllegalArgumentException(
-            "%s: composite id value for property %s must not be null."
+            "%s: value for id property %s must not be null."
                 .formatted(entityType.getSimpleName(), entry.getKey()));
       }
       if (idDetail.getColumnNameByPropertyName(entry.getKey()) == null) {
         throw new IllegalArgumentException(
-            "%s: property %s is not part of composite id."
+            "%s: property %s is not an id property."
                 .formatted(entityType.getSimpleName(), entry.getKey()));
       }
       PropertyMapping propMapping = idDetail.getPropertyMappingByPropertyName(entry.getKey());
       if (propMapping.getPropertyType() != entry.getValue().getClass()) {
         throw new IllegalArgumentException(
-            "%s: Type mismatch for composite id property %s. The mapping configuration type is %s while the type in Record is %s"
+            "%s: Type mismatch for id property %s. The configure id type is %s while the object id type is %s"
                 .formatted(
                     entityType.getSimpleName(),
                     entry.getKey(),
@@ -166,14 +166,14 @@ abstract class AbstractCrud {
                     entry.getValue().getClass().getSimpleName()));
       }
     }
-    List<String> compositeIdPropertyNames = compositeId.keySet().stream().sorted().toList();
-    if (!compositeIdPropertyNames.equals(idDetail.getPropertyNames().stream().sorted().toList())) {
+    List<String> idPropertyNames = idMap.keySet().stream().sorted().toList();
+    if (!idPropertyNames.equals(idDetail.getPropertyNames().stream().sorted().toList())) {
       throw new IllegalArgumentException(
-          "%s: composite id property names count mismatch. Configured composite id: %s. Record properties are: %s"
+          "%s: id property names count mismatch. Configured id properties: %s. Object id properties are: %s"
               .formatted(
                   entityType.getSimpleName(),
                   String.join(", ", idDetail.getPropertyNames()),
-                  String.join(", ", compositeIdPropertyNames)));
+                  String.join(", ", idPropertyNames)));
     }
   }
 

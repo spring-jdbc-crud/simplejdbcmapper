@@ -74,7 +74,7 @@ class FindTest extends AbstractIntegrationTest {
             () -> {
               this.sjm.findById(Part.class, new PartIdInvalidProperty("part01", "part01-suffix"));
             });
-    assertTrue(exception.getMessage().contains("is not part of composite id"));
+    assertTrue(exception.getMessage().contains("is not an id property"));
   }
 
   @Test
@@ -96,7 +96,7 @@ class FindTest extends AbstractIntegrationTest {
             () -> {
               this.sjm.findById(Part.class, new PartIdTypeMismatch("part01", 1));
             });
-    assertTrue(exception.getMessage().contains("Type mismatch for composite id property"));
+    assertTrue(exception.getMessage().contains("Type mismatch for id property"));
   }
 
   @Test
@@ -108,7 +108,7 @@ class FindTest extends AbstractIntegrationTest {
               this.sjm.findById(
                   PostMultigeneratedids.class, new PostMultigeneratedidsNameListMismatch(1L, 1));
             });
-    assertTrue(exception.getMessage().contains("composite id property names count mismatch"));
+    assertTrue(exception.getMessage().contains("id property names count mismatch"));
   }
 
   @Test

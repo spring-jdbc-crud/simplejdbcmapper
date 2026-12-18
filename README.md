@@ -15,7 +15,8 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
 [JDK and Spring version requirements](#jdk-and-spring-version-requirements)  
 [Spring bean configuration for SimpleJdbcMapper](#spring-bean-configuration-for-simplejdbcmapper)  
 [Annotations](#annotations)   
-[Assembling relationships from SQL queries](#assembling-relationships-from-sql-queries) :sparkler:     
+[Assembling relationships from SQL queries](#assembling-relationships-from-sql-queries) :sparkler:  
+[Composite id support](#composite-id-support)     
 [BLOB CLOB mapping](#blob-clob-mapping)  
 [Enum mapping](#enum-mapping)  
 [Configuration for auto assigning @CreatedBy, @UpdateBy, @CreatedOn, @UpdatedOn](#configuration-for-auto-assigning-createdby-updateby-createdon-updatedon)  
@@ -279,7 +280,7 @@ class Product {
 
 2.**@Id**
 
-All entities are required to have a single column primary key. The id property can be of any non-primitive java type. @Id can only be mapped to a single database column. **Multi-column ids  are not supported.** This is a **required** annotation for every entity.
+The @Id annotation is required and can be of any non-primitive java type. Composite ids are supported (since 2.7.0). To define a composite id annotate the individual properties with the @Id annotation. Auto generation for individual properties of the composite id is supported. See [Composite id support](#composite-id-support)
 
 There are 2 forms of usage for this.
 
@@ -538,9 +539,13 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
                                                .query(sql, sjm.resultSetExtractor(multiEntity));
     
     // Define the toMany relationship between Employee and Skill through the intermediate class EmployeeSkill.
+    // Needs 2 separate join conditions. The first join condition is between the main object and the through(intermediate) object
+    // while the 2nd join condition is between the related object and the through(intermediate) object.
     Relationship employeeToManySkill = Relationship.type(Employee.class)
                                                    .toMany(Skill.class)
-                                                   .through(EmployeeSkill.class, "employeeId", "skillId")
+                                                   .through(EmployeeSkill.class, 
+                                                      new JoinProperties("id", "employeeId")
+                                                      new JoinProperties(id, "skillId")
                                                    .populate("skills");
     
     // Assemble the relationship and getList() returns the orders
@@ -594,7 +599,7 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
 
   // relationshipMapper has results of OrderLine and Product from query above.
   // Add orders list from the first query to the relationshipMapper so that we can assemble a relationship from it.
-  relationshipMapper.addEntityResult(Order.class, orders, "id");
+  relationshipMapper.addEntityResult(Order.class, orders);
 
   // Define the toOne relationship between OrderLine and Product
   Relationship orderLineToOneProduct = Relationship.type(OrderLine.class)
@@ -612,6 +617,59 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
   orders = relationshipMapper.assemble(orderLineToOneProduct, orderToManyOrderLine)
                              .getList(Order.class);
 ```
+
+## Composite id support
+To configure an entity with a composite id use the @Id annotation on the individual properties that make up the composite id.
+
+The differences when using an entity with a composite id are mentioned below. All other features are similar to single id entities.
+
+A Vehicle entity with composite id. 
+
+```
+@Table(name="vehicle")
+public class Vehicle {
+   @Id String model;
+   @Id String year;
+   @Column String description; 
+   
+   List<Part> parts;
+   ....
+}
+```
+
+* findById(), deleteById() 
+
+To use these methods the composite id has to be defined as a java Record. 
+
+```
+//The property name and type of the Record should exactly match that of the Entities composite id.
+record VehicleId(String model, String year){}
+  
+findById(Vehicle.class, new VehicleId("f150", "2026));
+deleteById(Vehicle.class, new VehicleId("f150", "2026));
+```
+
+* Defining relationships with composite keys 
+ 
+For toOne() and toMany() and toMany().through() relationships use 
+[JoinProperties](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/JoinProperties.html#<init>(java.lang.String,java.lang.String) to define the relationship. This allows multiple properties to be matched between entities. An example of a ToMany() relationship between the Vehicle and a Part
+
+```
+@Table(name="part")
+public class Part {
+   @Id String partId;
+   @Column String model; // foreign key
+   @Column String year;  // foreign key
+   @Column String partName;
+   ...
+}
+Relationship vehicleToManyPart = Relationship.type(Vehicle.class)
+                                             .toMany(Part.class)
+                                             .joinOn(new JoinProperties("model", "model").add("year", "year"))
+                                             .populate("parts");
+```
+
+
 
 ## BLOB CLOB mapping
 
@@ -793,11 +851,7 @@ Uses the same logging configurations as Spring. In application.properties:
  
 ## Limitations
 
-1. @Id can only be mapped to a single database column.  Multi-column ids are not supported yet. 
-   **Multi-column support is being worked on. ETA first week of Jan 2027**.
-2. Table/column names with spaces not supported (i.e no support for quoted table/column names).
-
-Use JdbcTemplate directly to handle these cases.
+1. Table/column names with spaces are not supported i.e no support for quoted identifiers. Use JdbcTemplate directly in this case.
 
 ## Upgrading to 2.x from 1.x
 The 2.x release has removed the dependency on database table column meta-data for mapping totally.

@@ -40,8 +40,8 @@ import org.springframework.jdbc.support.JdbcUtils;
  * &lt;/pre&gt;
  *
  * EntityRowMapper expects the sql columns to be in a specific order since it uses position indexes
- * to retrieve the data from the query ResultSet. &lt;b&gt;Do not modify the sql from the select()
- * method&lt;/b&gt;.
+ * to retrieve the data from the query ResultSet. &lt;b&gt;Do not modify the sql from the
+ * getSqlColumns()/select() methods&lt;/b&gt;.
  *
  * &lt;p&gt;It will handle the cases where the column to property mappings do not follow the underscore to
  * camel case naming convention.
@@ -52,7 +52,7 @@ import org.springframework.jdbc.support.JdbcUtils;
  * &lt;p&gt;Example query:
  *
  * &lt;pre&gt;
- * String sql = sjm.select(Product.class).clauses(&quot;FROM product WHERE name = ?&quot;);
+ * String sql = &quot;SELECT %s FROM product WHERE name = ?&quot;.formatted(sjm.getSqlColumns(Product.class));
  * {@code List&lt;Product&gt;} products = sjm.getJdbcTemplate().query(sql, sjm.entityRowMapper(Product.class), &quot;someProductName&quot;);
  * &lt;/pre&gt;
  *
@@ -230,4 +230,4 @@ public final class EntityRowMapper&lt;T&gt; implements RowMapper&lt;T&gt; {
 <span class="fc" id="L230">        .formatted(this.mappedObjConstructor.getName(), this.startIndex, this.endIndex);</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 164e6476e9a8379174d819f27cfbe6b95ac82eab 2026-12-18T19:36:36</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 8137b653edffa8d26b4c792d4327d1afdb683656 2026-12-18T21:20:38</div></body></html>

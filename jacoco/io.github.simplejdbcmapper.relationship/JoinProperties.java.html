@@ -19,7 +19,7 @@ import java.util.Map;
 import org.springframework.util.StringUtils;
 
 /**
- * Join properties that can handle single and composite key matching.
+ * Join properties that can handle single and composite keys.
  *
  * @author Antony Joseph
  * @since 2.7.0
@@ -29,54 +29,58 @@ public class JoinProperties {
 <span class="fc" id="L29">  private final Map&lt;String, String&gt; values = new LinkedHashMap&lt;&gt;();</span>
 
   /**
-   * Initialize JoinProperties with values.
+   * Initialize JoinProperties with property names.
    *
-   * @param leftProperty the left property name that needs to be matched
-   * @param rightProperty the right property name that needs to be matched
+   * @param leftProperty the left property name whose value that needs to be matched e.g., main
+   *     object id.
+   * @param rightProperty the right property name whose value that needs to be matched e.g., related
+   *     object fk.
    * @see #add(String, String)
    */
-<span class="fc" id="L38">  public JoinProperties(String leftProperty, String rightProperty) {</span>
-<span class="fc" id="L39">    add(leftProperty, rightProperty);</span>
-<span class="fc" id="L40">  }</span>
+<span class="fc" id="L40">  public JoinProperties(String leftProperty, String rightProperty) {</span>
+<span class="fc" id="L41">    add(leftProperty, rightProperty);</span>
+<span class="fc" id="L42">  }</span>
 
   /**
-   * Add a JoinProperties
+   * Add JoinProperties
    *
-   * @param leftProperty the left property name that needs to be matched e.g., main object id.
-   * @param rightProperty the right property name that needs to be matched e.g., related object id.
+   * @param leftProperty the left property name whose value that needs to be matched e.g., main
+   *     object id.
+   * @param rightProperty the right property name whose value that needs to be matched e.g., related
+   *     object fk.
    * @see #add(String, String)
    */
   public JoinProperties add(String leftProperty, String rightProperty) {
-<span class="fc bfc" id="L50" title="All 2 branches covered.">    if (!StringUtils.hasText(leftProperty)) {</span>
-<span class="fc" id="L51">      throw new IllegalArgumentException(&quot;leftProperty cannot be null or blank&quot;);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">    if (!StringUtils.hasText(leftProperty)) {</span>
+<span class="fc" id="L55">      throw new IllegalArgumentException(&quot;leftProperty cannot be null or blank&quot;);</span>
     }
-<span class="fc bfc" id="L53" title="All 2 branches covered.">    if (!StringUtils.hasText(rightProperty)) {</span>
-<span class="fc" id="L54">      throw new IllegalArgumentException(&quot;rightProperty cannot be null or blank&quot;);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">    if (!StringUtils.hasText(rightProperty)) {</span>
+<span class="fc" id="L58">      throw new IllegalArgumentException(&quot;rightProperty cannot be null or blank&quot;);</span>
     }
-<span class="fc" id="L56">    checkDuplicates(leftProperty, rightProperty);</span>
-<span class="fc" id="L57">    this.values.put(leftProperty, rightProperty);</span>
-<span class="fc" id="L58">    return this;</span>
+<span class="fc" id="L60">    checkDuplicates(leftProperty, rightProperty);</span>
+<span class="fc" id="L61">    this.values.put(leftProperty, rightProperty);</span>
+<span class="fc" id="L62">    return this;</span>
   }
 
   /** returns true/false depending on if the JoinProperties has any values */
   public boolean hasValues() {
-<span class="pc bpc" id="L63" title="1 of 2 branches missed.">    return !this.values.isEmpty();</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">    return !this.values.isEmpty();</span>
   }
 
   /** Expose the current join properties as read only Map */
   public Map&lt;String, String&gt; getValues() {
-<span class="fc" id="L68">    return Collections.unmodifiableMap(this.values);</span>
+<span class="fc" id="L72">    return Collections.unmodifiableMap(this.values);</span>
   }
 
   private void checkDuplicates(String leftProperty, String rightProperty) {
-<span class="fc bfc" id="L72" title="All 2 branches covered.">    for (Map.Entry&lt;String, String&gt; entry : this.values.entrySet()) {</span>
-<span class="fc bfc" id="L73" title="All 2 branches covered.">      if (entry.getKey().equals(leftProperty)) {</span>
-<span class="fc" id="L74">        throw new IllegalArgumentException(&quot;duplicate leftProperty &quot; + leftProperty);</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">    for (Map.Entry&lt;String, String&gt; entry : this.values.entrySet()) {</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">      if (entry.getKey().equals(leftProperty)) {</span>
+<span class="fc" id="L78">        throw new IllegalArgumentException(&quot;duplicate leftProperty &quot; + leftProperty);</span>
       }
-<span class="fc bfc" id="L76" title="All 2 branches covered.">      if (entry.getValue().equals(rightProperty)) {</span>
-<span class="fc" id="L77">        throw new IllegalArgumentException(&quot;duplicate rightProperty &quot; + rightProperty);</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">      if (entry.getValue().equals(rightProperty)) {</span>
+<span class="fc" id="L81">        throw new IllegalArgumentException(&quot;duplicate rightProperty &quot; + rightProperty);</span>
       }
-<span class="fc" id="L79">    }</span>
-<span class="fc" id="L80">  }</span>
+<span class="fc" id="L83">    }</span>
+<span class="fc" id="L84">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 164e6476e9a8379174d819f27cfbe6b95ac82eab 2026-12-18T19:36:36</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 8137b653edffa8d26b4c792d4327d1afdb683656 2026-12-18T21:20:38</div></body></html>

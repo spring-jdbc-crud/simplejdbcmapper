@@ -652,7 +652,7 @@ deleteById(Vehicle.class, new VehicleId("f150", "2026));
 * Defining relationships with composite keys 
  
 For toOne() and toMany() and toMany().through() relationships use 
-[JoinProperties](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/JoinProperties.html#<init>(java.lang.String,java.lang.String) to define the relationship. This allows multiple properties to be matched between entities. An example of a ToMany() relationship between the Vehicle and a Part
+[JoinProperties](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/JoinProperties.html) to define the relationship. This allows multiple properties to be matched between entities. An example of a ToMany() relationship between the Vehicle and a Part
 
 ```
 @Table(name="part")

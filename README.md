@@ -16,7 +16,7 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
 [Spring bean configuration for SimpleJdbcMapper](#spring-bean-configuration-for-simplejdbcmapper)  
 [Annotations](#annotations)   
 [Assembling relationships from SQL queries](#assembling-relationships-from-sql-queries) :sparkler:  
-[Composite id support](#composite-id-support)     
+[Composite id support](#composite-id-support)  :sparkler: (since 2.7.0)     
 [BLOB CLOB mapping](#blob-clob-mapping)  
 [Enum mapping](#enum-mapping)  
 [Configuration for auto assigning @CreatedBy, @UpdateBy, @CreatedOn, @UpdatedOn](#configuration-for-auto-assigning-createdby-updateby-createdon-updatedon)  

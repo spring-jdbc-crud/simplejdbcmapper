@@ -55,7 +55,7 @@ class UpdateTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenEntityWithCompositeId_whenUpdateSpecificProperties_thenSuccess() {
+  void givenEntityWithCompositeIdWithEnum_whenUpdateSpecificProperties_thenSuccess() {
     var post = new PostCompositeidWithEnum();
     post.setGroupEnum(StatusEnum.OPEN);
 

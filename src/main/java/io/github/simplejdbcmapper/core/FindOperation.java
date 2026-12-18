@@ -61,50 +61,18 @@ class FindOperation extends AbstractCrud {
       }
       return null;
     }
-    if (id instanceof Record compositeId) {
-      return findByCompositeId(entityType, compositeId);
-    } else {
-      return findByIdInternal(entityType, id);
-    }
-  }
-
-  private <T> T findByIdInternal(Class<T> entityType, Object id) {
-    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
-    PropertyMapping idPropertyMapping = tableMapping.getIdDetail().getPropertyMappings().get(0);
-    String sql = this.findByIdSqlCache.get(entityType);
-    if (sql == null) {
-      sql =
-          "SELECT %s FROM %s WHERE %s = ?"
-              .formatted(
-                  this.sjmSupport.getSqlColumns(entityType),
-                  tableMapping.fullyQualifiedTableName(),
-                  idPropertyMapping.getColumnName());
-      this.findByIdSqlCache.put(entityType, sql);
-    }
-    T obj = null;
-    try {
-      obj =
-          this.sjmSupport
-              .getJdbcTemplate()
-              .queryForObject(
-                  sql,
-                  this.sjmSupport.entityRowMapper(entityType),
-                  new SqlParameterValue(
-                      idPropertyMapping.getColumnSqlType(), getConvertedValue(id)));
-    } catch (EmptyResultDataAccessException e) {
-      // do nothing
-    }
-    return obj;
-  }
-
-  private <T> T findByCompositeId(Class<T> entityType, Record id) {
-    Map<String, Object> compositeId = recordToMap(id);
     TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
     IdDetail idDetail = tableMapping.getIdDetail();
-    validateCompositeIdMap(entityType, compositeId, idDetail);
+    Map<String, Object> idMap;
+    if (id instanceof Record recordId) {
+      idMap = recordToMap(recordId);
+    } else {
+      idMap = Map.of(idDetail.getPropertyMappings().get(0).getPropertyName(), id);
+    }
+    validateIdMap(entityType, idMap, idDetail);
     String sql = this.findByIdSqlCache.get(entityType);
     if (sql == null) {
-      String whereClause = whereClauseForId(tableMapping.getIdDetail());
+      String whereClause = whereClauseForId(idDetail);
       sql =
           "SELECT %s FROM %s WHERE %s"
               .formatted(
@@ -115,8 +83,7 @@ class FindOperation extends AbstractCrud {
     }
     T obj = null;
     try {
-      MapSqlParameterSource sqlParameters =
-          createMapSqlParameterSourceForCompositeId(compositeId, tableMapping.getIdDetail());
+      MapSqlParameterSource sqlParameters = createMapSqlParameterSourceForId(idMap, idDetail);
       obj =
           this.sjmSupport
               .getNamedParameterJdbcTemplate()

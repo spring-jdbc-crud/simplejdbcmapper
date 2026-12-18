@@ -105,7 +105,7 @@ class DeleteOperation extends AbstractCrud {
     Assert.notNull(compositeId, "compositeId must not be null");
     TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);
     IdDetail idDetail = tableMapping.getIdDetail();
-    validateCompositeIdMap(entityType, compositeId, idDetail);
+    validateIdMap(entityType, compositeId, idDetail);
     String sql = this.deleteSqlCache.get(entityType);
     if (sql == null) {
       String whereClause = whereClauseForId(tableMapping.getIdDetail());
@@ -114,7 +114,7 @@ class DeleteOperation extends AbstractCrud {
       this.deleteSqlCache.put(entityType, sql);
     }
     MapSqlParameterSource sqlParameters =
-        createMapSqlParameterSourceForCompositeId(compositeId, tableMapping.getIdDetail());
+        createMapSqlParameterSourceForId(compositeId, tableMapping.getIdDetail());
     int cnt = this.sjmSupport.getNamedParameterJdbcTemplate().update(sql, sqlParameters);
     if (cnt > 1) {
       throw new TooManyRowsAffectedException(

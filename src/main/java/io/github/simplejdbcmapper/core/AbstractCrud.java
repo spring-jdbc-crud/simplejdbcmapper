@@ -108,7 +108,7 @@ abstract class AbstractCrud {
     }
   }
 
-  MapSqlParameterSource createMapSqlParameterSourceForCompositeId(
+  MapSqlParameterSource createMapSqlParameterSourceForId(
       Map<String, Object> compositeId, IdDetail idDetail) {
     MapSqlParameterSource mapParameter = new MapSqlParameterSource();
     for (PropertyMapping propMapping : idDetail.getPropertyMappings()) {
@@ -143,13 +143,8 @@ abstract class AbstractCrud {
   }
 
   // used by find and delete
-  <T> void validateCompositeIdMap(
+  <T> void validateIdMap(
       Class<T> entityType, Map<String, Object> compositeId, IdDetail idDetail) {
-    if (compositeId.size() < 2) {
-      throw new IllegalArgumentException(
-          "%s: composite id record should have atleast 2 entries."
-              .formatted(entityType.getSimpleName()));
-    }
     for (Map.Entry<String, Object> entry : compositeId.entrySet()) {
       if (entry.getValue() == null) {
         throw new IllegalArgumentException(

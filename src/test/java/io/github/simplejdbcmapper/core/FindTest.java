@@ -67,29 +67,6 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenEntityWithCompositeId_whenFindByIdInvalidRecord_thenException() {
-    Exception exception =
-        Assertions.assertThrows(
-            IllegalArgumentException.class,
-            () -> {
-              this.sjm.findById(Part.class, new PartIdInvalidProperty("part01", "part01-suffix"));
-            });
-    assertTrue(exception.getMessage().contains("is not part of composite id"));
-  }
-
-  @Test
-  void givenEntityWithCompositeId_whenFindByIdRecordWithOnlyOneProperty_thenException() {
-    Exception exception =
-        Assertions.assertThrows(
-            IllegalArgumentException.class,
-            () -> {
-              this.sjm.findById(Part.class, new PartIdOneProperty("part01"));
-            });
-    assertTrue(
-        exception.getMessage().contains("composite id record should have atleast 2 entries"));
-  }
-
-  @Test
   void givenEntityWithCompositeId_whenFindByIdInvalidProperty_thenException() {
     Exception exception =
         Assertions.assertThrows(

@@ -23,7 +23,6 @@
 <!-- End SEO tag -->
     <title>A small library that simplifies Spring JdbcTemplate CRUD operations and relationship queries by making them less verbose.</title>
 
-
     <link type="text/css" rel="stylesheet" href="assets/css/bootstrap.css"/>
     <link type="text/css" rel="stylesheet" href="assets/css/bootstrap-responsive.css"/>
     <link type="text/css" rel="stylesheet" href="assets/css/pilcrow.css"/>
@@ -48,6 +47,7 @@
     <li class="sidebar-header-2"><a href="#spring-bean-configuration-for-simplejdbcmapper">Spring bean configuration for SimpleJdbcMapper</a></li>
     <li class="sidebar-header-2"><a href="#annotations">Annotations</a></li>
     <li class="sidebar-header-2"><a href="#assembling-relationships-from-sql-queries">Assembling relationships from SQL queries</a></li>
+    <li class="sidebar-header-2"><a href="#composite-id-support">Composite id support</a></li>
     <li class="sidebar-header-2"><a href="#blob-clob-mapping">BLOB CLOB mapping</a></li>
     <li class="sidebar-header-2"><a href="#enum-mapping">Enum mapping</a></li>
     <li class="sidebar-header-2"><a href="#configuration-for-auto-assigning-createdby-updateby-createdon-updatedon">Configuration for auto assigning @CreatedBy, @UpdateBy, @CreatedOn, @UpdatedOn</a></li>
@@ -281,7 +281,7 @@ spring.datasource.driver-<span class="hljs-class"><span class="hljs-keyword">cla
   ...
 }
 </code></pre><p>2.<strong>@Id</strong></p>
-<p>All entities are required to have a single column primary key. The id property can be of any non-primitive java type. @Id can only be mapped to a single database column. <strong>Multi-column ids  are not supported.</strong> This is a <strong>required</strong> annotation for every entity.</p>
+<p>The @Id annotation is required and can be of any non-primitive java type. Composite ids are supported (since 2.7.0). To define a composite id annotate the individual properties with the @Id annotation. Auto generation for individual properties of the composite id is supported. See <a href="#composite-id-support">Composite id support</a></p>
 <p>There are 2 forms of usage for this.</p>
 <p><strong>Auto generated id</strong></p>
 <pre class="hljs"><code>
@@ -377,10 +377,11 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
                                    <span class="hljs-comment">// Gets incremented every successful update.</span>
   
 }</code></pre><h2 id="assembling-relationships-from-sql-queries"><a class="header-link" href="#assembling-relationships-from-sql-queries"></a>Assembling relationships from SQL queries</h2>
-<p>An implementation of the relationship examples below and other features of the library are available in the <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper">Demo Application</a>. It has an embedded h2 database with tables populated. There is no configuration required and is simple to install and run.  </p>
-<p><strong>No hidden queries are issued to assemble relationships by the library.</strong></p>
+<p>The API supports toOne(), toMany() and toMany().through() (for many to many relationships through an intermediate table) relationships. It also allows relationships to be built from multiple separate queries.</p>
 <p>When constructing the SQL <strong>always</strong> use the library methods <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity)">getSqlColumns()</a> or <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity)">select()</a> to get the columns for the SELECT statement.</p>
+<p><strong>No hidden queries are issued by the library to assemble relationships.</strong></p>
 <p>If you are using SonarQube for static code analysis in your project, you will need to use <strong>select().clauses()</strong> when constructing the SQL string. See <a href="#sonarqube-s2077-issue">SonarQube s2077 issue</a>.</p>
+<p>An implementation of the relationship examples below and other features of the library are available in the <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper">Demo Application</a>. It has an embedded h2 database with tables populated. There is no configuration required and is simple to install and run.  </p>
 <h3 id="1tomany-relationship"><a class="header-link" href="#1tomany-relationship"></a>1.ToMany relationship:</h3>
 <ul class="list">
 <li><p>Order has many OrderLine</p>
@@ -490,9 +491,13 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
                                                .query(sql, sjm.resultSetExtractor(multiEntity));
     
     <span class="hljs-comment">// Define the toMany relationship between Employee and Skill through the intermediate class EmployeeSkill.</span>
+    <span class="hljs-comment">// Needs 2 separate join conditions. The first join condition is between the main object and the through(intermediate) object</span>
+    <span class="hljs-comment">// while the 2nd join condition is between the related object and the through(intermediate) object.</span>
     <span class="hljs-type">Relationship</span> employeeToManySkill = <span class="hljs-type">Relationship</span>.<span class="hljs-keyword">type</span>(<span class="hljs-type">Employee</span>.<span class="hljs-keyword">class</span>)
                                                    .toMany(<span class="hljs-type">Skill</span>.<span class="hljs-keyword">class</span>)
-                                                   .through(<span class="hljs-type">EmployeeSkill</span>.<span class="hljs-keyword">class</span>, <span class="hljs-string1">&quot;employeeId&quot;</span>, <span class="hljs-string1">&quot;skillId&quot;</span>)
+                                                   .through(<span class="hljs-type">EmployeeSkill</span>.<span class="hljs-keyword">class</span>, 
+                                                      <span class="hljs-keyword">new</span> <span class="hljs-type">JoinProperties</span>(<span class="hljs-string1">&quot;id&quot;</span>, <span class="hljs-string1">&quot;employeeId&quot;</span>)
+                                                      <span class="hljs-keyword">new</span> <span class="hljs-type">JoinProperties</span>(id, <span class="hljs-string1">&quot;skillId&quot;</span>)
                                                    .populate(<span class="hljs-string1">&quot;skills&quot;</span>);
     
     <span class="hljs-comment">// Assemble the relationship and getList() returns the orders</span>
@@ -541,7 +546,7 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
 
   <span class="hljs-comment">// relationshipMapper has results of OrderLine and Product from query above.</span>
   <span class="hljs-comment">// Add orders list from the first query to the relationshipMapper so that we can assemble a relationship from it.</span>
-  relationshipMapper.addEntityResult(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>, orders, <span class="hljs-string1">&quot;id&quot;</span>);
+  relationshipMapper.addEntityResult(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>, orders);
 
   <span class="hljs-comment">// Define the toOne relationship between OrderLine and Product</span>
   <span class="hljs-type">Relationship</span> orderLineToOneProduct = <span class="hljs-type">Relationship</span>.<span class="hljs-keyword">type</span>(<span class="hljs-type">OrderLine</span>.<span class="hljs-keyword">class</span>)
@@ -557,7 +562,43 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
   
   <span class="hljs-comment">// Assemble the relationships and getList() returns the orders</span>
   orders = relationshipMapper.assemble(orderLineToOneProduct, orderToManyOrderLine)
-                             .getList(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>);</code></pre><h2 id="blob-clob-mapping"><a class="header-link" href="#blob-clob-mapping"></a>BLOB CLOB mapping</h2>
+                             .getList(<span class="hljs-type">Order</span>.<span class="hljs-keyword">class</span>);</code></pre><h2 id="composite-id-support"><a class="header-link" href="#composite-id-support"></a>Composite id support</h2>
+<p>To configure an entity with a composite id use the @Id annotation on the individual properties that make up the composite id.</p>
+<p>The differences when using an entity with a composite id are mentioned below. All other features are similar to single id entities.</p>
+<p>A Vehicle entity with composite id. </p>
+<pre class="hljs"><code><span class="hljs-meta">@Table</span>(name=<span class="hljs-string1">&quot;vehicle&quot;</span>)
+<span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Vehicle</span> </span>{
+   <span class="hljs-meta">@Id</span> <span class="hljs-built_in">String</span> model;
+   <span class="hljs-meta">@Id</span> <span class="hljs-built_in">String</span> year;
+   <span class="hljs-meta">@Column</span> <span class="hljs-built_in">String</span> description; 
+   
+   List&lt;Part&gt; parts;
+   ....
+}</code></pre><ul class="list">
+<li>findById(), deleteById() </li>
+</ul>
+<p>To use these methods the composite id has to be defined as a java Record. </p>
+<pre class="hljs"><code><span class="hljs-comment">//The property name and type of the Record should exactly match that of the Entities composite id.</span>
+record VehicleId(<span class="hljs-keyword">String</span> model, <span class="hljs-keyword">String</span> year){}
+  
+findById(Vehicle.<span class="hljs-keyword">class</span>, <span class="hljs-keyword">new</span> VehicleId(<span class="hljs-string1">&quot;f150&quot;</span>, <span class="hljs-string1">&quot;2026));
+deleteById(Vehicle.class, new VehicleId(&quot;</span>f150<span class="hljs-string1">&quot;, &quot;</span><span class="hljs-number">2026</span>));</code></pre><ul class="list">
+<li>Defining relationships with composite keys </li>
+</ul>
+<p>For toOne() and toMany() and toMany().through() relationships use 
+<a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/JoinProperties.html#<init>(java.lang.String,java.lang.String">JoinProperties</a> to define the relationship. This allows multiple properties to be matched between entities. An example of a ToMany() relationship between the Vehicle and a Part</p>
+<pre class="hljs"><code>@<span class="hljs-constructor">Table(<span class="hljs-params">name</span>=<span class="hljs-string1">&quot;part&quot;</span>)</span>
+public <span class="hljs-keyword">class</span> Part {
+   @Id String partId;
+   @Column String model; <span class="hljs-comment">// foreign key</span>
+   @Column String year;  <span class="hljs-comment">// foreign key</span>
+   @Column String partName;<span class="hljs-operator">
+   ...
+</span>}
+Relationship vehicleToManyPart = <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Relationship</span>.</span></span><span class="hljs-keyword">type</span>(<span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Vehicle</span>.</span></span><span class="hljs-keyword">class</span>)
+                                             .<span class="hljs-keyword">to</span><span class="hljs-constructor">Many(Part.<span class="hljs-params">class</span>)</span>
+                                             .join<span class="hljs-constructor">On(<span class="hljs-params">new</span> JoinProperties(<span class="hljs-string1">&quot;model&quot;</span>, <span class="hljs-string1">&quot;model&quot;</span>)</span>.add(<span class="hljs-string1">&quot;year&quot;</span>, <span class="hljs-string1">&quot;year&quot;</span>))
+                                             .populate(<span class="hljs-string1">&quot;parts&quot;</span>);</code></pre><h2 id="blob-clob-mapping"><a class="header-link" href="#blob-clob-mapping"></a>BLOB CLOB mapping</h2>
 <ul class="list">
 <li> Binary large object database columns should always be mapped to java type <strong>byte[]</strong>.<br>No other java type is supported. The &#39;sqlType&#39; attribute of the @Column annotation with the following values are considered as Binary Large Objects by SimpleJdbcMapper:<br>Types.BLOB<br>Types.ARRAY<br>Types.LONGVARBINARY<br>Types.VARBINARY  </li>
 </ul>
@@ -624,9 +665,10 @@ private String clobData;
 <p>Converter: <a href="https://github.com/spring-jdbc-crud/simplejdbcmapper/blob/main/src/test/java/io/github/simplejdbcmapper/model/ProductToJsonPostgresConverter.java">ProductToJsonPostgresConverter</a><br>Entity: <a href="https://github.com/spring-jdbc-crud/simplejdbcmapper/blob/main/src/test/java/io/github/simplejdbcmapper/model/JsonbData.java">JsonbData</a>, <a href="https://github.com/spring-jdbc-crud/simplejdbcmapper/blob/main/src/test/java/io/github/simplejdbcmapper/model/Product.java">Product</a></p>
 <p>Table definition:<br>CREATE TABLE jsonb_data (<br>    id serial NOT NULL,<br>    product_json jsonb,<br>    CONSTRAINT jsonb_data_pk PRIMARY KEY (id)<br>);</p>
 <h2 id="sonarqube-s2077-issue"><a class="header-link" href="#sonarqube-s2077-issue"></a>SonarQube s2077 issue</h2>
-<p>If you are using SonarQube for static code analysis, the SQL below will cause SonarQube to trigger a s2077 issue. Since the code is dynamically constructing the SQL query, SonarQube flags it as an SQL injection risk even though the SQL columns are constructed from mapping information and not user provided input.</p>
-<pre class="hljs"><code> <span class="hljs-built_in">String</span> <span class="hljs-variable">sql</span> <span class="hljs-operator">=</span> <span class="hljs-string1">&quot;SELECT %s FROM product WHERE sku = ?&quot;</span><span class="hljs-operator">.</span><span class="hljs-variable">formatted</span><span class="hljs-punctuation">(</span><span class="hljs-variable">sjm</span><span class="hljs-operator">.</span><span class="hljs-variable">getSqlColumns</span><span class="hljs-punctuation">(</span><span class="hljs-built_in">Product</span><span class="hljs-operator">.</span><span class="hljs-variable">class</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><span class="hljs-operator">;</span>
- <span class="hljs-built_in">List</span><span class="hljs-operator">&lt;</span><span class="hljs-built_in">Product</span><span class="hljs-operator">&gt;</span> <span class="hljs-variable">products</span> <span class="hljs-operator">=</span> <span class="hljs-variable">sjm</span><span class="hljs-operator">.</span><span class="hljs-variable">getJdbcTemplate</span><span class="hljs-punctuation">(</span><span class="hljs-punctuation">)</span><span class="hljs-operator">.</span><span class="hljs-variable">query</span><span class="hljs-punctuation">(</span><span class="hljs-variable">sql</span><span class="hljs-operator">,</span> <span class="hljs-variable">sjm</span><span class="hljs-operator">.</span><span class="hljs-variable">entityRowMapper</span><span class="hljs-punctuation">(</span><span class="hljs-built_in">Product</span><span class="hljs-operator">.</span><span class="hljs-variable">class</span><span class="hljs-punctuation">)</span><span class="hljs-operator">,</span> <span class="hljs-string1">&quot;someSku&quot;</span><span class="hljs-punctuation">)</span><span class="hljs-operator">;</span></code></pre><p>To avoid the SonarQube s2077 issue, construct the SQL using <strong>select().clauses()</strong> like below. S2077 is a non-interprocedural rule which means it does not track strings across different methods.</p>
+<p>If you are using SonarQube for static code analysis, the SQL below will cause SonarQube to trigger a s2077 issue. Since the code is dynamically constructing the SQL query, SonarQube flags it as an SQL injection risk (false positive) <strong>even though the SQL columns are constructed from mapping information and not user provided input</strong>.</p>
+<pre class="hljs"><code> <span class="hljs-comment">// causes issue s2077</span>
+ String sql = <span class="hljs-string1">&quot;SELECT %s FROM product WHERE sku = ?&quot;</span>.formatted(sjm.get<span class="hljs-constructor">SqlColumns(Product.<span class="hljs-params">class</span>)</span>);
+ List&lt;Product&gt; products = sjm.get<span class="hljs-constructor">JdbcTemplate()</span>.query(sql, sjm.entity<span class="hljs-constructor">RowMapper(Product.<span class="hljs-params">class</span>)</span>, <span class="hljs-string1">&quot;someSku&quot;</span>);</code></pre><p>To avoid the SonarQube s2077 issue, construct the SQL using <strong>select().clauses()</strong> like below. S2077 is a non-interprocedural rule which means it does not track strings across different methods.</p>
 <pre class="hljs"><code> <span class="hljs-comment">// will NOT cause issue s2077</span>
  String sql = sjm.select(<span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Product</span>.</span></span><span class="hljs-keyword">class</span>)
                  .clauses(<span class="hljs-string1">&quot;FROM product WHERE sku = ?&quot;</span>);
@@ -653,11 +695,8 @@ private String clobData;
 <span class="hljs-attr">logging.level.org.springframework.jdbc.core.StatementCreatorUtils</span>=TRACE
 </code></pre><h2 id="limitations"><a class="header-link" href="#limitations"></a>Limitations</h2>
 <ol class="list">
-<li>@Id can only be mapped to a single database column.  Multi-column ids are not supported.</li>
-<li>Table/column names with spaces not supported (i.e no support for quoted table/column names).</li>
-<li>Primitives not supported in mappings. Use the corresponding java wrapper classes in your mappings.</li>
+<li>Table/column names with spaces are not supported i.e no support for quoted identifiers. Use JdbcTemplate directly in this case.</li>
 </ol>
-<p>Use JdbcTemplate directly to handle these cases.</p>
 <h2 id="upgrading-to-2x-from-1x"><a class="header-link" href="#upgrading-to-2x-from-1x"></a>Upgrading to 2.x from 1.x</h2>
 <p>The 2.x release has removed the dependency on database table column meta-data for mapping totally.</p>
 <p>Difference from 1.x:  </p>
@@ -670,7 +709,7 @@ private String clobData;
 <h2 id="troubleshooting"><a class="header-link" href="#troubleshooting"></a>TroubleShooting</h2>
 <p>1.<strong>Connection issues:</strong></p>
 <p>Try to connect to the database using Spring JdbcTemplate without the SimpleJdbcMapper and issue a simple query. The datasource configuration parameters are exactly the same.</p>
-<pre class="hljs"><code></code></pre>      </div>
+      </div>
     </div>
   </div>
 

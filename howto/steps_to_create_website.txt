@@ -13,7 +13,7 @@ The simplejdbcmapper website is published from the 'gh-pages' branch.
    
    *) follow instructions on sjm_head_snippet.txt. DO NOT FORMAT the index.html using eclipse. It creates problems where text shows unaligned
    
-   1) ADD THIS after the Initial description of project for links
+   1) Add this AFTER the Initial description of project for links
 
 	<a href="https://github.com/spring-jdbc-crud/simplejdbcmapper">Github</a> |
 	<a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/index.html">Javadoc</a> |

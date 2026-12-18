@@ -30,11 +30,13 @@ import org.springframework.util.Assert;
  *
  * <pre>
  * RelationhipMapper relationshipMapper = new RelationshipMapper();
- * relationshipMapper.addEntityResult(Order.class, orders, "id");
- * relationshipMapper.addEntityResult(OrderLine.class, orderLines, "id");
+ * relationshipMapper.addEntityResult(Order.class, orders);
+ * relationshipMapper.addEntityResult(OrderLine.class, orderLines);
  *
- * Relationship orderToManyOrderLine =
- *      Relationshp.type(Order.class).toMany(OrderLine.class).joinOn("id", "orderId".populate("orderLines");
+ * Relationship orderToManyOrderLine = Relationshp.type(Order.class)
+ *                                                .toMany(OrderLine.class)
+ *                                                .joinOn("id", "orderId")
+ *                                                .populate("orderLines");
  *
  * {@code List<Order>} orders = relationshipMapper.assemble(orderToManyOrderLine).getList(Order.class);
  *
@@ -64,7 +66,7 @@ public class RelationshipMapper implements GetListSpec {
   }
 
   /**
-   * @deprecated Instead use @link{#addEntityResult(Class, List)}
+   * @deprecated Instead use {@link #addEntityResult(Class, List)}
    *     <p>Add an entity result
    * @param <T> the type
    * @param entityType the entity type
@@ -92,7 +94,8 @@ public class RelationshipMapper implements GetListSpec {
   }
 
   /**
-   * @deprecated Not needed anymore with new api since 2.7.0 Get the Id property name for type.
+   * @deprecated Not needed anymore with new api since 2.7.0
+   *     <p>Get the Id property name for type.
    * @param type The type
    * @return String the id property name
    */

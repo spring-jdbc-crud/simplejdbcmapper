@@ -37,7 +37,7 @@ import org.springframework.util.Assert;
  * and given to services as a bean reference. It maintains state, for example
  * caches SQL for insert/update etc.
  *
- * <b> Note: An instance of SimpleJdbcMapper is thread safe once configured.</b>
+ *  Note: <b>An instance of SimpleJdbcMapper is thread safe once configured.</b>
  * </pre>
  *
  * @author Antony Joseph

@@ -15,8 +15,8 @@ package io.github.simplejdbcmapper.core;
  */
 
 /**
- * A class that implements this interface can be used to convert entity attribute into database
- * column representation and back.
+ * A class that implements this interface can be used to convert entity attribute to database column
+ * representation and back.
  *
  * <p>You would configure the converter with an Entity attribute using &#64;Column annotation like
  * below:

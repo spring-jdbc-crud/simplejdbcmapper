@@ -19,7 +19,7 @@ import java.util.Map;
 import org.springframework.util.StringUtils;
 
 /**
- * Join properties that can handle single and composite key matching.
+ * Join properties that can handle single and composite keys.
  *
  * @author Antony Joseph
  * @since 2.7.0
@@ -29,10 +29,12 @@ public class JoinProperties {
   private final Map<String, String> values = new LinkedHashMap<>();
 
   /**
-   * Initialize JoinProperties with values.
+   * Initialize JoinProperties with property names.
    *
-   * @param leftProperty the left property name that needs to be matched
-   * @param rightProperty the right property name that needs to be matched
+   * @param leftProperty the left property name whose value that needs to be matched e.g., main
+   *     object id.
+   * @param rightProperty the right property name whose value that needs to be matched e.g., related
+   *     object fk.
    * @see #add(String, String)
    */
   public JoinProperties(String leftProperty, String rightProperty) {
@@ -40,10 +42,12 @@ public class JoinProperties {
   }
 
   /**
-   * Add a JoinProperties
+   * Add JoinProperties
    *
-   * @param leftProperty the left property name that needs to be matched e.g., main object id.
-   * @param rightProperty the right property name that needs to be matched e.g., related object id.
+   * @param leftProperty the left property name whose value that needs to be matched e.g., main
+   *     object id.
+   * @param rightProperty the right property name whose value that needs to be matched e.g., related
+   *     object fk.
    * @see #add(String, String)
    */
   public JoinProperties add(String leftProperty, String rightProperty) {

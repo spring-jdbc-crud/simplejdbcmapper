@@ -38,7 +38,7 @@ public interface RelationshipFluent {
   interface ToOne {
     /**
      * The property of each entity whose values need to be matched to populate the toOne
-     * relationship. <b>The java type of both the properties have to be exactly the same.</b>
+     * relationship. The java type of both the properties have to be exactly the same.
      *
      * @param mainProperty The main object property name whose value needs to be matched
      * @param relatedProperty The related object property name whose value needs to be matched
@@ -102,6 +102,9 @@ public interface RelationshipFluent {
     /**
      * Define a toMany relationship through an intermediate class (one side of many to many
      * relationship). Supports composite keys.
+     *
+     * <p>For more details see the <a href=
+     * "https://github.com/spring-jdbc-crud/simplejdbcmapper#composite-id-support">documentation</a>
      *
      * @param throughType The intermediate through type
      * @param mainIdPropertiesToThroughFkProperties The main object id property names and the

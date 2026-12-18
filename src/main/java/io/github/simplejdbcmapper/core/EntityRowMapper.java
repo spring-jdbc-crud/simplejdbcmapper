@@ -40,8 +40,8 @@ import org.springframework.jdbc.support.JdbcUtils;
  * </pre>
  *
  * EntityRowMapper expects the sql columns to be in a specific order since it uses position indexes
- * to retrieve the data from the query ResultSet. <b>Do not modify the sql from the select()
- * method</b>.
+ * to retrieve the data from the query ResultSet. <b>Do not modify the sql from the
+ * getSqlColumns()/select() methods</b>.
  *
  * <p>It will handle the cases where the column to property mappings do not follow the underscore to
  * camel case naming convention.

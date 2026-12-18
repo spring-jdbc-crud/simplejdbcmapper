@@ -8,8 +8,8 @@ Build and test:
    ./mvnw clean package -Dspring.profiles.active=postgres  # options are postgres, mysql, oracle, sqlserver
    mvnw.cmd clean package -Dspring.profiles.active=postgres # for windows
 3. If you are runnings tests in your IDE you will have to set the environment variable 'spring.profiles.active' 
-   in your run configuration. This environment/system variable needs to be set "spring.profiles.active=postgres"
-4. Code uses spotless to enforce java google style. If will have to install google java format plugin 
+   in your run configuration.
+4. Code uses spotless to enforce java google style. You will have to install google java format plugin 
    for your IDE. If your changes are failing the spotless check, run command below to automatically 
    fix style issues in all non-compliant files.
    ./mvnw spotless:apply

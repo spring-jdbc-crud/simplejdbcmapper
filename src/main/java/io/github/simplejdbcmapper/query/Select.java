@@ -28,7 +28,10 @@ public class Select implements QueryFluent.Query, QueryFluent.Clauses {
   private String hint = "";
 
   /**
-   * See {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class)}
+   * This constructor is for internal use.
+   *
+   * <p>Use {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class)} to get an
+   * instance of this.
    *
    * @param sqlColumns The Sql columns
    */

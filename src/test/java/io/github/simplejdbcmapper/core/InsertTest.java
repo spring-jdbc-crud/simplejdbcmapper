@@ -13,7 +13,7 @@ import io.github.simplejdbcmapper.model.Post;
 import io.github.simplejdbcmapper.model.PostCompositeidWithEnum;
 import io.github.simplejdbcmapper.model.PostMultigeneratedids;
 import io.github.simplejdbcmapper.model.Product;
-import io.github.simplejdbcmapper.model.ProductMismatchType;
+import io.github.simplejdbcmapper.model.ProductMismatchTypeWithDb;
 import io.github.simplejdbcmapper.model.StatusEnum;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Assertions;
@@ -241,7 +241,7 @@ class InsertTest extends AbstractIntegrationTest {
 
   @Test
   void givenEntityWithPropertyJavaTypeAndDbColumnTypeMismatch_whenInsert_thenException() {
-    ProductMismatchType product = new ProductMismatchType();
+    ProductMismatchTypeWithDb product = new ProductMismatchTypeWithDb();
     product.setId(8650);
 
     Person person = new Person();

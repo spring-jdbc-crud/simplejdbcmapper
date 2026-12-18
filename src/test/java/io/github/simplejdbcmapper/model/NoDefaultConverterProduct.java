@@ -5,14 +5,14 @@ import io.github.simplejdbcmapper.annotation.Id;
 import io.github.simplejdbcmapper.annotation.Table;
 
 @Table(name = "product")
-public class ConvertorMissingProduct {
+public class NoDefaultConverterProduct {
   @Id private Integer id;
 
   // There is no converter for char[]
   @Column private char[] name;
 
   public Integer getId() {
-    return id;
+    return this.id;
   }
 
   public void setId(Integer id) {
@@ -20,7 +20,7 @@ public class ConvertorMissingProduct {
   }
 
   public char[] getName() {
-    return name;
+    return this.name;
   }
 
   public void setName(char[] name) {

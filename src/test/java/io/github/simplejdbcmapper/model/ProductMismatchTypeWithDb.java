@@ -11,7 +11,7 @@ import io.github.simplejdbcmapper.annotation.Version;
 import java.time.LocalDateTime;
 
 @Table(name = "product")
-public class ProductMismatchType {
+public class ProductMismatchTypeWithDb {
   @Id private Integer id;
   @Column private String name;
   @Column private Double cost;
@@ -29,7 +29,7 @@ public class ProductMismatchType {
   @Version private Integer version;
 
   public Integer getId() {
-    return id;
+    return this.id;
   }
 
   public void setId(Integer id) {
@@ -37,7 +37,7 @@ public class ProductMismatchType {
   }
 
   public String getName() {
-    return name;
+    return this.name;
   }
 
   public void setName(String name) {
@@ -45,7 +45,7 @@ public class ProductMismatchType {
   }
 
   public Double getCost() {
-    return cost;
+    return this.cost;
   }
 
   public void setCost(Double cost) {
@@ -53,7 +53,7 @@ public class ProductMismatchType {
   }
 
   public Person getCreatedOn() {
-    return createdOn;
+    return this.createdOn;
   }
 
   public void setCreatedOn(Person person) {
@@ -61,7 +61,7 @@ public class ProductMismatchType {
   }
 
   public String getCreatedBy() {
-    return createdBy;
+    return this.createdBy;
   }
 
   public void setCreatedBy(String createdBy) {
@@ -69,7 +69,7 @@ public class ProductMismatchType {
   }
 
   public LocalDateTime getUpdatedOn() {
-    return updatedOn;
+    return this.updatedOn;
   }
 
   public void setUpdatedOn(LocalDateTime updatedOn) {
@@ -77,7 +77,7 @@ public class ProductMismatchType {
   }
 
   public String getUpdatedBy() {
-    return updatedBy;
+    return this.updatedBy;
   }
 
   public void setUpdatedBy(String updatedBy) {
@@ -85,7 +85,7 @@ public class ProductMismatchType {
   }
 
   public Integer getVersion() {
-    return version;
+    return this.version;
   }
 
   public void setVersion(Integer version) {
@@ -93,7 +93,7 @@ public class ProductMismatchType {
   }
 
   public String getDescription() {
-    return description;
+    return this.description;
   }
 
   public void setDescription(String description) {

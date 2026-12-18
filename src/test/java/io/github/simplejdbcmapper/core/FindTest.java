@@ -7,9 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.simplejdbcmapper.core.InsertTest.PostCompositeidWithEnumId;
 import io.github.simplejdbcmapper.exception.MapperException;
-import io.github.simplejdbcmapper.model.ConvertorMissingProduct;
 import io.github.simplejdbcmapper.model.Customer;
 import io.github.simplejdbcmapper.model.NoDefaultConstructor;
+import io.github.simplejdbcmapper.model.NoDefaultConverterProduct;
 import io.github.simplejdbcmapper.model.Order;
 import io.github.simplejdbcmapper.model.OrderLine;
 import io.github.simplejdbcmapper.model.Part;
@@ -17,7 +17,7 @@ import io.github.simplejdbcmapper.model.PersonView;
 import io.github.simplejdbcmapper.model.PostCompositeidWithEnum;
 import io.github.simplejdbcmapper.model.PostMultigeneratedids;
 import io.github.simplejdbcmapper.model.Product;
-import io.github.simplejdbcmapper.model.ProductMismatchType;
+import io.github.simplejdbcmapper.model.ProductMismatchTypeWithDb;
 import io.github.simplejdbcmapper.model.StatusEnum;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -409,12 +409,12 @@ class FindTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenConvertorMissingForJavaPropertyType_whenGetMapping_thenMapperException() {
+  void givenNoDefaultConverterForJavaPropertyType_whenFindById_thenMapperException() {
     Exception exception =
         Assertions.assertThrows(
             MapperException.class,
             () -> {
-              this.sjm.findById(ConvertorMissingProduct.class, 1);
+              this.sjm.findById(NoDefaultConverterProduct.class, 1);
             });
     assertTrue(exception.getMessage().contains("Failed to convert from type"));
   }
@@ -437,7 +437,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             MapperException.class,
             () -> {
-              this.sjm.findById(ProductMismatchType.class, 1);
+              this.sjm.findById(ProductMismatchTypeWithDb.class, 1);
             });
     assertTrue(exception.getMessage().contains("No converter found"));
   }

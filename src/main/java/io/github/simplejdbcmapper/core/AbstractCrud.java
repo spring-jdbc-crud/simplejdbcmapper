@@ -114,13 +114,13 @@ abstract class AbstractCrud {
     for (PropertyMapping propMapping : idDetail.getPropertyMappings()) {
       mapParameter.addValue(
           propMapping.getPropertyName(),
-          getValueForId(compositeId.get(propMapping.getPropertyName())),
+          getConvertedValue(compositeId.get(propMapping.getPropertyName())),
           propMapping.getColumnSqlType());
     }
     return mapParameter;
   }
 
-  String whereClauseForCompositeId(IdDetail idDetail) {
+  String whereClauseForId(IdDetail idDetail) {
     int idCnt = 0;
     StringBuilder whereClause = new StringBuilder();
     for (String idPropertyName : idDetail.getPropertyNames()) {
@@ -135,7 +135,7 @@ abstract class AbstractCrud {
     return whereClause.toString();
   }
 
-  Object getValueForId(Object obj) {
+  Object getConvertedValue(Object obj) {
     if (obj != null && obj.getClass().isEnum()) {
       return ((Enum<?>) obj).name();
     }

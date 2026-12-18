@@ -260,7 +260,7 @@ class UpdateOperation extends AbstractCrud {
       }
     }
     sql.append(" WHERE ");
-    String whereClause = whereClauseForCompositeId(tableMapping.getIdDetail());
+    String whereClause = whereClauseForId(tableMapping.getIdDetail());
     sql.append(whereClause);
     params.addAll(tableMapping.getIdDetail().getPropertyNames());
 

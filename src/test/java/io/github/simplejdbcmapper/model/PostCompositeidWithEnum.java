@@ -17,7 +17,7 @@ public class PostCompositeidWithEnum {
   @Column private String message;
 
   public Long getId() {
-    return id;
+    return this.id;
   }
 
   public void setId(Long id) {
@@ -25,7 +25,7 @@ public class PostCompositeidWithEnum {
   }
 
   public StatusEnum getGroupEnum() {
-    return groupEnum;
+    return this.groupEnum;
   }
 
   public void setGroupEnum(StatusEnum groupEnum) {
@@ -33,7 +33,7 @@ public class PostCompositeidWithEnum {
   }
 
   public String getTitle() {
-    return title;
+    return this.title;
   }
 
   public void setTitle(String title) {
@@ -41,7 +41,7 @@ public class PostCompositeidWithEnum {
   }
 
   public String getMessage() {
-    return message;
+    return this.message;
   }
 
   public void setMessage(String message) {

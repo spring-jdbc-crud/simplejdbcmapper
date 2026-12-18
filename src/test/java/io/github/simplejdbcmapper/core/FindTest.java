@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.simplejdbcmapper.core.InsertTest.PostCompositeidWithEnumId;
 import io.github.simplejdbcmapper.exception.MapperException;
 import io.github.simplejdbcmapper.model.ConvertorMissingProduct;
 import io.github.simplejdbcmapper.model.Customer;
@@ -13,9 +14,11 @@ import io.github.simplejdbcmapper.model.Order;
 import io.github.simplejdbcmapper.model.OrderLine;
 import io.github.simplejdbcmapper.model.Part;
 import io.github.simplejdbcmapper.model.PersonView;
+import io.github.simplejdbcmapper.model.PostCompositeidWithEnum;
 import io.github.simplejdbcmapper.model.PostMultigeneratedids;
 import io.github.simplejdbcmapper.model.Product;
 import io.github.simplejdbcmapper.model.ProductMismatchType;
+import io.github.simplejdbcmapper.model.StatusEnum;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -42,8 +45,24 @@ class FindTest extends AbstractIntegrationTest {
   record PostMultigeneratedidsNameListMismatch(Long id, Integer userId) {}
 
   @Test
+  void givenEntityWithCompositeIdWithEnum_whenFindById_thenSuccess() {
+    var post = new PostCompositeidWithEnum();
+    post.setGroupEnum(StatusEnum.OPEN);
+
+    post.setTitle("some title");
+    post.setMessage("some message");
+
+    this.sjm.insert(post);
+
+    var id = new PostCompositeidWithEnumId(StatusEnum.OPEN, post.getId());
+
+    var post1 = this.sjm.findById(PostCompositeidWithEnum.class, id);
+    assertEquals("some title", post1.getTitle());
+  }
+
+  @Test
   void givenEntityWithCompositeId_whenFindById_thenFindSuccessfull() {
-    Part part = sjm.findById(Part.class, new PartId("part01", "part01-suffix"));
+    Part part = this.sjm.findById(Part.class, new PartId("part01", "part01-suffix"));
     assertNotNull(part.getDescription());
   }
 
@@ -53,7 +72,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findById(Part.class, new PartIdInvalidProperty("part01", "part01-suffix"));
+              this.sjm.findById(Part.class, new PartIdInvalidProperty("part01", "part01-suffix"));
             });
     assertTrue(exception.getMessage().contains("is not part of composite id"));
   }
@@ -64,7 +83,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findById(Part.class, new PartIdOneProperty("part01"));
+              this.sjm.findById(Part.class, new PartIdOneProperty("part01"));
             });
     assertTrue(
         exception.getMessage().contains("composite id record should have atleast 2 entries"));
@@ -76,7 +95,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findById(Part.class, new PartIdInvalidProperty("part01", "part01-suffix"));
+              this.sjm.findById(Part.class, new PartIdInvalidProperty("part01", "part01-suffix"));
             });
     assertTrue(exception.getMessage().contains("is not part of composite id"));
   }
@@ -87,7 +106,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findById(Part.class, new PartId(null, "part01-suffix"));
+              this.sjm.findById(Part.class, new PartId(null, "part01-suffix"));
             });
     assertTrue(exception.getMessage().contains("must not be null"));
   }
@@ -98,7 +117,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findById(Part.class, new PartIdTypeMismatch("part01", 1));
+              this.sjm.findById(Part.class, new PartIdTypeMismatch("part01", 1));
             });
     assertTrue(exception.getMessage().contains("Type mismatch for composite id property"));
   }
@@ -109,7 +128,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findById(
+              this.sjm.findById(
                   PostMultigeneratedids.class, new PostMultigeneratedidsNameListMismatch(1L, 1));
             });
     assertTrue(exception.getMessage().contains("composite id property names count mismatch"));
@@ -117,7 +136,7 @@ class FindTest extends AbstractIntegrationTest {
 
   @Test
   void givenId_whenFindById_thenFindSuccessfull() {
-    Order order = sjm.findById(Order.class, 1l);
+    Order order = this.sjm.findById(Order.class, 1l);
 
     assertNotNull(order.getId());
     assertNotNull(order.getOrderDate());
@@ -130,13 +149,13 @@ class FindTest extends AbstractIntegrationTest {
 
   @Test
   void givenNullId_whenFindById_thenNullReturned() {
-    var val = sjm.findById(Order.class, null);
+    var val = this.sjm.findById(Order.class, null);
     assertNull(val);
   }
 
   @Test
   void givenExistingDbObjId_whenFindByIdFromView_thenObjectFound() {
-    PersonView pv = sjm.findById(PersonView.class, "person101");
+    PersonView pv = this.sjm.findById(PersonView.class, "person101");
 
     assertNotNull(pv.getPersonId());
     assertNotNull(pv.getFirstName());
@@ -145,7 +164,7 @@ class FindTest extends AbstractIntegrationTest {
 
   @Test
   void givenAClass_whenFindAll_thenAllRecordsFound() {
-    List<Order> orders = sjm.findAll(Order.class);
+    List<Order> orders = this.sjm.findAll(Order.class);
     assertTrue(orders.size() >= 2);
 
     for (int idx = 0; idx < orders.size(); idx++) {
@@ -156,42 +175,42 @@ class FindTest extends AbstractIntegrationTest {
 
   @Test
   void givenAClass_whenFindAllOrderedByDifferentSortAndColumns_thenAllRecordsCorrectlySorted() {
-    List<Order> orders = sjm.findAll(Order.class, new SortBy("status"));
+    List<Order> orders = this.sjm.findAll(Order.class, new SortBy("status"));
     assertTrue(orders.size() >= 2);
     for (int idx = 0; idx < orders.size(); idx++) {
       assertNotNull(orders.get(idx).getId());
       assertNotNull(orders.get(idx).getOrderDate());
     }
 
-    orders = sjm.findAll(Order.class, new SortBy("status", "ASC"));
+    orders = this.sjm.findAll(Order.class, new SortBy("status", "ASC"));
     assertTrue(orders.size() >= 2);
     for (int idx = 0; idx < orders.size(); idx++) {
       assertNotNull(orders.get(idx).getId());
       assertNotNull(orders.get(idx).getOrderDate());
     }
 
-    orders = sjm.findAll(Order.class, new SortBy("status", "DESC"));
+    orders = this.sjm.findAll(Order.class, new SortBy("status", "DESC"));
     assertTrue(orders.size() >= 2);
     for (int idx = 0; idx < orders.size(); idx++) {
       assertNotNull(orders.get(idx).getId());
       assertNotNull(orders.get(idx).getOrderDate());
     }
 
-    orders = sjm.findAll(Order.class, new SortBy("status"), new SortBy("id"));
+    orders = this.sjm.findAll(Order.class, new SortBy("status"), new SortBy("id"));
     assertTrue(orders.size() >= 2);
     for (int idx = 0; idx < orders.size(); idx++) {
       assertNotNull(orders.get(idx).getId());
       assertNotNull(orders.get(idx).getOrderDate());
     }
 
-    orders = sjm.findAll(Order.class, new SortBy("status"), new SortBy("id", "DESC"));
+    orders = this.sjm.findAll(Order.class, new SortBy("status"), new SortBy("id", "DESC"));
     assertTrue(orders.size() >= 2);
     for (int idx = 0; idx < orders.size(); idx++) {
       assertNotNull(orders.get(idx).getId());
       assertNotNull(orders.get(idx).getOrderDate());
     }
 
-    orders = sjm.findAll(Order.class, new SortBy("status", "ASC"), new SortBy("id", "DESC"));
+    orders = this.sjm.findAll(Order.class, new SortBy("status", "ASC"), new SortBy("id", "DESC"));
     assertTrue(orders.size() >= 2);
     for (int idx = 0; idx < orders.size(); idx++) {
       assertNotNull(orders.get(idx).getId());
@@ -206,25 +225,25 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findAll(Order.class, sb);
+              this.sjm.findAll(Order.class, sb);
             });
     assertTrue(exception.getMessage().contains("is not a mapped property for class"));
   }
 
   @Test
   void givenAPropertyNameAndValue_whenFindByPropertyValue_thenSuccess() {
-    List<OrderLine> orderLines = sjm.findByPropertyValue(OrderLine.class, "orderId", 1);
+    List<OrderLine> orderLines = this.sjm.findByPropertyValue(OrderLine.class, "orderId", 1);
     assertEquals(2, orderLines.size());
   }
 
   @Test
   void givenASortProperty_whenFindByPropertyValue_thenSuccess() {
     List<OrderLine> orderLines =
-        sjm.findByPropertyValue(OrderLine.class, "orderId", 1, new SortBy("productId"));
+        this.sjm.findByPropertyValue(OrderLine.class, "orderId", 1, new SortBy("productId"));
     assertEquals(2, orderLines.size());
 
     orderLines =
-        sjm.findByPropertyValue(
+        this.sjm.findByPropertyValue(
             OrderLine.class,
             "orderId",
             1,
@@ -240,7 +259,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findByPropertyValue(Order.class, "id", 1, sortBy);
+              this.sjm.findByPropertyValue(Order.class, "id", 1, sortBy);
             });
     assertTrue(exception.getMessage().contains("is not a mapped property for class"));
   }
@@ -251,7 +270,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findByPropertyValue(OrderLine.class, null, 1);
+              this.sjm.findByPropertyValue(OrderLine.class, null, 1);
             });
     assertTrue(exception.getMessage().contains("propertyName must not be null"));
   }
@@ -262,14 +281,14 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findByPropertyValue(null, "orderId", 1);
+              this.sjm.findByPropertyValue(null, "orderId", 1);
             });
     assertTrue(exception.getMessage().contains("entityType must not be null"));
   }
 
   @Test
   void givenANullPropertyValue_whenFindByPropertyValue_thenNoRecordsReturned() {
-    List<Customer> list = sjm.findByPropertyValue(Customer.class, "firstName", null);
+    List<Customer> list = this.sjm.findByPropertyValue(Customer.class, "firstName", null);
     assertEquals(1, list.size());
   }
 
@@ -279,7 +298,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             MapperException.class,
             () -> {
-              sjm.findByPropertyValue(OrderLine.class, "x", 1);
+              this.sjm.findByPropertyValue(OrderLine.class, "x", 1);
             });
     assertTrue(exception.getMessage().contains("does not have a mapping"));
   }
@@ -287,7 +306,7 @@ class FindTest extends AbstractIntegrationTest {
   @Test
   void givenArrayOfPropertyValues_whenFindByPropertyValues_thenSuccess() {
     Integer[] orderIds = {1, 2, 3};
-    List<Order> orders = sjm.findByPropertyValues(Order.class, "id", Arrays.asList(orderIds));
+    List<Order> orders = this.sjm.findByPropertyValues(Order.class, "id", Arrays.asList(orderIds));
     assertEquals(3, orders.size());
   }
 
@@ -295,12 +314,12 @@ class FindTest extends AbstractIntegrationTest {
   void givenDifferentSortPropertyAndDirection_whenGetPropertyValues_thenSuccess() {
     Integer[] orderIds = {1, 2, 3};
     List<Order> orders =
-        sjm.findByPropertyValues(
+        this.sjm.findByPropertyValues(
             Order.class, "id", Arrays.asList(orderIds), new SortBy("id", "DESC"));
     assertEquals(3, orders.size());
 
     orders =
-        sjm.findByPropertyValues(
+        this.sjm.findByPropertyValues(
             Order.class,
             "id",
             Arrays.asList(orderIds),
@@ -319,7 +338,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findByPropertyValues(Order.class, "id", list, sb1, sb2);
+              this.sjm.findByPropertyValues(Order.class, "id", list, sb1, sb2);
             });
     assertTrue(exception.getMessage().contains("is not a mapped property for class"));
   }
@@ -331,7 +350,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findByPropertyValues(OrderLine.class, null, set);
+              this.sjm.findByPropertyValues(OrderLine.class, null, set);
             });
     assertTrue(exception.getMessage().contains("propertyName must not be null"));
   }
@@ -342,7 +361,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> {
-              sjm.findByPropertyValues(OrderLine.class, "orderId", null);
+              this.sjm.findByPropertyValues(OrderLine.class, "orderId", null);
             });
     assertTrue(exception.getMessage().contains("propertyValues must not be null"));
   }
@@ -350,7 +369,7 @@ class FindTest extends AbstractIntegrationTest {
   @Test
   void givenEmptyPropertyValuesArray_whenFindByPropertyValues_thenNoRecordsReturned() {
     List<OrderLine> lines =
-        sjm.findByPropertyValues(OrderLine.class, "orderId", new ArrayList<Integer>());
+        this.sjm.findByPropertyValues(OrderLine.class, "orderId", new ArrayList<Integer>());
     assertEquals(0, lines.size());
   }
 
@@ -359,7 +378,7 @@ class FindTest extends AbstractIntegrationTest {
       givenPropertyValuesArrayWhichHaveSomeNulls_whenFindByPropertyValues_thenReturnsAppropriateRecords() {
     String[] descriptions = {null, "some description", null};
     List<Product> products =
-        sjm.findByPropertyValues(
+        this.sjm.findByPropertyValues(
             Product.class, "description", new HashSet<String>(Arrays.asList(descriptions)));
     assertTrue(
         products.stream().filter(e -> "some description".equals(e.getDescription())).count() > 0);
@@ -371,7 +390,7 @@ class FindTest extends AbstractIntegrationTest {
       givePropertyValuesArrayWithOnlyOneValueWhichIsNull_whenFindByPropertyValues_thenNoRecordsReturned() {
     String[] descriptions = {null};
     List<Product> products =
-        sjm.findByPropertyValues(Product.class, "description", Arrays.asList(descriptions));
+        this.sjm.findByPropertyValues(Product.class, "description", Arrays.asList(descriptions));
     assertTrue(products.size() > 0);
   }
 
@@ -384,7 +403,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             MapperException.class,
             () -> {
-              sjm.findByPropertyValues(Order.class, "x", list);
+              this.sjm.findByPropertyValues(Order.class, "x", list);
             });
     assertTrue(exception.getMessage().contains("does not have a mapping"));
   }
@@ -395,7 +414,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             MapperException.class,
             () -> {
-              sjm.findById(ConvertorMissingProduct.class, 1);
+              this.sjm.findById(ConvertorMissingProduct.class, 1);
             });
     assertTrue(exception.getMessage().contains("Failed to convert from type"));
   }
@@ -406,7 +425,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             MapperException.class,
             () -> {
-              sjm.findById(NoDefaultConstructor.class, 1);
+              this.sjm.findById(NoDefaultConstructor.class, 1);
             });
     assertTrue(exception.getMessage().contains("Failed to instantiate"));
   }
@@ -418,7 +437,7 @@ class FindTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             MapperException.class,
             () -> {
-              sjm.findById(ProductMismatchType.class, 1);
+              this.sjm.findById(ProductMismatchType.class, 1);
             });
     assertTrue(exception.getMessage().contains("No converter found"));
   }

@@ -6,7 +6,7 @@ public enum StatusEnum {
 
   @Override
   public String toString() {
-    // just to make sure code use name() instead of toString()
+    // just to make sure code uses name() and not toString()
     return this.name() + "x";
   }
 }

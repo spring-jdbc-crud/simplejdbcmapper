@@ -89,7 +89,8 @@ class FindOperation extends AbstractCrud {
               .queryForObject(
                   sql,
                   this.sjmSupport.entityRowMapper(entityType),
-                  new SqlParameterValue(idPropertyMapping.getColumnSqlType(), getValueForId(id)));
+                  new SqlParameterValue(
+                      idPropertyMapping.getColumnSqlType(), getConvertedValue(id)));
     } catch (EmptyResultDataAccessException e) {
       // do nothing
     }
@@ -103,7 +104,7 @@ class FindOperation extends AbstractCrud {
     validateCompositeIdMap(entityType, compositeId, idDetail);
     String sql = this.findByIdSqlCache.get(entityType);
     if (sql == null) {
-      String whereClause = whereClauseForCompositeId(tableMapping.getIdDetail());
+      String whereClause = whereClauseForId(tableMapping.getIdDetail());
       sql =
           "SELECT %s FROM %s WHERE %s"
               .formatted(
@@ -191,7 +192,8 @@ class FindOperation extends AbstractCrud {
           .query(
               sql.toString(),
               this.sjmSupport.entityRowMapper(entityType),
-              new SqlParameterValue(propMapping.getColumnSqlType(), getValueForId(propertyValue)));
+              new SqlParameterValue(
+                  propMapping.getColumnSqlType(), getConvertedValue(propertyValue)));
     }
   }
 

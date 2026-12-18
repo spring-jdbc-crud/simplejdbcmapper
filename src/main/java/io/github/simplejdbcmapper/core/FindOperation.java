@@ -22,8 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.StringJoiner;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -36,8 +34,6 @@ import org.springframework.util.ObjectUtils;
  * @author Antony Joseph
  */
 class FindOperation extends AbstractCrud {
-  private static final Logger logger = LoggerFactory.getLogger(FindOperation.class);
-
   private static final String ENTITY_TYPE_MUST_NOT_BE_NULL = "entityType must not be null";
   private static final String IS_NULL = " IS NULL";
   private static final String SELECT = "SELECT ";
@@ -53,12 +49,8 @@ class FindOperation extends AbstractCrud {
 
   public <T> T findById(Class<T> entityType, Object id) {
     Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
+    // when id is null returns null without issuing query
     if (id == null) {
-      if (logger.isWarnEnabled()) {
-        logger.warn(
-            "id was null for entityType %s. No query was issued."
-                .formatted(entityType.getSimpleName()));
-      }
       return null;
     }
     TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);

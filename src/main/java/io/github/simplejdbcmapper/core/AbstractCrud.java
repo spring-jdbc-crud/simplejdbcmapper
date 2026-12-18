@@ -143,8 +143,7 @@ abstract class AbstractCrud {
   }
 
   // used by find and delete
-  <T> void validateIdMap(
-      Class<T> entityType, Map<String, Object> compositeId, IdDetail idDetail) {
+  <T> void validateIdMap(Class<T> entityType, Map<String, Object> compositeId, IdDetail idDetail) {
     for (Map.Entry<String, Object> entry : compositeId.entrySet()) {
       if (entry.getValue() == null) {
         throw new IllegalArgumentException(

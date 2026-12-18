@@ -142,61 +142,62 @@ import org.springframework.jdbc.core.support.SqlCharacterValue;
 <span class="fc" id="L142">    return obj;</span>
   }
 
-  &lt;T&gt; void validateCompositeId(
+  // used by find and delete
+  &lt;T&gt; void validateCompositeIdMap(
       Class&lt;T&gt; entityType, Map&lt;String, Object&gt; compositeId, IdDetail idDetail) {
-<span class="fc bfc" id="L147" title="All 2 branches covered.">    if (compositeId.size() &lt; 2) {</span>
-<span class="fc" id="L148">      throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">    if (compositeId.size() &lt; 2) {</span>
+<span class="fc" id="L149">      throw new IllegalArgumentException(</span>
           &quot;%s: composite id record should have atleast 2 entries.&quot;
-<span class="fc" id="L150">              .formatted(entityType.getSimpleName()));</span>
+<span class="fc" id="L151">              .formatted(entityType.getSimpleName()));</span>
     }
-<span class="fc bfc" id="L152" title="All 2 branches covered.">    for (Map.Entry&lt;String, Object&gt; entry : compositeId.entrySet()) {</span>
-<span class="fc bfc" id="L153" title="All 2 branches covered.">      if (entry.getValue() == null) {</span>
-<span class="fc" id="L154">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">    for (Map.Entry&lt;String, Object&gt; entry : compositeId.entrySet()) {</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">      if (entry.getValue() == null) {</span>
+<span class="fc" id="L155">        throw new IllegalArgumentException(</span>
             &quot;%s: composite id value for property %s must not be null.&quot;
-<span class="fc" id="L156">                .formatted(entityType.getSimpleName(), entry.getKey()));</span>
+<span class="fc" id="L157">                .formatted(entityType.getSimpleName(), entry.getKey()));</span>
       }
-<span class="fc bfc" id="L158" title="All 2 branches covered.">      if (idDetail.getColumnNameByPropertyName(entry.getKey()) == null) {</span>
-<span class="fc" id="L159">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">      if (idDetail.getColumnNameByPropertyName(entry.getKey()) == null) {</span>
+<span class="fc" id="L160">        throw new IllegalArgumentException(</span>
             &quot;%s: property %s is not part of composite id.&quot;
-<span class="fc" id="L161">                .formatted(entityType.getSimpleName(), entry.getKey()));</span>
+<span class="fc" id="L162">                .formatted(entityType.getSimpleName(), entry.getKey()));</span>
       }
-<span class="fc" id="L163">      PropertyMapping propMapping = idDetail.getPropertyMappingByPropertyName(entry.getKey());</span>
-<span class="fc bfc" id="L164" title="All 2 branches covered.">      if (propMapping.getPropertyType() != entry.getValue().getClass()) {</span>
-<span class="fc" id="L165">        throw new IllegalArgumentException(</span>
+<span class="fc" id="L164">      PropertyMapping propMapping = idDetail.getPropertyMappingByPropertyName(entry.getKey());</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">      if (propMapping.getPropertyType() != entry.getValue().getClass()) {</span>
+<span class="fc" id="L166">        throw new IllegalArgumentException(</span>
             &quot;%s: Type mismatch for composite id property %s. The mapping configuration type is %s while the type in Record is %s&quot;
-<span class="fc" id="L167">                .formatted(</span>
-<span class="fc" id="L168">                    entityType.getSimpleName(),</span>
-<span class="fc" id="L169">                    entry.getKey(),</span>
-<span class="fc" id="L170">                    propMapping.getPropertyType().getSimpleName(),</span>
-<span class="fc" id="L171">                    entry.getValue().getClass().getSimpleName()));</span>
+<span class="fc" id="L168">                .formatted(</span>
+<span class="fc" id="L169">                    entityType.getSimpleName(),</span>
+<span class="fc" id="L170">                    entry.getKey(),</span>
+<span class="fc" id="L171">                    propMapping.getPropertyType().getSimpleName(),</span>
+<span class="fc" id="L172">                    entry.getValue().getClass().getSimpleName()));</span>
       }
-<span class="fc" id="L173">    }</span>
-<span class="fc" id="L174">    List&lt;String&gt; compositeIdPropertyNames = compositeId.keySet().stream().sorted().toList();</span>
-<span class="fc bfc" id="L175" title="All 2 branches covered.">    if (!compositeIdPropertyNames.equals(idDetail.getPropertyNames().stream().sorted().toList())) {</span>
-<span class="fc" id="L176">      throw new IllegalArgumentException(</span>
+<span class="fc" id="L174">    }</span>
+<span class="fc" id="L175">    List&lt;String&gt; compositeIdPropertyNames = compositeId.keySet().stream().sorted().toList();</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">    if (!compositeIdPropertyNames.equals(idDetail.getPropertyNames().stream().sorted().toList())) {</span>
+<span class="fc" id="L177">      throw new IllegalArgumentException(</span>
           &quot;%s: composite id property names count mismatch. Configured composite id: %s. Record properties are: %s&quot;
-<span class="fc" id="L178">              .formatted(</span>
-<span class="fc" id="L179">                  entityType.getSimpleName(),</span>
-<span class="fc" id="L180">                  String.join(&quot;, &quot;, idDetail.getPropertyNames()),</span>
-<span class="fc" id="L181">                  String.join(&quot;, &quot;, compositeIdPropertyNames)));</span>
+<span class="fc" id="L179">              .formatted(</span>
+<span class="fc" id="L180">                  entityType.getSimpleName(),</span>
+<span class="fc" id="L181">                  String.join(&quot;, &quot;, idDetail.getPropertyNames()),</span>
+<span class="fc" id="L182">                  String.join(&quot;, &quot;, compositeIdPropertyNames)));</span>
     }
-<span class="fc" id="L183">  }</span>
+<span class="fc" id="L184">  }</span>
 
   Map&lt;String, Object&gt; recordToMap(Record rec) {
-<span class="fc" id="L186">    Map&lt;String, Object&gt; map = new LinkedHashMap&lt;&gt;();</span>
-<span class="pc bpc" id="L187" title="1 of 2 branches missed.">    if (rec == null) {</span>
-<span class="nc" id="L188">      return map;</span>
+<span class="fc" id="L187">    Map&lt;String, Object&gt; map = new LinkedHashMap&lt;&gt;();</span>
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">    if (rec == null) {</span>
+<span class="nc" id="L189">      return map;</span>
     }
-<span class="fc bfc" id="L190" title="All 2 branches covered.">    for (RecordComponent component : rec.getClass().getRecordComponents()) {</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">    for (RecordComponent component : rec.getClass().getRecordComponents()) {</span>
       try {
         // Invokes the accessor method
-<span class="fc" id="L193">        Object value = component.getAccessor().invoke(rec);</span>
-<span class="fc" id="L194">        map.put(component.getName(), value);</span>
-<span class="nc" id="L195">      } catch (ReflectiveOperationException e) {</span>
-<span class="nc" id="L196">        throw new MapperException(&quot;Failed to extract record component: &quot; + component.getName(), e);</span>
-<span class="fc" id="L197">      }</span>
+<span class="fc" id="L194">        Object value = component.getAccessor().invoke(rec);</span>
+<span class="fc" id="L195">        map.put(component.getName(), value);</span>
+<span class="nc" id="L196">      } catch (ReflectiveOperationException e) {</span>
+<span class="nc" id="L197">        throw new MapperException(&quot;Failed to extract record component: &quot; + component.getName(), e);</span>
+<span class="fc" id="L198">      }</span>
     }
-<span class="fc" id="L199">    return map;</span>
+<span class="fc" id="L200">    return map;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 300d29b0993e2532f1aa5c3cf6eedd9fa91a626b 2026-12-17T18:06:09</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main bedb93e95a8ee59b6b240c6c9758016e6d2dcf74 2026-12-18T09:32:34</div></body></html>

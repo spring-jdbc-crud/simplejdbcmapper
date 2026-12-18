@@ -100,7 +100,7 @@ class FindOperation extends AbstractCrud {
 <span class="fc" id="L100">    Map&lt;String, Object&gt; compositeId = recordToMap(id);</span>
 <span class="fc" id="L101">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
 <span class="fc" id="L102">    IdDetail idDetail = tableMapping.getIdDetail();</span>
-<span class="fc" id="L103">    validateCompositeId(entityType, compositeId, idDetail);</span>
+<span class="fc" id="L103">    validateCompositeIdMap(entityType, compositeId, idDetail);</span>
 <span class="fc" id="L104">    String sql = this.findByIdSqlCache.get(entityType);</span>
 <span class="fc bfc" id="L105" title="All 2 branches covered.">    if (sql == null) {</span>
 <span class="fc" id="L106">      String whereClause = whereClauseForCompositeId(tableMapping.getIdDetail());</span>
@@ -335,4 +335,4 @@ class FindOperation extends AbstractCrud {
 <span class="fc" id="L335">    return set;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 300d29b0993e2532f1aa5c3cf6eedd9fa91a626b 2026-12-17T18:06:09</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main bedb93e95a8ee59b6b240c6c9758016e6d2dcf74 2026-12-18T09:32:34</div></body></html>

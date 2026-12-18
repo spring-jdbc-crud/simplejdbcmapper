@@ -46,7 +46,7 @@ class DeleteOperation extends AbstractCrud {
 <span class="fc bfc" id="L46" title="All 2 branches covered.">      for (PropertyMapping propMapping : tableMapping.getIdDetail().getPropertyMappings()) {</span>
 <span class="fc" id="L47">        compositeId.put(propMapping.getPropertyName(), ew.getPropertyValue(propMapping));</span>
 <span class="fc" id="L48">      }</span>
-<span class="fc" id="L49">      return deleteByCompositeId(object.getClass(), compositeId);</span>
+<span class="fc" id="L49">      return deleteByCompositeIdMap(object.getClass(), compositeId);</span>
     } else {
 <span class="fc" id="L51">      return deleteById(</span>
 <span class="fc" id="L52">          object.getClass(),</span>
@@ -66,7 +66,7 @@ class DeleteOperation extends AbstractCrud {
     }
 <span class="fc bfc" id="L67" title="All 2 branches covered.">    if (id instanceof Record recordId) {</span>
 <span class="fc" id="L68">      Map&lt;String, Object&gt; compositeId = recordToMap(recordId);</span>
-<span class="fc" id="L69">      return deleteByCompositeId(entityType, compositeId);</span>
+<span class="fc" id="L69">      return deleteByCompositeIdMap(entityType, compositeId);</span>
     } else {
 <span class="fc" id="L71">      return deleteByIdInternal(entityType, id);</span>
     }
@@ -101,11 +101,11 @@ class DeleteOperation extends AbstractCrud {
 <span class="fc" id="L101">    return cnt;</span>
   }
 
-  private Integer deleteByCompositeId(Class&lt;?&gt; entityType, Map&lt;String, Object&gt; compositeId) {
+  private Integer deleteByCompositeIdMap(Class&lt;?&gt; entityType, Map&lt;String, Object&gt; compositeId) {
 <span class="fc" id="L105">    Assert.notNull(compositeId, &quot;compositeId must not be null&quot;);</span>
 <span class="fc" id="L106">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
 <span class="fc" id="L107">    IdDetail idDetail = tableMapping.getIdDetail();</span>
-<span class="fc" id="L108">    validateCompositeId(entityType, compositeId, idDetail);</span>
+<span class="fc" id="L108">    validateCompositeIdMap(entityType, compositeId, idDetail);</span>
 <span class="fc" id="L109">    String sql = this.deleteSqlCache.get(entityType);</span>
 <span class="fc bfc" id="L110" title="All 2 branches covered.">    if (sql == null) {</span>
 <span class="fc" id="L111">      String whereClause = whereClauseForCompositeId(tableMapping.getIdDetail());</span>
@@ -125,4 +125,4 @@ class DeleteOperation extends AbstractCrud {
 <span class="fc" id="L125">    return cnt;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 300d29b0993e2532f1aa5c3cf6eedd9fa91a626b 2026-12-17T18:06:09</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main bedb93e95a8ee59b6b240c6c9758016e6d2dcf74 2026-12-18T09:32:34</div></body></html>

@@ -28,36 +28,39 @@ public class Select implements QueryFluent.Query, QueryFluent.Clauses {
 <span class="fc" id="L28">  private String hint = &quot;&quot;;</span>
 
   /**
-   * See {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class)}
+   * This constructor is for internal use.
+   *
+   * &lt;p&gt;Use {@link io.github.simplejdbcmapper.core.SimpleJdbcMapper#select(Class)} to get an
+   * instance of this.
    *
    * @param sqlColumns The Sql columns
    */
-<span class="fc" id="L35">  public Select(String sqlColumns) {</span>
-<span class="fc bfc" id="L36" title="All 2 branches covered.">    if (!StringUtils.hasText(sqlColumns)) {</span>
-<span class="fc" id="L37">      throw new IllegalArgumentException(&quot;sqlColumns should not be empty&quot;);</span>
+<span class="fc" id="L38">  public Select(String sqlColumns) {</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">    if (!StringUtils.hasText(sqlColumns)) {</span>
+<span class="fc" id="L40">      throw new IllegalArgumentException(&quot;sqlColumns should not be empty&quot;);</span>
     }
-<span class="fc" id="L39">    this.sqlColumns = sqlColumns;</span>
-<span class="fc" id="L40">  }</span>
+<span class="fc" id="L42">    this.sqlColumns = sqlColumns;</span>
+<span class="fc" id="L43">  }</span>
 
   @Override
   public QueryFluent.Clauses hint(String hint) {
-<span class="fc bfc" id="L44" title="All 2 branches covered.">    if (!StringUtils.hasText(hint)) {</span>
-<span class="fc" id="L45">      throw new IllegalArgumentException(&quot;hint must not be empty&quot;);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">    if (!StringUtils.hasText(hint)) {</span>
+<span class="fc" id="L48">      throw new IllegalArgumentException(&quot;hint must not be empty&quot;);</span>
     }
-<span class="fc" id="L47">    this.hint = hint;</span>
-<span class="fc" id="L48">    return this;</span>
+<span class="fc" id="L50">    this.hint = hint;</span>
+<span class="fc" id="L51">    return this;</span>
   }
 
   @Override
   public String clauses(String clauses) {
-<span class="fc bfc" id="L53" title="All 2 branches covered.">    if (!StringUtils.hasText(clauses)) {</span>
-<span class="fc" id="L54">      throw new IllegalArgumentException(&quot;clauses must not be empty&quot;);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">    if (!StringUtils.hasText(clauses)) {</span>
+<span class="fc" id="L57">      throw new IllegalArgumentException(&quot;clauses must not be empty&quot;);</span>
     }
-<span class="fc" id="L56">    return &quot;&quot;&quot;</span>
+<span class="fc" id="L59">    return &quot;&quot;&quot;</span>
     SELECT %s %s
     %s
     &quot;&quot;&quot;
-<span class="fc" id="L60">        .formatted(this.hint, this.sqlColumns, clauses);</span>
+<span class="fc" id="L63">        .formatted(this.hint, this.sqlColumns, clauses);</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 7ba2b8c6c4b4f1c68a3687b2b277895076db503a 2026-12-18T16:13:02</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 164e6476e9a8379174d819f27cfbe6b95ac82eab 2026-12-18T19:36:36</div></body></html>

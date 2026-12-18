@@ -30,7 +30,6 @@ import org.springframework.util.StringUtils;
  * @author Antony Joseph
  * @since 2.7.0
  */
-
 abstract class AbstractRelationship {
   private static final String IS_PREFIX = "is";
   private static final String GET_PREFIX = "get";

@@ -16,9 +16,6 @@ package io.github.simplejdbcmapper.core;
 import io.github.simplejdbcmapper.exception.TooManyRowsAffectedException;
 import java.util.HashMap;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.util.Assert;
 
@@ -28,101 +25,61 @@ import org.springframework.util.Assert;
  * @author Antony Joseph
  */
 class DeleteOperation extends AbstractCrud {
-<span class="fc" id="L31">  private static final Logger logger = LoggerFactory.getLogger(DeleteOperation.class);</span>
-
   private final SimpleJdbcMapperSupport sjmSupport;
-<span class="fc" id="L34">  private final SimpleCache&lt;Class&lt;?&gt;, String&gt; deleteSqlCache = new SimpleCache&lt;&gt;();</span>
+<span class="fc" id="L29">  private final SimpleCache&lt;Class&lt;?&gt;, String&gt; deleteSqlCache = new SimpleCache&lt;&gt;();</span>
 
-<span class="fc" id="L36">  public DeleteOperation(SimpleJdbcMapperSupport sjmSupport) {</span>
-<span class="fc" id="L37">    this.sjmSupport = sjmSupport;</span>
-<span class="fc" id="L38">  }</span>
+<span class="fc" id="L31">  public DeleteOperation(SimpleJdbcMapperSupport sjmSupport) {</span>
+<span class="fc" id="L32">    this.sjmSupport = sjmSupport;</span>
+<span class="fc" id="L33">  }</span>
 
   public Integer delete(Object object) {
-<span class="fc" id="L41">    Assert.notNull(object, &quot;object must not be null&quot;);</span>
-<span class="fc" id="L42">    TableMapping tableMapping = this.sjmSupport.getTableMapping(object.getClass());</span>
-<span class="fc" id="L43">    EntityWrapper ew = new EntityWrapper(object);</span>
-<span class="fc bfc" id="L44" title="All 2 branches covered.">    if (tableMapping.getIdDetail().isCompositeId()) {</span>
-<span class="fc" id="L45">      Map&lt;String, Object&gt; compositeId = new HashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L46" title="All 2 branches covered.">      for (PropertyMapping propMapping : tableMapping.getIdDetail().getPropertyMappings()) {</span>
-<span class="fc" id="L47">        compositeId.put(propMapping.getPropertyName(), ew.getPropertyValue(propMapping));</span>
-<span class="fc" id="L48">      }</span>
-<span class="fc" id="L49">      return deleteByCompositeIdMap(object.getClass(), compositeId);</span>
-    } else {
-<span class="fc" id="L51">      return deleteById(</span>
-<span class="fc" id="L52">          object.getClass(),</span>
-<span class="fc" id="L53">          ew.getPropertyValue(tableMapping.getIdDetail().getPropertyMappings().get(0)));</span>
-    }
+<span class="fc" id="L36">    Assert.notNull(object, &quot;object must not be null&quot;);</span>
+<span class="fc" id="L37">    TableMapping tableMapping = this.sjmSupport.getTableMapping(object.getClass());</span>
+<span class="fc" id="L38">    EntityWrapper ew = new EntityWrapper(object);</span>
+<span class="fc" id="L39">    Map&lt;String, Object&gt; idMap = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">    for (PropertyMapping propMapping : tableMapping.getIdDetail().getPropertyMappings()) {</span>
+<span class="fc" id="L41">      idMap.put(propMapping.getPropertyName(), ew.getPropertyValue(propMapping));</span>
+<span class="fc" id="L42">    }</span>
+<span class="fc" id="L43">    return deleteByIdMap(object.getClass(), idMap);</span>
   }
 
   public Integer deleteById(Class&lt;?&gt; entityType, Object id) {
-<span class="fc" id="L58">    Assert.notNull(entityType, &quot;entityType must not be null&quot;);</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">    if (id == null) {</span>
-<span class="pc bpc" id="L60" title="1 of 2 branches missed.">      if (logger.isWarnEnabled()) {</span>
-<span class="fc" id="L61">        logger.warn(</span>
-            &quot;id was null for entityType %s. No delete query was issued.&quot;
-<span class="fc" id="L63">                .formatted(entityType.getSimpleName()));</span>
-      }
-<span class="fc" id="L65">      return 0;</span>
+<span class="fc" id="L47">    Assert.notNull(entityType, &quot;entityType must not be null&quot;);</span>
+    // when id is null returns 0 without issuing the query
+<span class="fc bfc" id="L49" title="All 2 branches covered.">    if (id == null) {</span>
+<span class="fc" id="L50">      return 0;</span>
     }
-<span class="fc bfc" id="L67" title="All 2 branches covered.">    if (id instanceof Record recordId) {</span>
-<span class="fc" id="L68">      Map&lt;String, Object&gt; compositeId = recordToMap(recordId);</span>
-<span class="fc" id="L69">      return deleteByCompositeIdMap(entityType, compositeId);</span>
+<span class="fc" id="L52">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
+    Map&lt;String, Object&gt; idMap;
+<span class="fc bfc" id="L54" title="All 2 branches covered.">    if (id instanceof Record recordId) {</span>
+<span class="fc" id="L55">      idMap = recordToMap(recordId);</span>
     } else {
-<span class="fc" id="L71">      return deleteByIdInternal(entityType, id);</span>
+<span class="fc" id="L57">      idMap = Map.of(tableMapping.getIdDetail().getPropertyMappings().get(0).getPropertyName(), id);</span>
     }
+<span class="fc" id="L59">    return deleteByIdMap(entityType, idMap);</span>
   }
 
-  private Integer deleteByIdInternal(Class&lt;?&gt; entityType, Object id) {
-<span class="fc" id="L76">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
-<span class="fc" id="L77">    String sql = this.deleteSqlCache.get(entityType);</span>
-<span class="fc bfc" id="L78" title="All 2 branches covered.">    if (sql == null) {</span>
-<span class="fc" id="L79">      sql =</span>
-          &quot;DELETE FROM %s WHERE %s = ?&quot;
-<span class="fc" id="L81">              .formatted(</span>
-<span class="fc" id="L82">                  tableMapping.fullyQualifiedTableName(),</span>
-<span class="fc" id="L83">                  tableMapping.getIdDetail().getPropertyMappings().get(0).getColumnName());</span>
-<span class="fc" id="L84">      this.deleteSqlCache.put(entityType, sql);</span>
+  private Integer deleteByIdMap(Class&lt;?&gt; entityType, Map&lt;String, Object&gt; idMap) {
+<span class="fc" id="L63">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
+<span class="fc" id="L64">    IdDetail idDetail = tableMapping.getIdDetail();</span>
+<span class="fc" id="L65">    validateIdMap(entityType, idMap, idDetail);</span>
+<span class="fc" id="L66">    String sql = this.deleteSqlCache.get(entityType);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">    if (sql == null) {</span>
+<span class="fc" id="L68">      String whereClause = whereClauseForId(tableMapping.getIdDetail());</span>
+<span class="fc" id="L69">      sql =</span>
+<span class="fc" id="L70">          &quot;DELETE FROM %s WHERE %s&quot;.formatted(tableMapping.fullyQualifiedTableName(), whereClause);</span>
+<span class="fc" id="L71">      this.deleteSqlCache.put(entityType, sql);</span>
     }
-<span class="fc" id="L86">    int cnt =</span>
-        this.sjmSupport
-<span class="fc" id="L88">            .getJdbcTemplate()</span>
-<span class="fc" id="L89">            .update(</span>
-                sql,
-                new SqlParameterValue(
-<span class="fc" id="L92">                    tableMapping.getIdDetail().getPropertyMappings().get(0).getColumnSqlType(),</span>
-                    id));
-
-<span class="pc bpc" id="L95" title="1 of 2 branches missed.">    if (cnt &gt; 1) {</span>
-<span class="nc" id="L96">      throw new TooManyRowsAffectedException(</span>
+<span class="fc" id="L73">    MapSqlParameterSource sqlParameters =</span>
+<span class="fc" id="L74">        createMapSqlParameterSourceForId(idMap, tableMapping.getIdDetail());</span>
+<span class="fc" id="L75">    int cnt = this.sjmSupport.getNamedParameterJdbcTemplate().update(sql, sqlParameters);</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">    if (cnt &gt; 1) {</span>
+<span class="nc" id="L77">      throw new TooManyRowsAffectedException(</span>
           cnt
               + &quot; rows affected. Could be the primary key @Id configuration is wrong corresponding to the database primary key.&quot;
               + &quot; If this occured outside a transaction then the records may have already deleted and committed.&quot;);
     }
-<span class="fc" id="L101">    return cnt;</span>
-  }
-
-  private Integer deleteByCompositeIdMap(Class&lt;?&gt; entityType, Map&lt;String, Object&gt; compositeId) {
-<span class="fc" id="L105">    Assert.notNull(compositeId, &quot;compositeId must not be null&quot;);</span>
-<span class="fc" id="L106">    TableMapping tableMapping = this.sjmSupport.getTableMapping(entityType);</span>
-<span class="fc" id="L107">    IdDetail idDetail = tableMapping.getIdDetail();</span>
-<span class="fc" id="L108">    validateCompositeIdMap(entityType, compositeId, idDetail);</span>
-<span class="fc" id="L109">    String sql = this.deleteSqlCache.get(entityType);</span>
-<span class="fc bfc" id="L110" title="All 2 branches covered.">    if (sql == null) {</span>
-<span class="fc" id="L111">      String whereClause = whereClauseForCompositeId(tableMapping.getIdDetail());</span>
-<span class="fc" id="L112">      sql =</span>
-<span class="fc" id="L113">          &quot;DELETE FROM %s WHERE %s&quot;.formatted(tableMapping.fullyQualifiedTableName(), whereClause);</span>
-<span class="fc" id="L114">      this.deleteSqlCache.put(entityType, sql);</span>
-    }
-<span class="fc" id="L116">    MapSqlParameterSource sqlParameters =</span>
-<span class="fc" id="L117">        createMapSqlParameterSourceForCompositeId(compositeId, tableMapping.getIdDetail());</span>
-<span class="fc" id="L118">    int cnt = this.sjmSupport.getNamedParameterJdbcTemplate().update(sql, sqlParameters);</span>
-<span class="pc bpc" id="L119" title="1 of 2 branches missed.">    if (cnt &gt; 1) {</span>
-<span class="nc" id="L120">      throw new TooManyRowsAffectedException(</span>
-          cnt
-              + &quot; rows affected. Could be the primary key @Id configuration is wrong corresponding to the database primary key.&quot;
-              + &quot; If this occured outside a transaction then the records may have already deleted and committed.&quot;);
-    }
-<span class="fc" id="L125">    return cnt;</span>
+<span class="fc" id="L82">    return cnt;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main bedb93e95a8ee59b6b240c6c9758016e6d2dcf74 2026-12-18T09:32:34</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 5a04e3108cf047588ca1b7fb2dcedf23b9365333 2026-12-18T15:43:27</div></body></html>

@@ -142,6 +142,7 @@ abstract class AbstractCrud {
     return obj;
   }
 
+  // used by find and delete
   <T> void validateCompositeIdMap(
       Class<T> entityType, Map<String, Object> compositeId, IdDetail idDetail) {
     if (compositeId.size() < 2) {

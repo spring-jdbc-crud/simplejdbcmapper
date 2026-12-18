@@ -31,32 +31,30 @@ public class JoinProperties {
   /**
    * Initialize JoinProperties with values.
    *
-   * @param leftOperand the property name of left operand that needs to be matched
-   * @param rightOperand the property name of the right operand that needs to be matched
+   * @param leftProperty the left property name that needs to be matched
+   * @param rightProperty the right property name that needs to be matched
    * @see #add(String, String)
    */
-  public JoinProperties(String leftOperand, String rightOperand) {
-    add(leftOperand, rightOperand);
+  public JoinProperties(String leftProperty, String rightProperty) {
+    add(leftProperty, rightProperty);
   }
 
   /**
    * Add a JoinProperties
    *
-   * @param leftOperand the property name of left operand that needs to be matched e.g., main object
-   *     id.
-   * @param rightOperand the property name of the right operand that needs to be matched e.g.,
-   *     related object id.
+   * @param leftProperty the left property name that needs to be matched e.g., main object id.
+   * @param rightProperty the right property name that needs to be matched e.g., related object id.
    * @see #add(String, String)
    */
-  public JoinProperties add(String leftOperand, String rightOperand) {
-    if (!StringUtils.hasText(leftOperand)) {
-      throw new IllegalArgumentException("leftOperand cannot be null or blank");
+  public JoinProperties add(String leftProperty, String rightProperty) {
+    if (!StringUtils.hasText(leftProperty)) {
+      throw new IllegalArgumentException("leftProperty cannot be null or blank");
     }
-    if (!StringUtils.hasText(rightOperand)) {
-      throw new IllegalArgumentException("rightOperand cannot be null or blank");
+    if (!StringUtils.hasText(rightProperty)) {
+      throw new IllegalArgumentException("rightProperty cannot be null or blank");
     }
-    checkDuplicates(leftOperand, rightOperand);
-    this.values.put(leftOperand, rightOperand);
+    checkDuplicates(leftProperty, rightProperty);
+    this.values.put(leftProperty, rightProperty);
     return this;
   }
 
@@ -65,18 +63,18 @@ public class JoinProperties {
     return !this.values.isEmpty();
   }
 
-  /** Expose the current join properties as read-only Map. */
+  /** Expose the current join properties as read only Map */
   public Map<String, String> getValues() {
     return Collections.unmodifiableMap(this.values);
   }
 
-  private void checkDuplicates(String leftOperand, String rightOperand) {
+  private void checkDuplicates(String leftProperty, String rightProperty) {
     for (Map.Entry<String, String> entry : this.values.entrySet()) {
-      if (entry.getKey().equals(leftOperand)) {
-        throw new IllegalArgumentException("duplicate leftOperand " + leftOperand);
+      if (entry.getKey().equals(leftProperty)) {
+        throw new IllegalArgumentException("duplicate leftProperty " + leftProperty);
       }
-      if (entry.getValue().equals(rightOperand)) {
-        throw new IllegalArgumentException("duplicate rightOperand " + rightOperand);
+      if (entry.getValue().equals(rightProperty)) {
+        throw new IllegalArgumentException("duplicate rightProperty " + rightProperty);
       }
     }
   }

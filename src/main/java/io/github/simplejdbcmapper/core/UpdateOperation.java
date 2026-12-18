@@ -84,16 +84,7 @@ class UpdateOperation extends AbstractCrud {
   private Integer updateInternal(
       EntityWrapper ew, SqlAndParams sqlAndParams, TableMapping tableMapping) {
     Assert.notNull(sqlAndParams, "sqlAndParams must not be null");
-
-    for (PropertyMapping propMapping : tableMapping.getIdDetail().getPropertyMappings()) {
-      if (ew.getPropertyValue(propMapping) == null) {
-        throw new IllegalArgumentException(
-            "Id must not have a null value:  %s.%s"
-                .formatted(
-                    tableMapping.getMappedObjType().getName(), propMapping.getPropertyName()));
-      }
-    }
-
+    validateUpdateId(ew, tableMapping);
     Set<String> parameters = sqlAndParams.getParams();
     populateAuditProperties(ew, tableMapping);
     MapSqlParameterSource mapSqlParameterSource =
@@ -131,6 +122,17 @@ class UpdateOperation extends AbstractCrud {
               + " If this occured outside a transaction then the records may have already updated and committed.");
     }
     return cnt;
+  }
+
+  private void validateUpdateId(EntityWrapper ew, TableMapping tableMapping) {
+    for (PropertyMapping propMapping : tableMapping.getIdDetail().getPropertyMappings()) {
+      if (ew.getPropertyValue(propMapping) == null) {
+        throw new IllegalArgumentException(
+            "Id must not have a null value:  %s.%s"
+                .formatted(
+                    tableMapping.getMappedObjType().getName(), propMapping.getPropertyName()));
+      }
+    }
   }
 
   private void populateAuditProperties(EntityWrapper ew, TableMapping tableMapping) {

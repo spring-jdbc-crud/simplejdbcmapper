@@ -18,7 +18,7 @@ class JoinPropertiesTest extends AbstractIntegrationTest {
             () -> {
               new JoinProperties(null, "something");
             });
-    assertTrue(exception.getMessage().contains("leftOperand cannot be null or blank"));
+    assertTrue(exception.getMessage().contains("leftProperty cannot be null or blank"));
   }
 
   @Test
@@ -29,7 +29,7 @@ class JoinPropertiesTest extends AbstractIntegrationTest {
             () -> {
               new JoinProperties("something", null);
             });
-    assertTrue(exception.getMessage().contains("rightOperand cannot be null or blank"));
+    assertTrue(exception.getMessage().contains("rightProperty cannot be null or blank"));
   }
 
   @Test
@@ -41,7 +41,7 @@ class JoinPropertiesTest extends AbstractIntegrationTest {
             () -> {
               new JoinProperties("x", "y").add("x", "z");
             });
-    assertTrue(exception.getMessage().contains("duplicate leftOperand"));
+    assertTrue(exception.getMessage().contains("duplicate leftProperty"));
   }
 
   @Test
@@ -53,6 +53,6 @@ class JoinPropertiesTest extends AbstractIntegrationTest {
             () -> {
               new JoinProperties("x", "y").add("z", "y");
             });
-    assertTrue(exception.getMessage().contains("duplicate rightOperand"));
+    assertTrue(exception.getMessage().contains("duplicate rightProperty"));
   }
 }

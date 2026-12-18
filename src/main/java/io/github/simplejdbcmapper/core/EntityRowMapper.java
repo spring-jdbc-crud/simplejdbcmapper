@@ -52,7 +52,7 @@ import org.springframework.jdbc.support.JdbcUtils;
  * <p>Example query:
  *
  * <pre>
- * String sql = sjm.select(Product.class).clauses("FROM product WHERE name = ?");
+ * String sql = "SELECT %s FROM product WHERE name = ?".formatted(sjm.getSqlColumns(Product.class));
  * {@code List<Product>} products = sjm.getJdbcTemplate().query(sql, sjm.entityRowMapper(Product.class), "someProductName");
  * </pre>
  *

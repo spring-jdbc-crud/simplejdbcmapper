@@ -229,7 +229,7 @@ public final class SimpleJdbcMapper {
    * <p>Example query:
    *
    * <pre>
-   * String sql = sjm.select(Product.class).clauses("FROM product WHERE name = ?");
+   * String sql = "SELECT %s FROM product WHERE name = ?".formatted(sjm.getSqlColumns(Product.class));
    * {@code List<Product>} products = sjm.getJdbcTemplate().query(sql, sjm.entityRowMapper(Product.class), "someProductName");
    * </pre>
    *
@@ -338,14 +338,13 @@ public final class SimpleJdbcMapper {
    * <pre>
    * // Define the multiple mapped entities you want to select.
    * MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
-   * String sql = sjm.select(multiEntity)
-   *                 .clauses(
-   *                   """
-   *                     FROM orders o
-   *                     LEFT JOIN order_line ol ON  o.id = ol.order_id
-   *                     WHERE o.total_amount >= ?
-   *                     ORDER BY o.order_date DESC, ol.order_line_id
-   *                   """);
+   * String sql = """
+   *                SELECT %s
+   *                FROM orders o
+   *                LEFT JOIN order_line ol ON  o.id = ol.order_id
+   *                WHERE o.total_amount >= ?
+   *                ORDER BY o.order_date DESC, ol.order_line_id
+   *              """.formatted(sjm.getSqlColumns(multiEntity);
    *
    * // Use this method with JdbcTemplate to extract the data for the multiple entities.
    * RelationshipMapper relationshipMapper = sjm.getJdbcTemplate().query(sql, sjm.resultSetExtractor(multiEntity),
@@ -456,11 +455,11 @@ public final class SimpleJdbcMapper {
    * MultiEntity multiEntity = new MultiEntity().add(Order.class, "o").add(OrderLine.class, "ol");
    * String sql = sjm.select(multiEntity)
    *                 .clauses(
-   *                      """
-   *                        FROM orders o
-   *                        LEFT JOIN order_line ol ON o.id = ol.order_id
-   *                        ORDER BY o.id, ol.order_line_id
-   *                      """);
+   *                    """
+   *                      FROM orders o
+   *                      LEFT JOIN order_line ol ON o.id = ol.order_id
+   *                      ORDER BY o.id, ol.order_line_id
+   *                    """);
    * </pre>
    *
    * The above sql string will look something like:

@@ -55,11 +55,8 @@ class TableMappingProvider {
       String catalog = getCatalogForTable(tableAnnotation);
       String schema = getSchemaForTable(tableAnnotation);
       List<Field> fields = getAllFields(entityType);
-
       List<PropertyMapping> propertyMappings = getPropertyMappings(entityType, fields);
-
       IdDetail idPropertyInfo = new IdDetail(propertyMappings);
-
       tableMapping =
           new TableMapping(
               entityType, tableName, schema, catalog, idPropertyInfo, propertyMappings);

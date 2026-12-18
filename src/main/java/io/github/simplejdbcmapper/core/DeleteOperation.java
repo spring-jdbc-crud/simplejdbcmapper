@@ -45,7 +45,7 @@ class DeleteOperation extends AbstractCrud {
 
   public Integer deleteById(Class<?> entityType, Object id) {
     Assert.notNull(entityType, "entityType must not be null");
-    // when id is null returns 0 without issuing the query
+    // when id is null return 0 without issuing the query
     if (id == null) {
       return 0;
     }

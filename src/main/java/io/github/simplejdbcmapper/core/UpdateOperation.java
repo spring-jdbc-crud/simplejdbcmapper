@@ -70,7 +70,6 @@ class UpdateOperation extends AbstractCrud {
       }
     }
     TableMapping tableMapping = this.sjmSupport.getTableMapping(object.getClass());
-
     String cacheKey = getUpdateSpecificPropertiesCacheKey(object, propertyNames);
     SqlAndParams sqlAndParams = this.updateSpecificPropertiesSqlCache.get(cacheKey);
     if (sqlAndParams == null) {

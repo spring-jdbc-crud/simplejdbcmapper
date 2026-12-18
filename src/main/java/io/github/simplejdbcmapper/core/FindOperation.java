@@ -49,7 +49,7 @@ class FindOperation extends AbstractCrud {
 
   public <T> T findById(Class<T> entityType, Object id) {
     Assert.notNull(entityType, ENTITY_TYPE_MUST_NOT_BE_NULL);
-    // when id is null returns null without issuing query
+    // when id is null return null without issuing query
     if (id == null) {
       return null;
     }
@@ -80,7 +80,6 @@ class FindOperation extends AbstractCrud {
           this.sjmSupport
               .getNamedParameterJdbcTemplate()
               .queryForObject(sql, sqlParameters, this.sjmSupport.entityRowMapper(entityType));
-
     } catch (EmptyResultDataAccessException e) {
       // do nothing
     }

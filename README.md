@@ -280,7 +280,7 @@ class Product {
 
 2.**@Id**
 
-The @Id annotation is required and can be of any non-primitive java type. Composite ids are supported (since 2.7.0). To define a composite id annotate the individual properties with the @Id annotation. Auto generation for individual properties of the composite id is supported. See [Composite id support](#composite-id-support)
+The @Id annotation is required and can be of any non-primitive java type. Composite ids are supported (since 2.7.0). To define a composite id annotate the individual properties with the @Id annotation. Auto generation for individual properties of the composite id is supported. See [Composite id support](#composite-id-support)  
 
 There are 2 forms of usage for this.
 
@@ -645,8 +645,8 @@ To use these methods the composite id has to be defined as a java Record.
 //The property name and type of the Record should exactly match that of the Entities composite id.
 record VehicleId(String model, String year){}
   
-findById(Vehicle.class, new VehicleId("f150", "2026));
-deleteById(Vehicle.class, new VehicleId("f150", "2026));
+findById(Vehicle.class, new VehicleId("f150", "2026"));
+deleteById(Vehicle.class, new VehicleId("f150", "2026"));
 ```
 
 * Defining relationships with composite keys 

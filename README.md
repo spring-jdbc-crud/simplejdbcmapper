@@ -35,7 +35,7 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
 3. Simple configuration similar to JdbcTemplate/JdbClient configuration.
 4. No need to write custom row mappers for your queries by using the library's EntityRowMapper.
 5. Manage your transactions using Spring as the library uses JdbcTemplate for all database interactions.
-6. The library has a specific feature set; CRUD and assembling relationships. For everything else use JdbcTemplate/JdbcClient. For example, queries with aggregations/projections use JdbcTemplate/JdbcClient with Spring's SimplePropertyRowMapper.
+6. The library has a specific feature set; CRUD and assembling relationships. For everything else for example aggregation/projection queries, stored procedure calls, batch processing etc use JdbcTemplate/JdbcClient.
 7. To view the SQL use Spring logging (See [logging](#logging)).
 8. Tests are run against PostgreSQL, MySQL, Oracle, SQLServer. Should work with other databases.
 [![CI simplejdbcmapper](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml)

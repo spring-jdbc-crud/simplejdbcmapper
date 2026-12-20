@@ -539,7 +539,7 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
                                                .query(sql, sjm.resultSetExtractor(multiEntity));
     
     // Define the toMany relationship between Employee and Skill through the intermediate class EmployeeSkill.
-    // Needs 2 separate join conditions. The first join condition is between the main object and the through(intermediate) object
+    // Needs 2 separate JoinProperties. The first JoinProperties is between the main object and the through(intermediate) object
     // while the 2nd join condition is between the related object and the through(intermediate) object.
     Relationship employeeToManySkill = Relationship.type(Employee.class)
                                                    .toMany(Skill.class)
@@ -642,7 +642,7 @@ public class Vehicle {
 To use these methods the composite id has to be defined as a java Record. The property name and type of the Record properties should exactly match that of the entities composite id.
 
 ```
-// For the above shown Vehicle entity, the composite id
+// For the above shown Vehicle entity, the composite id definition
 record VehicleId(String model, String year){}
   
 findById(Vehicle.class, new VehicleId("f150", "2026"));
@@ -652,7 +652,7 @@ deleteById(Vehicle.class, new VehicleId("f150", "2026"));
 * Defining relationships with composite keys 
  
 For toOne() and toMany() and toMany().through() relationships use 
-[JoinProperties](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/JoinProperties.html) to define the relationship. This allows multiple properties to be matched between entities. An example of a ToMany() relationship between the Vehicle and a Part
+[JoinProperties](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/JoinProperties.html) to define the relationship. This allows multiple properties to be matched between entities. An example of a ToMany() relationship between Vehicle and Part:
 
 ```
 @Table(name="part")

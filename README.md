@@ -619,7 +619,7 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
 ```
 
 ## Composite id support
-To configure an entity with a composite id use the @Id annotation on the individual properties that make up the composite id.
+To configure an entity with a composite id use the @Id annotation on the individual properties that make up the composite id. Auto generation of individual properties of a composite id is supported (some jdbc drivers like Mysql and SqlServer do not support more than one auto generated identifiers).
 
 The differences when using an entity with a composite id are mentioned below. All other features are similar to single id entities.
 
@@ -639,10 +639,10 @@ public class Vehicle {
 
 * findById(), deleteById() 
 
-To use these methods the composite id has to be defined as a java Record. 
+To use these methods the composite id has to be defined as a java Record. The property name and type of the Record properties should exactly match that of the entities composite id.
 
 ```
-//The property name and type of the Record should exactly match that of the Entities composite id.
+// For the above shown Vehicle entity, the composite id
 record VehicleId(String model, String year){}
   
 findById(Vehicle.class, new VehicleId("f150", "2026"));

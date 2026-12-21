@@ -540,7 +540,7 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
     
     // Define the toMany relationship between Employee and Skill through the intermediate class EmployeeSkill.
     // Needs 2 separate JoinProperties. The first JoinProperties is between the main object and the through(intermediate) object
-    // while the 2nd join condition is between the related object and the through(intermediate) object.
+    // while the 2nd JoinProperties is between the related object and the through(intermediate) object.
     Relationship employeeToManySkill = Relationship.type(Employee.class)
                                                    .toMany(Skill.class)
                                                    .through(EmployeeSkill.class, 

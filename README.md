@@ -851,7 +851,7 @@ Uses the same logging configurations as Spring. In application.properties:
  
 ## Limitations
 
-1. Table/column names with spaces or those matching database specific keywords are not supported. i.e no support for quoted identifiers. Use JdbcTemplate directly in this case.
+1. Table/column names with spaces or those matching database specific reserved keywords are not supported. i.e no support for quoted identifiers. Use JdbcTemplate directly in this case.
 
 ## Upgrading to 2.x from 1.x
 The 2.x release has removed the dependency on database table column meta-data for mapping totally.

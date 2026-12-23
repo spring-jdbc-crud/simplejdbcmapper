@@ -51,8 +51,8 @@ class OracleSpecificTest extends AbstractIntegrationTest {
 
   @Test
   void givenEntityWithTableAndColumnsWithSpaces_whenFindById_thenSuccess() {
-    // Oracle does not like quoted schemas or quoted ids. So using a database with schema
-    // for quoted indentifier tests.
+    // Version of Oracle used for testing does not like quoted schema names with
+    // auto generated id. So we are doing the quoted tests without schemas.
     SimpleJdbcMapper sjmLocal = new SimpleJdbcMapper(this.dataSource);
 
     var model = new TableNameWithSpaceOracle();
@@ -77,8 +77,8 @@ class OracleSpecificTest extends AbstractIntegrationTest {
 
   @Test
   void givenEntityWithTableAndColumnsWithSpaces_whenInsert_thenSuccess() {
-
-    // Oracle seems to not for insert for quoted schemas so creating a sjm without schema.
+    // Version of Oracle used for testing does not like quoted schema names with
+    // auto generated id. So we are doing the quoted tests without schemas.
     SimpleJdbcMapper sjmLocal = new SimpleJdbcMapper(this.dataSource);
 
     var model = new TableNameWithSpaceOracle();

@@ -61,4 +61,6 @@ public @interface Table {
   String catalog() default "";
 
   String schema() default "";
+
+  boolean quoted() default false;
 }

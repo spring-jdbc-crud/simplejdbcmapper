@@ -181,3 +181,20 @@ CREATE TABLE SCHEMA1.tax_profile (
     CONSTRAINT tax_profile_pk PRIMARY KEY (company_id, employee_id)
 );
 
+CREATE TABLE SCHEMA1."TABLENAME WITH SPACE" (
+    ID NUMBER GENERATED ALWAYS AS IDENTITY,
+	GROUP_ENUM varchar(100) NOT NULL,
+	"COLUMNNAME WITH SPACE" varchar(100),
+	"columnNameMixedCase" varchar(100),
+	USER_NAME varchar(100),
+	CONSTRAINT table_name_with_space_pk PRIMARY KEY (ID, group_enum)
+);
+
+CREATE TABLE SCHEMA1.related_to_tablenamewithspace (
+    id NUMBER GENERATED ALWAYS AS IDENTITY,
+    tablenamewithspace_id integer NOT NULL,
+	group_enum varchar(100) NOT NULL,
+	description varchar(100),
+	CONSTRAINT related_to_tablenamewithspace_pk PRIMARY KEY (id)
+);
+

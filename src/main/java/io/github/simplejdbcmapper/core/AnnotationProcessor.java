@@ -55,9 +55,11 @@ class AnnotationProcessor {
     if (colAnnotation != null) {
       String propertyName = field.getName();
       String colName = colAnnotation.name();
+      boolean isDefaultColumnName = false;
       if (ColumnConstants.NAME_UNKNOWN.equals(colName)) {
         // default name
         colName = InternalUtils.toUnderscoreName(propertyName);
+        isDefaultColumnName = true;
       }
       validateColumnName(colName, propertyName);
       Integer sqlType = InternalUtils.javaTypeToSqlParameterType(field.getType());
@@ -70,8 +72,10 @@ class AnnotationProcessor {
         // converter has been configured in @Column
         converterClass = colAnnotation.converter();
       }
+
       PropertyMapping propertyMapping =
-          new PropertyMapping(propertyName, field.getType(), colName, sqlType, converterClass);
+          new PropertyMapping(
+              propertyName, field.getType(), colName, isDefaultColumnName, sqlType, converterClass);
       propNameToPropertyMapping.put(propertyName, propertyMapping);
     }
   }
@@ -123,7 +127,8 @@ class AnnotationProcessor {
       if (propMapping == null) { // it means there is no @Column annotation for the property
         String colName = InternalUtils.toUnderscoreName(propertyName); // the default column name
         Integer sqlType = InternalUtils.javaTypeToSqlParameterType(field.getType());
-        propMapping = new PropertyMapping(propertyName, field.getType(), colName, sqlType, null);
+        propMapping =
+            new PropertyMapping(propertyName, field.getType(), colName, true, sqlType, null);
         propNameToPropertyMapping.put(propertyName, propMapping);
       }
       BeanWrapper bw = new BeanWrapperImpl(propMapping);
@@ -148,22 +153,12 @@ class AnnotationProcessor {
           "%s - @Table annotation: table name must not be blank."
               .formatted(entityType.getSimpleName()));
     }
-    if (StringUtils.containsWhitespace(tableAnnotation.name())) {
-      throw new AnnotationException(
-          "%s - @Table annotation: no support for table names with spaces."
-              .formatted(entityType.getSimpleName()));
-    }
   }
 
   private void validateColumnName(String colName, String propertyName) {
     if (!StringUtils.hasText(colName)) {
       throw new AnnotationException(
           "@Column annotation: column name must not be blank. property: %s"
-              .formatted(propertyName));
-    }
-    if (StringUtils.containsWhitespace(colName)) {
-      throw new AnnotationException(
-          "@Column annotation: no support for column names with spaces. property: %s"
               .formatted(propertyName));
     }
   }

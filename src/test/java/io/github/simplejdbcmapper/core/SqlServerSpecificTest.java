@@ -6,8 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.simplejdbcmapper.model.PostMultigeneratedids;
+import io.github.simplejdbcmapper.model.RelatedToTablenamewithspace;
 import io.github.simplejdbcmapper.model.StatusEnum;
+import io.github.simplejdbcmapper.model.TableNameWithSpace;
 import io.github.simplejdbcmapper.model.TypeCheckSqlServer;
+import io.github.simplejdbcmapper.relationship.JoinProperties;
+import io.github.simplejdbcmapper.relationship.Relationship;
+import io.github.simplejdbcmapper.relationship.RelationshipMapper;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -15,6 +20,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
+import java.util.List;
 import microsoft.sql.DateTimeOffset;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
@@ -35,9 +41,79 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
   @BeforeEach
   void beforeMethod() {
     // tests will only run if sqlserver
-    if (!profile.contains("sqlserver")) {
+    if (!this.profile.contains("sqlserver")) {
       Assumptions.assumeTrue(false);
     }
+  }
+
+  @Test
+  void givenEntitiesWithOneQuotedAndAnotherNOTquoted_whenOneToMany_thenSuccess() {
+    var model = new TableNameWithSpace();
+    model.setGroupEnum(StatusEnum.CLOSED);
+    model.setColumnNameWithSpace("1 ColumnNameWithSpace");
+    model.setColumnNameMixedCase("1 ColumnNameMixedCase");
+    model.setUserName("1 UserName");
+    this.sjm.insert(model);
+
+    var r1 = new RelatedToTablenamewithspace();
+    r1.setTablenamewithspaceId(model.getId());
+    r1.setGroupEnum(StatusEnum.CLOSED);
+    r1.setDescription("1 description");
+    this.sjm.insert(r1);
+
+    var model2 = new TableNameWithSpace();
+    model2.setGroupEnum(StatusEnum.OPEN);
+    model2.setColumnNameWithSpace("2 ColumnNameWithSpace");
+    model2.setColumnNameMixedCase("2 ColumnNameMixedCase");
+    model2.setUserName("2 UserName");
+    this.sjm.insert(model2);
+
+    var r2 = new RelatedToTablenamewithspace();
+    r2.setTablenamewithspaceId(model2.getId());
+    r2.setGroupEnum(StatusEnum.OPEN);
+    r2.setDescription("2 description");
+    this.sjm.insert(r2);
+
+    var r3 = new RelatedToTablenamewithspace();
+    r3.setTablenamewithspaceId(model2.getId());
+    r3.setGroupEnum(StatusEnum.OPEN);
+    r3.setDescription("3 description");
+    this.sjm.insert(r3);
+
+    MultiEntity multiEntity =
+        new MultiEntity(TableNameWithSpace.class, "t1")
+            .add(RelatedToTablenamewithspace.class, "t2");
+    String sql =
+        """
+          SELECT %s
+          FROM "tableName with space" t1
+          JOIN related_to_tablenamewithspace t2
+              ON t1."id with space" = t2.tablenamewithspace_id
+              AND t1.group_enum = t2.group_enum
+          ORDER BY t1."id with space", t1.group_enum
+        """
+            .formatted(this.sjm.getSqlColumns(multiEntity));
+
+    Relationship oneToMany =
+        Relationship.type(TableNameWithSpace.class)
+            .toMany(RelatedToTablenamewithspace.class)
+            .joinOn(new JoinProperties("id", "tablenamewithspaceId").add("groupEnum", "groupEnum"))
+            .populate("relations");
+
+    RelationshipMapper rm =
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
+
+    List<TableNameWithSpace> list = rm.assemble(oneToMany).getList(TableNameWithSpace.class);
+
+    assertEquals(1, list.get(0).getRelations().size());
+    assertEquals(2, list.get(1).getRelations().size());
+
+    assertEquals("1 ColumnNameWithSpace", list.get(0).getColumnNameWithSpace());
+    assertEquals("2 ColumnNameMixedCase", list.get(1).getColumnNameMixedCase());
+
+    assertEquals("1 description", list.get(0).getRelations().get(0).getDescription());
+
+    assertEquals("3 description", list.get(1).getRelations().get(1).getDescription());
   }
 
   @Test
@@ -50,7 +126,7 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
     Assertions.assertThrows(
         Exception.class,
         () -> {
-          sjm.insert(postM);
+          this.sjm.insert(postM);
         });
   }
 
@@ -81,9 +157,9 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
 
     iObj.setClobData("123456789");
 
-    sjm.insert(iObj);
+    this.sjm.insert(iObj);
 
-    TypeCheckSqlServer tc = sjm.findById(TypeCheckSqlServer.class, iObj.getId());
+    TypeCheckSqlServer tc = this.sjm.findById(TypeCheckSqlServer.class, iObj.getId());
     SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
     assertEquals(localDateVal, tc.getLocalDateData());
 
@@ -109,9 +185,9 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
   @Test
   void givenEntityWithSqlServerDbColumns_whenUpdate_thenSuccess() {
     TypeCheckSqlServer iObj = new TypeCheckSqlServer();
-    sjm.insert(iObj);
+    this.sjm.insert(iObj);
 
-    TypeCheckSqlServer uObj = sjm.findById(TypeCheckSqlServer.class, iObj.getId());
+    TypeCheckSqlServer uObj = this.sjm.findById(TypeCheckSqlServer.class, iObj.getId());
     var localDateVal = LocalDate.now();
     uObj.setLocalDateData(localDateVal);
 
@@ -135,9 +211,9 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
 
     uObj.setClobData("123456789");
 
-    sjm.update(uObj);
+    this.sjm.update(uObj);
 
-    TypeCheckSqlServer tc = sjm.findById(TypeCheckSqlServer.class, uObj.getId());
+    TypeCheckSqlServer tc = this.sjm.findById(TypeCheckSqlServer.class, uObj.getId());
     SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
     assertEquals(localDateVal, tc.getLocalDateData());
 

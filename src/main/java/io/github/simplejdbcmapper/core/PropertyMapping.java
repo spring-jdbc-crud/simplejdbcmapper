@@ -52,12 +52,14 @@ class PropertyMapping {
   private boolean enumAttribute = false;
   private boolean standardAttribute = false;
   private boolean withConverterAttribute = false;
+  private boolean isDefaultColumnName = false;
 
   @SuppressWarnings("rawtypes")
   public PropertyMapping(
       String propertyName,
       Class<?> propertyType,
       String columnName,
+      boolean isDefaultColumnName,
       Integer columnSqlType,
       Class<?> converterClass) {
     if (propertyName == null || propertyType == null || columnName == null) {
@@ -65,9 +67,10 @@ class PropertyMapping {
     }
     this.propertyName = propertyName;
     this.propertyType = propertyType;
-    // column names stored in lower case always. No plans to support case sensitive
-    // table column names or column names with spaces in them
-    this.columnName = InternalUtils.toLowerCase(columnName);
+
+    this.columnName = columnName;
+    this.isDefaultColumnName = isDefaultColumnName;
+
     this.columnSqlType = columnSqlType;
     if (converterClass != null) {
       try {
@@ -95,8 +98,27 @@ class PropertyMapping {
     return this.columnName;
   }
 
+  public String getQuotedColumnName(QuotedIdentifier quotedIdentifier) {
+    if (quotedIdentifier.quoted()) {
+      String str = quotedIdentifier.quoteString();
+      if (isDefaultColumnName() && quotedIdentifier.storesUpperCaseIdentifiers()) {
+        str += InternalUtils.toUpperCase(this.columnName);
+      } else {
+        str += this.columnName;
+      }
+      str += quotedIdentifier.quoteString();
+      return str;
+    } else {
+      return this.columnName;
+    }
+  }
+
   public boolean isIdAnnotation() {
     return this.idAnnotation;
+  }
+
+  public boolean isDefaultColumnName() {
+    return this.isDefaultColumnName;
   }
 
   public void setIdAnnotation(boolean idAnnotation) {

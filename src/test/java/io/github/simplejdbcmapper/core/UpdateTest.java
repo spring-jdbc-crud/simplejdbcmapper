@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.simplejdbcmapper.core.FindTest.TableNameWithSpaceId;
 import io.github.simplejdbcmapper.core.InsertTest.PostCompositeidWithEnumId;
 import io.github.simplejdbcmapper.exception.MapperException;
 import io.github.simplejdbcmapper.exception.OptimisticLockingException;
@@ -15,16 +16,21 @@ import io.github.simplejdbcmapper.model.Person;
 import io.github.simplejdbcmapper.model.PostCompositeidWithEnum;
 import io.github.simplejdbcmapper.model.Product;
 import io.github.simplejdbcmapper.model.StatusEnum;
+import io.github.simplejdbcmapper.model.TableNameWithSpace;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
 class UpdateTest extends AbstractIntegrationTest {
   @Autowired private SimpleJdbcMapper sjm;
+
+  @Value("${spring.profiles.active}")
+  private String profile;
 
   private SimpleJdbcMapperSupport sjmSupport;
 
@@ -33,6 +39,61 @@ class UpdateTest extends AbstractIntegrationTest {
   @BeforeEach
   void beforeMethod() {
     this.sjmSupport = TestUtils.getSimpleJdbcMapperSupport(this.sjm);
+  }
+
+  record TableNameWithSpaceId(Long id, StatusEnum groupEnum) {}
+
+  @Test
+  void givenEntityWithTableAndColumnsWithSpaces_whenUpdate_thenSuccess() {
+    if (!"oracle".equals(this.profile)) {
+      var model = new TableNameWithSpace();
+      model.setGroupEnum(StatusEnum.CLOSED);
+      model.setColumnNameWithSpace("some thing");
+      model.setColumnNameMixedCase("other thing");
+      model.setUserName("some name");
+
+      this.sjm.insert(model);
+
+      model.setColumnNameWithSpace("updated some thing");
+      model.setColumnNameMixedCase("updated other thing");
+      model.setUserName("updated some name");
+
+      this.sjm.update(model);
+
+      var model2 =
+          this.sjm.findById(
+              TableNameWithSpace.class, new TableNameWithSpaceId(model.getId(), StatusEnum.CLOSED));
+
+      assertEquals("updated some thing", model2.getColumnNameWithSpace());
+      assertEquals("updated other thing", model2.getColumnNameMixedCase());
+      assertEquals("updated some name", model2.getUserName());
+    }
+  }
+
+  @Test
+  void givenEntityWithTableAndColumnsWithSpaces_whenUpdateSpecificProperties_thenSuccess() {
+    if (!"oracle".equals(this.profile)) {
+      var model = new TableNameWithSpace();
+      model.setGroupEnum(StatusEnum.CLOSED);
+      model.setColumnNameWithSpace("some thing");
+      model.setColumnNameMixedCase("other thing");
+      model.setUserName("some name");
+
+      this.sjm.insert(model);
+
+      model.setColumnNameWithSpace("updated some thing");
+      model.setColumnNameMixedCase("updated other thing");
+
+      this.sjm.updateSpecificProperties(model, "columnNameWithSpace", "columnNameMixedCase");
+
+      var model2 =
+          this.sjm.findById(
+              TableNameWithSpace.class, new TableNameWithSpaceId(model.getId(), StatusEnum.CLOSED));
+
+      assertEquals("updated some thing", model2.getColumnNameWithSpace());
+      assertEquals("updated other thing", model2.getColumnNameMixedCase());
+      assertEquals("some name", model2.getUserName());
+    }
   }
 
   @Test

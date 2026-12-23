@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.simplejdbcmapper.exception.AnnotationException;
 import io.github.simplejdbcmapper.model.AnnotationVersionNotInteger;
-import io.github.simplejdbcmapper.model.ColumnAnnotationNameHasWhitespace;
 import io.github.simplejdbcmapper.model.ColumnAnnotationNameIsBlank;
 import io.github.simplejdbcmapper.model.ColumnNameDoesNotExistInTable;
 import io.github.simplejdbcmapper.model.IdAnnotationMissing;
@@ -24,7 +23,6 @@ import io.github.simplejdbcmapper.model.PersonWithPrimitiveId;
 import io.github.simplejdbcmapper.model.PropertyWithConflictingAnnotationsCreatedByAndUpdatedBy;
 import io.github.simplejdbcmapper.model.PropertyWithConflictingAnnotationsCreatedOnAndUpdatedOn;
 import io.github.simplejdbcmapper.model.TableAnnotationMissing;
-import io.github.simplejdbcmapper.model.TableAnnotationNameHasWhitespace;
 import io.github.simplejdbcmapper.model.TableAnnotationNameIsBlank;
 import io.github.simplejdbcmapper.model.TableDoesNotExistsInDb;
 import io.github.simplejdbcmapper.model.TypeCheckPostgres;
@@ -49,7 +47,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(TableAnnotationMissing.class, 1);
+              this.sjm.findById(TableAnnotationMissing.class, 1);
             });
     assertTrue(exception.getMessage().contains("does not have the @Table annotation"));
   }
@@ -59,7 +57,7 @@ class AnnotationTest extends AbstractIntegrationTest {
     Assertions.assertThrows(
         Exception.class,
         () -> {
-          sjm.findById(TableDoesNotExistsInDb.class, 1);
+          this.sjm.findById(TableDoesNotExistsInDb.class, 1);
         });
   }
 
@@ -69,23 +67,9 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(TableAnnotationNameIsBlank.class, 1);
+              this.sjm.findById(TableAnnotationNameIsBlank.class, 1);
             });
     assertTrue(exception.getMessage().contains("@Table annotation: table name must not be blank."));
-  }
-
-  @Test
-  void givenTableAnnotationNameHasWhitespace_whenMapping_thenAnnotationException() {
-    Exception exception =
-        Assertions.assertThrows(
-            AnnotationException.class,
-            () -> {
-              sjm.findById(TableAnnotationNameHasWhitespace.class, 1);
-            });
-    assertTrue(
-        exception
-            .getMessage()
-            .contains("@Table annotation: no support for table names with spaces"));
   }
 
   @Test
@@ -94,24 +78,10 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(ColumnAnnotationNameIsBlank.class, 1);
+              this.sjm.findById(ColumnAnnotationNameIsBlank.class, 1);
             });
     assertTrue(
         exception.getMessage().contains("@Column annotation: column name must not be blank"));
-  }
-
-  @Test
-  void givenColumnAnnotationNameHasWhitespace_whenMapping_thenAnnotationException() {
-    Exception exception =
-        Assertions.assertThrows(
-            AnnotationException.class,
-            () -> {
-              sjm.findById(ColumnAnnotationNameHasWhitespace.class, 1);
-            });
-    assertTrue(
-        exception
-            .getMessage()
-            .contains("@Column annotation: no support for column names with spaces"));
   }
 
   @Test
@@ -120,7 +90,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(IdAnnotationMissing.class, 1);
+              this.sjm.findById(IdAnnotationMissing.class, 1);
             });
     assertTrue(exception.getMessage().contains("@Id annotation not found"));
   }
@@ -130,7 +100,7 @@ class AnnotationTest extends AbstractIntegrationTest {
     Assertions.assertThrows(
         Exception.class,
         () -> {
-          sjm.findById(IdColumnNameDoesNotExistInTable.class, 1);
+          this.sjm.findById(IdColumnNameDoesNotExistInTable.class, 1);
         });
   }
 
@@ -139,7 +109,7 @@ class AnnotationTest extends AbstractIntegrationTest {
     Assertions.assertThrows(
         Exception.class,
         () -> {
-          sjm.findById(ColumnNameDoesNotExistInTable.class, 1);
+          this.sjm.findById(ColumnNameDoesNotExistInTable.class, 1);
         });
   }
 
@@ -149,7 +119,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(MultipleVersionAnnotation.class, 1);
+              this.sjm.findById(MultipleVersionAnnotation.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple @Version annotations"));
   }
@@ -160,7 +130,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(MultipleCreatedOnAnnotation.class, 1);
+              this.sjm.findById(MultipleCreatedOnAnnotation.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple @CreatedOn annotations"));
   }
@@ -171,7 +141,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(MultipleCreatedByAnnotaition.class, 1);
+              this.sjm.findById(MultipleCreatedByAnnotaition.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple @CreatedBy annotations"));
   }
@@ -182,7 +152,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(MultipleUpdatedOnAnnotation.class, 1);
+              this.sjm.findById(MultipleUpdatedOnAnnotation.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple @UpdatedOn annotations"));
   }
@@ -193,7 +163,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(MultipleUpdatedByAnnotation.class, 1);
+              this.sjm.findById(MultipleUpdatedByAnnotation.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple @UpdatedBy annotations"));
   }
@@ -204,7 +174,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(IdPropertyWithConflictingAnnotationsIdAndVersion.class, 1);
+              this.sjm.findById(IdPropertyWithConflictingAnnotationsIdAndVersion.class, 1);
             });
     assertTrue(exception.getMessage().contains("id has multiple annotations that conflict"));
   }
@@ -216,7 +186,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(PropertyWithConflictingAnnotationsCreatedOnAndUpdatedOn.class, 1);
+              this.sjm.findById(PropertyWithConflictingAnnotationsCreatedOnAndUpdatedOn.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple annotations that conflict"));
   }
@@ -228,7 +198,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(PropertyWithConflictingAnnotationsCreatedByAndUpdatedBy.class, 1);
+              this.sjm.findById(PropertyWithConflictingAnnotationsCreatedByAndUpdatedBy.class, 1);
             });
     assertTrue(exception.getMessage().contains("has multiple annotations that conflict"));
   }
@@ -239,7 +209,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.findById(AnnotationVersionNotInteger.class, 1);
+              this.sjm.findById(AnnotationVersionNotInteger.class, 1);
             });
     assertTrue(exception.getMessage().contains("to be Integer"));
   }
@@ -254,7 +224,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.insert(person);
+              this.sjm.insert(person);
             });
 
     assertTrue(
@@ -275,7 +245,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.insert(person);
+              this.sjm.insert(person);
             });
 
     assertTrue(
@@ -295,7 +265,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.insert(person);
+              this.sjm.insert(person);
             });
 
     assertTrue(
@@ -311,7 +281,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.insert(obj);
+              this.sjm.insert(obj);
             });
     assertTrue(exception.getMessage().contains("is of type java.sql.Blob and is not supported"));
   }
@@ -323,7 +293,7 @@ class AnnotationTest extends AbstractIntegrationTest {
         Assertions.assertThrows(
             AnnotationException.class,
             () -> {
-              sjm.insert(obj);
+              this.sjm.insert(obj);
             });
     assertTrue(exception.getMessage().contains("is of type java.sql.Clob and is not supported"));
   }
@@ -331,8 +301,8 @@ class AnnotationTest extends AbstractIntegrationTest {
   @Test
   void
       givenStringPropertySqlTypeOverriddenByLONGVARCHAR_whenMapping_thenMappingSqlTypeSetToLONGVARCHAR() {
-    if (profile.contains("postgres")) {
-      SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(sjm);
+    if (this.profile.contains("postgres")) {
+      SimpleJdbcMapperSupport sjmSupport = TestUtils.getSimpleJdbcMapperSupport(this.sjm);
       TableMapping tm = sjmSupport.getTableMapping(TypeCheckPostgres.class);
       assertEquals(
           Types.LONGVARCHAR, tm.getPropertyMappingByPropertyName("clobData").getColumnSqlType());

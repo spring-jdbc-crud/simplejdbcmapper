@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.simplejdbcmapper.model.FullyQualifiedTableName;
+import io.github.simplejdbcmapper.model.FullyQualifiedTableNameQuoted;
 import io.github.simplejdbcmapper.model.NonDefaultNamingProduct;
 import io.github.simplejdbcmapper.model.Product;
 import java.time.LocalDateTime;
@@ -37,16 +38,21 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
     p.setId(9812);
     p.setProductName("test9812");
     p.setCost(10.25);
-    sjm.insert(p);
+    this.sjm.insert(p);
 
     String sql =
         "SELECT "
-            + sjm.getBeanFriendlySqlColumns(NonDefaultNamingProduct.class)
+            + this.sjm.getBeanFriendlySqlColumns(NonDefaultNamingProduct.class)
             + " FROM product WHERE name = ?";
 
     // Using JdbcClient api for the above sql
     List<NonDefaultNamingProduct> products =
-        sjm.getJdbcClient().sql(sql).param("test9812").query(NonDefaultNamingProduct.class).list();
+        this.sjm
+            .getJdbcClient()
+            .sql(sql)
+            .param("test9812")
+            .query(NonDefaultNamingProduct.class)
+            .list();
 
     assertEquals(1, products.size());
     assertEquals(10.25, products.get(0).getCost());
@@ -54,7 +60,8 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
 
     // Using JdbcTemplate api for the above sql
     List<NonDefaultNamingProduct> products2 =
-        sjm.getJdbcTemplate()
+        this.sjm
+            .getJdbcTemplate()
             .query(
                 sql, BeanPropertyRowMapper.newInstance(NonDefaultNamingProduct.class), "test9812");
 
@@ -70,16 +77,21 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
     p.setId(9900);
     p.setProductName("test9900");
     p.setCost(10.25);
-    sjm.insert(p);
+    this.sjm.insert(p);
 
     String sql =
         "SELECT "
-            + sjm.getBeanFriendlySqlColumns(NonDefaultNamingProduct.class, "t1")
+            + this.sjm.getBeanFriendlySqlColumns(NonDefaultNamingProduct.class, "t1")
             + " FROM product t1 WHERE t1.name = ?";
 
     // Using JdbcClient api for the above sql
     List<NonDefaultNamingProduct> products =
-        sjm.getJdbcClient().sql(sql).param("test9900").query(NonDefaultNamingProduct.class).list();
+        this.sjm
+            .getJdbcClient()
+            .sql(sql)
+            .param("test9900")
+            .query(NonDefaultNamingProduct.class)
+            .list();
 
     assertEquals(1, products.size());
     assertEquals(10.25, products.get(0).getCost());
@@ -87,7 +99,8 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
 
     // Using JdbcTemplate api for the above sql
     List<NonDefaultNamingProduct> products2 =
-        sjm.getJdbcTemplate()
+        this.sjm
+            .getJdbcTemplate()
             .query(
                 sql, BeanPropertyRowMapper.newInstance(NonDefaultNamingProduct.class), "test9900");
 
@@ -101,24 +114,24 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
-          sjm.getBeanFriendlySqlColumns(null);
+          this.sjm.getBeanFriendlySqlColumns(null);
         });
 
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
-          sjm.getBeanFriendlySqlColumns(null, "t1");
+          this.sjm.getBeanFriendlySqlColumns(null, "t1");
         });
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
-          sjm.getBeanFriendlySqlColumns(Product.class, null);
+          this.sjm.getBeanFriendlySqlColumns(Product.class, null);
         });
 
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
-          sjm.getBeanFriendlySqlColumns(Product.class, "   ");
+          this.sjm.getBeanFriendlySqlColumns(Product.class, "   ");
         });
   }
 
@@ -128,19 +141,20 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
     p.setId(5461);
     p.setProductName("test5461");
     p.setCost(10.25);
-    sjm.insert(p);
+    this.sjm.insert(p);
 
     String sql =
         "SELECT "
-            + sjm.getSqlColumns(NonDefaultNamingProduct.class)
+            + this.sjm.getSqlColumns(NonDefaultNamingProduct.class)
             + " FROM product WHERE name = ?";
 
     // Using JdbcClient api for the above sql
     List<NonDefaultNamingProduct> products =
-        sjm.getJdbcClient()
+        this.sjm
+            .getJdbcClient()
             .sql(sql)
             .param("test5461")
-            .query(sjm.entityRowMapper(NonDefaultNamingProduct.class))
+            .query(this.sjm.entityRowMapper(NonDefaultNamingProduct.class))
             .list();
 
     assertEquals(1, products.size());
@@ -149,8 +163,9 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
 
     // Using JdbcTemplate api for the above sql
     List<NonDefaultNamingProduct> products2 =
-        sjm.getJdbcTemplate()
-            .query(sql, sjm.entityRowMapper(NonDefaultNamingProduct.class), "test5461");
+        this.sjm
+            .getJdbcTemplate()
+            .query(sql, this.sjm.entityRowMapper(NonDefaultNamingProduct.class), "test5461");
 
     assertEquals(1, products2.size());
     assertEquals(10.25, products2.get(0).getCost());
@@ -162,24 +177,24 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
-          sjm.getSqlColumns((Class<?>) null);
+          this.sjm.getSqlColumns((Class<?>) null);
         });
 
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
-          sjm.getSqlColumns(null, "t1");
+          this.sjm.getSqlColumns(null, "t1");
         });
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
-          sjm.getSqlColumns(Product.class, null);
+          this.sjm.getSqlColumns(Product.class, null);
         });
 
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> {
-          sjm.getSqlColumns(Product.class, "   ");
+          this.sjm.getSqlColumns(Product.class, "   ");
         });
   }
 
@@ -189,19 +204,20 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
     p.setId(7190);
     p.setProductName("test7190");
     p.setCost(10.25);
-    sjm.insert(p);
+    this.sjm.insert(p);
 
     String sql =
         "SELECT "
-            + sjm.getSqlColumns(NonDefaultNamingProduct.class, "t1")
+            + this.sjm.getSqlColumns(NonDefaultNamingProduct.class, "t1")
             + " FROM product t1 WHERE t1.name = ?";
 
     // Using JdbcClient api for the above sql
     List<NonDefaultNamingProduct> products =
-        sjm.getJdbcClient()
+        this.sjm
+            .getJdbcClient()
             .sql(sql)
             .param("test7190")
-            .query(sjm.entityRowMapper(NonDefaultNamingProduct.class))
+            .query(this.sjm.entityRowMapper(NonDefaultNamingProduct.class))
             .list();
 
     assertEquals(1, products.size());
@@ -210,8 +226,9 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
 
     // Using JdbcTemplate api for the above sql
     List<NonDefaultNamingProduct> products2 =
-        sjm.getJdbcTemplate()
-            .query(sql, sjm.entityRowMapper(NonDefaultNamingProduct.class), "test7190");
+        this.sjm
+            .getJdbcTemplate()
+            .query(sql, this.sjm.entityRowMapper(NonDefaultNamingProduct.class), "test7190");
 
     assertEquals(1, products2.size());
     assertEquals(10.25, products2.get(0).getCost());
@@ -221,7 +238,7 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   @Test
   void
       givenSjmWithRecordAuditedBySupplierConfigured_whenResettingAuditedBySupplier_thenException() {
-    SimpleJdbcMapper m = new SimpleJdbcMapper(dataSource);
+    SimpleJdbcMapper m = new SimpleJdbcMapper(this.dataSource);
     Supplier<String> supplier = () -> "tester";
     m.setRecordAuditedBySupplier(supplier);
     Assertions.assertThrows(
@@ -232,9 +249,45 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   }
 
   @Test
+  void givenSjm_whenIssueingAQueryAndThenSettingRecordAuditedBySupplier_thenException() {
+    SimpleJdbcMapper m = new SimpleJdbcMapper(this.dataSource);
+    m.findById(Product.class, 1);
+    Supplier<String> supplier = () -> "tester";
+    Exception ex =
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> {
+              m.setRecordAuditedBySupplier(supplier);
+            });
+
+    assertTrue(
+        ex.getMessage()
+            .contains(
+                "setRecordAuditedBySupplier() should be invoked during configuration of SimpleJdbcMapper"));
+  }
+
+  @Test
+  void givenSjm_whenIssueingAqueryAndThenSettingRecordAuditedOnSupplier_thenException() {
+    SimpleJdbcMapper m = new SimpleJdbcMapper(this.dataSource);
+    m.findById(Product.class, 1);
+    Supplier<LocalDateTime> supplier = LocalDateTime::now;
+    Exception ex =
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> {
+              m.setRecordAuditedOnSupplier(supplier);
+            });
+
+    assertTrue(
+        ex.getMessage()
+            .contains(
+                "setRecordAuditedOnSupplier() should be invoked during configuration of SimpleJdbcMapper"));
+  }
+
+  @Test
   void
       givenSjmWithRecordAuditedOnSupplierConfigured_whenResettingAuditedOnSupplier_thenException() {
-    SimpleJdbcMapper m = new SimpleJdbcMapper(dataSource);
+    SimpleJdbcMapper m = new SimpleJdbcMapper(this.dataSource);
     Supplier<LocalDateTime> supplier = LocalDateTime::now;
     m.setRecordAuditedOnSupplier(supplier);
     Assertions.assertThrows(
@@ -246,7 +299,7 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
 
   @Test
   void givenSjmWithConversionServiceConfigured_whenResettingConversionService_thenException() {
-    SimpleJdbcMapper m = new SimpleJdbcMapper(dataSource);
+    SimpleJdbcMapper m = new SimpleJdbcMapper(this.dataSource);
     DefaultConversionService dcs = new DefaultConversionService();
     m.setConversionService(dcs);
     Assertions.assertThrows(
@@ -258,16 +311,16 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
 
   @Test
   void givenSjmConfiguredWithSchemaName_whenGetSchemaName_thenSchemaNameAccurate() {
-    if (profile.contains("oracle")) {
-      SimpleJdbcMapper sjm1 = new SimpleJdbcMapper(dataSource, "schema1");
+    if (this.profile.contains("oracle")) {
+      SimpleJdbcMapper sjm1 = new SimpleJdbcMapper(this.dataSource, "schema1");
       assertEquals("schema1", sjm1.getSchemaName());
     }
   }
 
   @Test
   void givenSjmConfiguredWithCatalogName_whenGetCatalogName_thenCatalogNameAccurate() {
-    if (profile.contains("mysql")) {
-      SimpleJdbcMapper sjm1 = new SimpleJdbcMapper(dataSource, null, "schema1");
+    if (this.profile.contains("mysql")) {
+      SimpleJdbcMapper sjm1 = new SimpleJdbcMapper(this.dataSource, null, "schema1");
       assertEquals("schema1", sjm1.getCatalogName());
     }
   }
@@ -276,24 +329,35 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   void
       givenEntityConfiguredWithCatalogSchemaAndTable_whenGetFullyQualifiedTableName_thenFullyQualifiedNameIsAccurate() {
     assertEquals(
-        "CATALOG1.SCHEMA2.company", sjm.getFullyQualifiedTableName(FullyQualifiedTableName.class));
+        "CATALOG1.SCHEMA2.company",
+        this.sjm.getFullyQualifiedTableName(FullyQualifiedTableName.class));
+  }
+
+  @Test
+  void
+      givenEntityConfiguredWithCatalogSchemaAndTable_whenGetFullyQualifiedTableNameQuoted_thenNameIsAccurate() {
+    if (!this.profile.equals("mysql")) {
+      assertEquals(
+          "\"CATALOG1\".\"SCHEMA2\".\"company\"",
+          this.sjm.getFullyQualifiedTableName(FullyQualifiedTableNameQuoted.class));
+    }
   }
 
   @Test
   void givenSjm_whenGetConversionService_thenAlwaysReturnsTheConversionService() {
-    SimpleJdbcMapper sjm1 = new SimpleJdbcMapper(dataSource);
+    SimpleJdbcMapper sjm1 = new SimpleJdbcMapper(this.dataSource);
     assertNotNull(sjm1.getConversionService());
   }
 
   @Test
   void givenSjm_whenGetNameParameterJdbcTEmplate_thenAlwayReturnTheNamedParameterJdbcTemplate() {
-    assertNotNull(sjm.getNamedParameterJdbcTemplate());
+    assertNotNull(this.sjm.getNamedParameterJdbcTemplate());
   }
 
   @Test
   void
       givenSjm_whenGetPropertyToColumnMappingsIsInvokedWithAnEntity_thenReturnsAMapWithPropertyAndDbColumnNames() {
-    Map<String, String> map = sjm.getPropertyToColumnMappings(Product.class);
+    Map<String, String> map = this.sjm.getPropertyToColumnMappings(Product.class);
     assertEquals(10, map.size());
     assertTrue(map.containsKey("cost"));
   }
@@ -302,11 +366,11 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
   // other tests due to test ordering. Address later
   // @Test
   void givenSimpleJdbcMapper_whenSjmIsClosed_thenAllSjmReferencesAreSetToNull() {
-    sjm.close();
-    assertNull(TestUtils.getSimpleJdbcMapperSupport(sjm));
-    assertNull(TestUtils.getFindOperation(sjm));
-    assertNull(TestUtils.getInsertOperation(sjm));
-    assertNull(TestUtils.getUpdateOperation(sjm));
-    assertNull(TestUtils.getDeleteOperation(sjm));
+    this.sjm.close();
+    assertNull(TestUtils.getSimpleJdbcMapperSupport(this.sjm));
+    assertNull(TestUtils.getFindOperation(this.sjm));
+    assertNull(TestUtils.getInsertOperation(this.sjm));
+    assertNull(TestUtils.getUpdateOperation(this.sjm));
+    assertNull(TestUtils.getDeleteOperation(this.sjm));
   }
 }

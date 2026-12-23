@@ -216,3 +216,25 @@ CREATE TABLE schema1.tax_profile (
     CONSTRAINT tax_profile_pk PRIMARY KEY (company_id, employee_id)
 );
 
+
+CREATE TABLE schema1."tableName with space" (
+    "id with space" serial NOT NULL,
+	group_enum varchar(100) NOT NULL,
+	"columnName with space" varchar(100),
+	"columnNameMixedCase" varchar(100),
+	user_name varchar(100),
+	CONSTRAINT table_name_with_space_pk PRIMARY KEY ("id with space", group_enum)
+);
+
+CREATE TABLE schema1.related_to_tablenamewithspace (
+    id serial NOT NULL,
+    tablenamewithspace_id integer NOT NULL,
+	group_enum varchar(100) NOT NULL,
+	description varchar(100),
+	CONSTRAINT related_to_tablenamewithspace_pk PRIMARY KEY (id)
+);
+
+
+
+
+

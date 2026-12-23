@@ -35,11 +35,12 @@ class TableMapping {
   private final String schemaName;
   private final String catalogName;
   private final IdDetail idDetail;
-  private String versionPropertyName = null;
-  private String createdOnPropertyName = null;
-  private String createdByPropertyName = null;
-  private String updatedOnPropertyName = null;
-  private String updatedByPropertyName = null;
+  private final QuotedIdentifier quotedIdentifier;
+  private String versionPropertyName;
+  private String createdOnPropertyName;
+  private String createdByPropertyName;
+  private String updatedOnPropertyName;
+  private String updatedByPropertyName;
   private boolean autoAssignProperties = false;
   // key: column name, value: property mapping
   private final Map<String, PropertyMapping> columnNameMap;
@@ -55,6 +56,7 @@ class TableMapping {
       String schemaName,
       String catalogName,
       IdDetail idDetail,
+      QuotedIdentifier quotedIdentifier,
       List<PropertyMapping> propertyMappings) {
     Assert.notNull(mappedObjType, "mappedObjType must not be null");
     Assert.notNull(tableName, "tableName must not be null");
@@ -67,6 +69,7 @@ class TableMapping {
     this.schemaName = StringUtils.hasText(schemaName) ? schemaName : null;
     this.catalogName = StringUtils.hasText(catalogName) ? catalogName : null;
     this.idDetail = idDetail;
+    this.quotedIdentifier = quotedIdentifier;
 
     this.columnNameMap = new HashMap<>();
     this.propertyNameMap = new HashMap<>();
@@ -133,23 +136,24 @@ class TableMapping {
     return this.propertyMappingArray;
   }
 
-  public PropertyMapping getPropertyMappingByColumnName(String columnName) {
-    return this.columnNameMap.get(columnName);
-  }
-
   public PropertyMapping getPropertyMappingByPropertyName(String propertyName) {
     return this.propertyNameMap.get(propertyName);
   }
 
+  public QuotedIdentifier getQuotedIdentifier() {
+    return this.quotedIdentifier;
+  }
+
   public String fullyQualifiedTableName() {
-    String prefix = "";
+    String fqTableName = "";
     if (StringUtils.hasText(this.catalogName)) {
-      prefix = prefix + this.catalogName + ".";
+      fqTableName += getQuotedName(this.catalogName) + ".";
     }
     if (StringUtils.hasText(this.schemaName)) {
-      prefix = prefix + this.schemaName + ".";
+      fqTableName += getQuotedName(this.schemaName) + ".";
     }
-    return prefix + this.tableName;
+    fqTableName += getQuotedName(this.tableName);
+    return fqTableName;
   }
 
   public PropertyMapping getVersionPropertyMapping() {
@@ -189,5 +193,17 @@ class TableMapping {
   @SuppressWarnings("rawtypes")
   public Constructor getMappedObjConstructor() {
     return this.mappedObjConstructor;
+  }
+
+  private String getQuotedName(String name) {
+    String str = "";
+    if (StringUtils.hasText(name)) {
+      if (this.quotedIdentifier.quoted()) {
+        str += this.quotedIdentifier.quoteString() + name + this.quotedIdentifier.quoteString();
+      } else {
+        str += name;
+      }
+    }
+    return str;
   }
 }

@@ -33,7 +33,7 @@ class JoinPropertiesTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenJoinProperties_whenAddWithDuplicateLeftOperand_thenException() {
+  void givenJoinProperties_whenAddWithDuplicateLeftProperty_thenException() {
 
     Exception exception =
         Assertions.assertThrows(
@@ -45,7 +45,7 @@ class JoinPropertiesTest extends AbstractIntegrationTest {
   }
 
   @Test
-  void givenJoinProperties_whenAddWithDuplicateRightOperand_thenException() {
+  void givenJoinProperties_whenAddWithDuplicateRightProperty_thenException() {
 
     Exception exception =
         Assertions.assertThrows(

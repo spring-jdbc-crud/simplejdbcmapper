@@ -19,6 +19,7 @@ import io.github.simplejdbcmapper.model.PostMultigeneratedids;
 import io.github.simplejdbcmapper.model.Product;
 import io.github.simplejdbcmapper.model.ProductMismatchTypeWithDb;
 import io.github.simplejdbcmapper.model.StatusEnum;
+import io.github.simplejdbcmapper.model.TableNameWithSpace;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -27,12 +28,16 @@ import java.util.Set;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
 class FindTest extends AbstractIntegrationTest {
 
   @Autowired private SimpleJdbcMapper sjm;
+
+  @Value("${spring.profiles.active}")
+  private String profile;
 
   record PartId(String partNum, String partSuffix) {}
 
@@ -43,6 +48,29 @@ class FindTest extends AbstractIntegrationTest {
   record PartIdTypeMismatch(String partNum, Integer partSuffix) {}
 
   record PostMultigeneratedidsNameListMismatch(Long id, Integer userId) {}
+
+  record TableNameWithSpaceId(Long id, StatusEnum groupEnum) {}
+
+  @Test
+  void givenEntityWithTableAndColumnsWithSpaces_whenFindById_thenSuccess() {
+    if (!"oracle".equals(this.profile)) {
+      var model = new TableNameWithSpace();
+      model.setGroupEnum(StatusEnum.CLOSED);
+      model.setColumnNameWithSpace("some thing");
+      model.setColumnNameMixedCase("other thing");
+      model.setUserName("some name");
+
+      this.sjm.insert(model);
+
+      var model2 =
+          this.sjm.findById(
+              TableNameWithSpace.class, new TableNameWithSpaceId(model.getId(), StatusEnum.CLOSED));
+
+      assertEquals("some thing", model2.getColumnNameWithSpace());
+      assertEquals("other thing", model2.getColumnNameMixedCase());
+      assertEquals("some name", model2.getUserName());
+    }
+  }
 
   @Test
   void givenEntityWithCompositeIdWithEnum_whenFindById_thenSuccess() {

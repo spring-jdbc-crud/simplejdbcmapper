@@ -120,16 +120,16 @@ abstract class AbstractCrud {
     return mapParameter;
   }
 
-  String whereClauseForId(IdDetail idDetail) {
+  String whereClauseForId(IdDetail idDetail, QuotedIdentifier quotedIdentifier) {
     int idCnt = 0;
     StringBuilder whereClause = new StringBuilder();
-    for (String idPropertyName : idDetail.getPropertyNames()) {
+    for (PropertyMapping idPropMapping : idDetail.getPropertyMappings()) {
       if (idCnt > 0) {
         whereClause.append(" AND ");
       }
-      whereClause.append(idDetail.getColumnNameByPropertyName(idPropertyName));
+      whereClause.append(idPropMapping.getQuotedColumnName(quotedIdentifier));
       whereClause.append(" = :");
-      whereClause.append(idPropertyName);
+      whereClause.append(idPropMapping.getPropertyName());
       idCnt++;
     }
     return whereClause.toString();

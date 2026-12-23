@@ -41,7 +41,7 @@ public class NonDefaultNamingProduct {
   private Integer optiLock;
 
   public Integer getId() {
-    return id;
+    return this.id;
   }
 
   public void setId(Integer id) {
@@ -49,7 +49,7 @@ public class NonDefaultNamingProduct {
   }
 
   public String getProductName() {
-    return productName;
+    return this.productName;
   }
 
   public void setProductName(String productName) {
@@ -57,7 +57,7 @@ public class NonDefaultNamingProduct {
   }
 
   public Double getCost() {
-    return cost;
+    return this.cost;
   }
 
   public void setCost(Double cost) {
@@ -65,7 +65,7 @@ public class NonDefaultNamingProduct {
   }
 
   public LocalDateTime getCreatedAt() {
-    return createdAt;
+    return this.createdAt;
   }
 
   public void setCreatedAt(LocalDateTime createdAt) {
@@ -73,7 +73,7 @@ public class NonDefaultNamingProduct {
   }
 
   public String getWhoCreated() {
-    return whoCreated;
+    return this.whoCreated;
   }
 
   public void setWhoCreated(String whoCreated) {
@@ -81,7 +81,7 @@ public class NonDefaultNamingProduct {
   }
 
   public LocalDateTime getUpdatedAt() {
-    return updatedAt;
+    return this.updatedAt;
   }
 
   public void setUpdatedAt(LocalDateTime updatedAt) {
@@ -89,7 +89,7 @@ public class NonDefaultNamingProduct {
   }
 
   public String getWhoUpdated() {
-    return whoUpdated;
+    return this.whoUpdated;
   }
 
   public void setWhoUpdated(String whoUpdated) {
@@ -97,7 +97,7 @@ public class NonDefaultNamingProduct {
   }
 
   public Integer getOptiLock() {
-    return optiLock;
+    return this.optiLock;
   }
 
   public void setOptiLock(Integer optiLock) {

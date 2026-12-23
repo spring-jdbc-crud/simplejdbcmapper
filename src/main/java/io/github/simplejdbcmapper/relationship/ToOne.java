@@ -92,7 +92,7 @@ class ToOne extends AbstractRelationship {
 
   private <U> Map<Object, U> mapRelatedObjByFk(List<U> relatedObjList)
       throws IllegalAccessException, InvocationTargetException {
-    // using rightOperand of JoinProperties
+    // using right properties of JoinProperties
     JoinKey relatedObjJoinKey =
         getJoinKey(this.relatedType, this.joinProperties.getValues().values());
     Map<Object, U> relatedObjByFk = new HashMap<>();

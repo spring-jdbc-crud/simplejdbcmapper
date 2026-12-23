@@ -40,9 +40,9 @@ class SqlColumnsProvider {
     String columnsSql = this.sqlColumnsCache.get(entityType);
     if (columnsSql == null) {
       TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);
-      StringJoiner sj = new StringJoiner(", ", " ", " ");
+      StringJoiner sj = new StringJoiner(", ");
       for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {
-        sj.add(propMapping.getColumnName());
+        sj.add(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));
       }
       columnsSql = sj.toString();
       this.sqlColumnsCache.put(entityType, columnsSql);
@@ -60,7 +60,7 @@ class SqlColumnsProvider {
       TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);
       StringJoiner sj = new StringJoiner(", ");
       for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {
-        sj.add(tablePrefix + propMapping.getColumnName());
+        sj.add(tablePrefix + propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));
       }
       columnsSql = sj.toString();
       this.sqlColumnsAliasCache.put(cacheKey, columnsSql);

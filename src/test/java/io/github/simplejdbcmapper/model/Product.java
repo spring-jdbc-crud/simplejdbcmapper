@@ -30,7 +30,7 @@ public class Product {
   @Column private String lastMappedCol;
 
   public Integer getId() {
-    return id;
+    return this.id;
   }
 
   public void setId(Integer id) {
@@ -38,7 +38,7 @@ public class Product {
   }
 
   public String getName() {
-    return name;
+    return this.name;
   }
 
   public void setName(String name) {
@@ -46,7 +46,7 @@ public class Product {
   }
 
   public Double getCost() {
-    return cost;
+    return this.cost;
   }
 
   public void setCost(Double cost) {
@@ -54,7 +54,7 @@ public class Product {
   }
 
   public LocalDateTime getCreatedOn() {
-    return createdOn;
+    return this.createdOn;
   }
 
   public void setCreatedOn(LocalDateTime createdOn) {
@@ -62,7 +62,7 @@ public class Product {
   }
 
   public String getCreatedBy() {
-    return createdBy;
+    return this.createdBy;
   }
 
   public void setCreatedBy(String createdBy) {
@@ -70,7 +70,7 @@ public class Product {
   }
 
   public LocalDateTime getUpdatedOn() {
-    return updatedOn;
+    return this.updatedOn;
   }
 
   public void setUpdatedOn(LocalDateTime updatedOn) {
@@ -78,7 +78,7 @@ public class Product {
   }
 
   public String getUpdatedBy() {
-    return updatedBy;
+    return this.updatedBy;
   }
 
   public void setUpdatedBy(String updatedBy) {
@@ -86,7 +86,7 @@ public class Product {
   }
 
   public Integer getVersion() {
-    return version;
+    return this.version;
   }
 
   public void setVersion(Integer version) {
@@ -94,7 +94,7 @@ public class Product {
   }
 
   public String getDescription() {
-    return description;
+    return this.description;
   }
 
   public void setDescription(String description) {
@@ -102,7 +102,7 @@ public class Product {
   }
 
   public String getLastMappedCol() {
-    return lastMappedCol;
+    return this.lastMappedCol;
   }
 
   public void setLastMappedCol(String lastMappedCol) {

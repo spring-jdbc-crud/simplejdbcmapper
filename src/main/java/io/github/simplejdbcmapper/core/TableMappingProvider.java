@@ -39,10 +39,13 @@ class TableMappingProvider {
   private final String catalogName;
   private final SimpleCache<Class<?>, TableMapping> tableMappingCache = new SimpleCache<>();
   private final AnnotationProcessor ap;
+  private final QuotedIdentifier quotedIdentifier;
 
-  public TableMappingProvider(String schemaName, String catalogName) {
+  public TableMappingProvider(
+      String schemaName, String catalogName, QuotedIdentifier quotedIdentifier) {
     this.schemaName = schemaName;
     this.catalogName = catalogName;
+    this.quotedIdentifier = quotedIdentifier;
     this.ap = new AnnotationProcessor();
   }
 
@@ -57,12 +60,28 @@ class TableMappingProvider {
       List<Field> fields = getAllFields(entityType);
       List<PropertyMapping> propertyMappings = getPropertyMappings(entityType, fields);
       IdDetail idPropertyInfo = new IdDetail(propertyMappings);
+
+      QuotedIdentifier qIdentifier = this.quotedIdentifier;
+      if (tableAnnotation.quoted()) {
+        qIdentifier = qIdentifier.withQuotedTrue();
+      }
       tableMapping =
           new TableMapping(
-              entityType, tableName, schema, catalog, idPropertyInfo, propertyMappings);
+              entityType,
+              tableName,
+              schema,
+              catalog,
+              idPropertyInfo,
+              qIdentifier,
+              propertyMappings);
+
       this.tableMappingCache.put(entityType, tableMapping);
     }
     return tableMapping;
+  }
+
+  boolean hasCacheEntries() {
+    return this.tableMappingCache.size() > 0;
   }
 
   private List<PropertyMapping> getPropertyMappings(Class<?> entityType, List<Field> fields) {

@@ -13,11 +13,16 @@
  */
 package io.github.simplejdbcmapper.core;
 
+import io.github.simplejdbcmapper.exception.MapperException;
 import io.github.simplejdbcmapper.query.QueryFluent;
 import io.github.simplejdbcmapper.query.Select;
 import io.github.simplejdbcmapper.relationship.RelationshipMapper;
+import java.sql.DatabaseMetaData;
+import java.sql.SQLException;
 import java.util.function.Supplier;
 import javax.sql.DataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.support.DefaultConversionService;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -32,6 +37,7 @@ import org.springframework.util.Assert;
  * @author Antony Joseph
  */
 class SimpleJdbcMapperSupport {
+  private static final Logger logger = LoggerFactory.getLogger(SimpleJdbcMapperSupport.class);
   private final DataSource dataSource;
   private final String schemaName;
   private final String catalogName;
@@ -39,6 +45,8 @@ class SimpleJdbcMapperSupport {
   private final NamedParameterJdbcTemplate npJdbcTemplate;
   private final TableMappingProvider tableMappingProvider;
   private final SqlColumnsProvider sqlColumnsProvider;
+  private final QuotedIdentifier quotedIdentifier;
+
   private JdbcClient jdbcClient;
   // Using Spring's DefaultConversionService as conversionService for
   // SimpleJdbcMapper
@@ -62,7 +70,10 @@ class SimpleJdbcMapperSupport {
     this.npJdbcTemplate = new NamedParameterJdbcTemplate(dataSource);
     this.jdbcTemplate = this.npJdbcTemplate.getJdbcTemplate();
     this.jdbcClient = JdbcClient.create(this.npJdbcTemplate, this.conversionService);
-    this.tableMappingProvider = new TableMappingProvider(schemaName, catalogName);
+
+    this.quotedIdentifier = getQuotedIdentifierFromDbMetaData();
+    this.tableMappingProvider =
+        new TableMappingProvider(schemaName, catalogName, this.quotedIdentifier);
     this.sqlColumnsProvider = new SqlColumnsProvider(this.tableMappingProvider);
   }
 
@@ -83,6 +94,10 @@ class SimpleJdbcMapperSupport {
   }
 
   public <T> void setRecordAuditedBySupplier(Supplier<T> supplier) {
+    if (this.tableMappingProvider.hasCacheEntries()) {
+      throw new IllegalStateException(
+          "setRecordAuditedBySupplier() should be invoked during configuration of SimpleJdbcMapper");
+    }
     if (this.recordAuditedBySupplier == null) {
       this.recordAuditedBySupplier = supplier;
     } else {
@@ -92,6 +107,10 @@ class SimpleJdbcMapperSupport {
   }
 
   public <T> void setRecordAuditedOnSupplier(Supplier<T> supplier) {
+    if (this.tableMappingProvider.hasCacheEntries()) {
+      throw new IllegalStateException(
+          "setRecordAuditedOnSupplier() should be invoked during configuration of SimpleJdbcMapper");
+    }
     if (this.recordAuditedOnSupplier == null) {
       this.recordAuditedOnSupplier = supplier;
     } else {
@@ -163,6 +182,23 @@ class SimpleJdbcMapperSupport {
   @SuppressWarnings("rawtypes")
   Supplier getRecordAuditedOnSupplier() {
     return this.recordAuditedOnSupplier;
+  }
+
+  private QuotedIdentifier getQuotedIdentifierFromDbMetaData() {
+    try {
+      DatabaseMetaData databaseMetaData = InternalUtils.getDatabaseMetaData(this.dataSource);
+      QuotedIdentifier qIdentifier =
+          new QuotedIdentifier(
+              databaseMetaData.getIdentifierQuoteString(),
+              databaseMetaData.storesUpperCaseIdentifiers(),
+              false);
+      if (logger.isDebugEnabled()) {
+        logger.debug("Initial quotedIdentier: %s".formatted(qIdentifier));
+      }
+      return qIdentifier;
+    } catch (SQLException e) {
+      throw new MapperException("Failed to get quoted indentifier information", e);
+    }
   }
 
   /**

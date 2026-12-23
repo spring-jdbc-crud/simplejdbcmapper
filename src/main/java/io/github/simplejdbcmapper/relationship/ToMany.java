@@ -96,7 +96,7 @@ class ToMany extends AbstractRelationship {
 
   private <U> Map<Object, List<U>> mapRelatedObjsToFk(List<U> relatedObjList)
       throws IllegalAccessException, InvocationTargetException {
-    // using rightOperand of JoinProperties
+    // using right properties of JoinProperties
     JoinKey relatedFkJoinKey =
         getJoinKey(this.relatedType, this.joinProperties.getValues().values());
     // relatedObjFk - List of relatedObj

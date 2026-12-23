@@ -65,7 +65,8 @@ class DeleteOperation extends AbstractCrud {
     validateIdMap(entityType, idMap, idDetail);
     String sql = this.deleteSqlCache.get(entityType);
     if (sql == null) {
-      String whereClause = whereClauseForId(tableMapping.getIdDetail());
+      String whereClause =
+          whereClauseForId(tableMapping.getIdDetail(), tableMapping.getQuotedIdentifier());
       sql =
           "DELETE FROM %s WHERE %s".formatted(tableMapping.fullyQualifiedTableName(), whereClause);
       this.deleteSqlCache.put(entityType, sql);

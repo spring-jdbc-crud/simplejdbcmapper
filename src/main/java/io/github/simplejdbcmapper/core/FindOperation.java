@@ -64,7 +64,7 @@ class FindOperation extends AbstractCrud {
     validateIdMap(entityType, idMap, idDetail);
     String sql = this.findByIdSqlCache.get(entityType);
     if (sql == null) {
-      String whereClause = whereClauseForId(idDetail);
+      String whereClause = whereClauseForId(idDetail, tableMapping.getQuotedIdentifier());
       sql =
           "SELECT %s FROM %s WHERE %s"
               .formatted(

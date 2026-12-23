@@ -13,9 +13,16 @@
  */
 package io.github.simplejdbcmapper.core;
 
+import io.github.simplejdbcmapper.exception.MapperException;
+import java.sql.DatabaseMetaData;
+import java.sql.SQLException;
 import java.sql.Types;
 import java.util.Locale;
+import javax.sql.DataSource;
 import org.springframework.jdbc.core.StatementCreatorUtils;
+import org.springframework.jdbc.support.DatabaseMetaDataCallback;
+import org.springframework.jdbc.support.JdbcUtils;
+import org.springframework.jdbc.support.MetaDataAccessException;
 import org.springframework.util.StringUtils;
 
 /**
@@ -24,6 +31,7 @@ import org.springframework.util.StringUtils;
  * @author Antony Joseph
  */
 class InternalUtils {
+
   public static Integer javaTypeToSqlParameterType(Class<?> type) {
     if (type.isEnum()) {
       return Types.VARCHAR;
@@ -64,6 +72,13 @@ class InternalUtils {
     return str.toLowerCase(Locale.US);
   }
 
+  public static String toUpperCase(String str) {
+    if (!StringUtils.hasLength(str)) {
+      return "";
+    }
+    return str.toUpperCase(Locale.US);
+  }
+
   public static boolean isAlphanumericPlusUnderscore(String str) {
     return str != null && str.matches("^\\w*$");
   }
@@ -80,6 +95,22 @@ class InternalUtils {
     } else {
       throw new IllegalArgumentException(
           "tableAlias should be alphanumberic and can include underscore.");
+    }
+  }
+
+  static DatabaseMetaData getDatabaseMetaData(DataSource dataSource) {
+    try {
+      return JdbcUtils.extractDatabaseMetaData(
+          dataSource,
+          new DatabaseMetaDataCallback<DatabaseMetaData>() {
+            @Override
+            public DatabaseMetaData processMetaData(DatabaseMetaData databaseMetaData)
+                throws SQLException, MetaDataAccessException {
+              return databaseMetaData;
+            }
+          });
+    } catch (Exception e) {
+      throw new MapperException(e);
     }
   }
 

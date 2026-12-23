@@ -37,7 +37,6 @@ class ToManyThrough extends AbstractRelationship {
   private String fkPropertyToMainObjId;
   private String fkPropertyToRelatedObjId;
   private String mainObjPropertyToPopulate;
-
   private boolean joinPropertiesConfigured = false;
 
   ToManyThrough(Class<?> mainType, Class<?> relatedType) {
@@ -216,9 +215,9 @@ class ToManyThrough extends AbstractRelationship {
     if (CollectionUtils.isEmpty(throughList)) {
       return new HashMap<>();
     }
-    // using rightOperand of JoinProperties
+    // using right properties of JoinProperties
     JoinKey mainIdJoinKey = getJoinKey(throughType, mainIdToThroughFkJp.getValues().values());
-    // using rightOperand of JoinProperties
+    // using right properties of JoinProperties
     JoinKey relatedIdJoinKey = getJoinKey(throughType, relatedIdToThroughFkJp.getValues().values());
     Map<Object, List> mainIdToManyRelatedId = new HashMap<>();
     try {

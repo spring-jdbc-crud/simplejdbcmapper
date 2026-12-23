@@ -246,7 +246,7 @@ class UpdateOperation extends AbstractCrud {
       } else {
         first = false;
       }
-      sql.append(propMapping.getColumnName());
+      sql.append(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));
       sql.append(" = :");
 
       if (propMapping.isVersionAnnotation()) {
@@ -259,7 +259,8 @@ class UpdateOperation extends AbstractCrud {
       }
     }
     sql.append(" WHERE ");
-    String whereClause = whereClauseForId(tableMapping.getIdDetail());
+    String whereClause =
+        whereClauseForId(tableMapping.getIdDetail(), tableMapping.getQuotedIdentifier());
     sql.append(whereClause);
     params.addAll(tableMapping.getIdDetail().getPropertyNames());
 

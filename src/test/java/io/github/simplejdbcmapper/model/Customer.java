@@ -21,7 +21,7 @@ public class Customer {
   private Integer version;
 
   public Integer getId() {
-    return id;
+    return this.id;
   }
 
   public void setId(Integer id) {
@@ -29,7 +29,7 @@ public class Customer {
   }
 
   public String getFirstName() {
-    return firstName;
+    return this.firstName;
   }
 
   public void setFirstName(String firstName) {
@@ -37,7 +37,7 @@ public class Customer {
   }
 
   public String getLastName() {
-    return lastName;
+    return this.lastName;
   }
 
   public void setLastName(String lastName) {
@@ -45,7 +45,7 @@ public class Customer {
   }
 
   public LocalDateTime getCreatedOn() {
-    return createdOn;
+    return this.createdOn;
   }
 
   public void setCreatedOn(LocalDateTime createdOn) {
@@ -53,7 +53,7 @@ public class Customer {
   }
 
   public String getCreatedBy() {
-    return createdBy;
+    return this.createdBy;
   }
 
   public void setCreatedBy(String createdBy) {
@@ -61,7 +61,7 @@ public class Customer {
   }
 
   public LocalDateTime getUpdatedOn() {
-    return updatedOn;
+    return this.updatedOn;
   }
 
   public void setUpdatedOn(LocalDateTime updatedOn) {
@@ -69,7 +69,7 @@ public class Customer {
   }
 
   public String getUpdatedBy() {
-    return updatedBy;
+    return this.updatedBy;
   }
 
   public void setUpdatedBy(String updatedBy) {
@@ -77,7 +77,7 @@ public class Customer {
   }
 
   public Integer getVersion() {
-    return version;
+    return this.version;
   }
 
   public void setVersion(Integer version) {

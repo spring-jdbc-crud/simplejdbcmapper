@@ -9,9 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.simplejdbcmapper.model.JsonbData;
 import io.github.simplejdbcmapper.model.ModelWithIdOffsetDateTime;
 import io.github.simplejdbcmapper.model.Product;
+import io.github.simplejdbcmapper.model.RelatedToTablenamewithspace;
 import io.github.simplejdbcmapper.model.StatusEnum;
+import io.github.simplejdbcmapper.model.TableNameWithSpace;
 import io.github.simplejdbcmapper.model.TypeCheckPostgres;
 import io.github.simplejdbcmapper.model.UuidTable;
+import io.github.simplejdbcmapper.relationship.JoinProperties;
+import io.github.simplejdbcmapper.relationship.Relationship;
+import io.github.simplejdbcmapper.relationship.RelationshipMapper;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
@@ -47,9 +52,79 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
   @BeforeEach
   void beforeMethod() {
     // tests will only run if postgres
-    if (!profile.contains("postgres")) {
+    if (!this.profile.contains("postgres")) {
       Assumptions.assumeTrue(false);
     }
+  }
+
+  @Test
+  void givenEntitiesWithOneQuotedAndAnotherNOTquoted_whenOneToMany_thenSuccess() {
+    var model = new TableNameWithSpace();
+    model.setGroupEnum(StatusEnum.CLOSED);
+    model.setColumnNameWithSpace("1 ColumnNameWithSpace");
+    model.setColumnNameMixedCase("1 ColumnNameMixedCase");
+    model.setUserName("1 UserName");
+    this.sjm.insert(model);
+
+    var r1 = new RelatedToTablenamewithspace();
+    r1.setTablenamewithspaceId(model.getId());
+    r1.setGroupEnum(StatusEnum.CLOSED);
+    r1.setDescription("1 description");
+    this.sjm.insert(r1);
+
+    var model2 = new TableNameWithSpace();
+    model2.setGroupEnum(StatusEnum.OPEN);
+    model2.setColumnNameWithSpace("2 ColumnNameWithSpace");
+    model2.setColumnNameMixedCase("2 ColumnNameMixedCase");
+    model2.setUserName("2 UserName");
+    this.sjm.insert(model2);
+
+    var r2 = new RelatedToTablenamewithspace();
+    r2.setTablenamewithspaceId(model2.getId());
+    r2.setGroupEnum(StatusEnum.OPEN);
+    r2.setDescription("2 description");
+    this.sjm.insert(r2);
+
+    var r3 = new RelatedToTablenamewithspace();
+    r3.setTablenamewithspaceId(model2.getId());
+    r3.setGroupEnum(StatusEnum.OPEN);
+    r3.setDescription("3 description");
+    this.sjm.insert(r3);
+
+    MultiEntity multiEntity =
+        new MultiEntity(TableNameWithSpace.class, "t1")
+            .add(RelatedToTablenamewithspace.class, "t2");
+    String sql =
+        """
+          SELECT %s
+          FROM "tableName with space" t1
+          JOIN related_to_tablenamewithspace t2
+              ON t1."id with space" = t2.tablenamewithspace_id
+              AND t1.group_enum = t2.group_enum
+          ORDER BY t1."id with space", t1.group_enum
+        """
+            .formatted(this.sjm.getSqlColumns(multiEntity));
+
+    Relationship oneToMany =
+        Relationship.type(TableNameWithSpace.class)
+            .toMany(RelatedToTablenamewithspace.class)
+            .joinOn(new JoinProperties("id", "tablenamewithspaceId").add("groupEnum", "groupEnum"))
+            .populate("relations");
+
+    RelationshipMapper rm =
+        this.sjm.getJdbcTemplate().query(sql, this.sjm.resultSetExtractor(multiEntity));
+
+    List<TableNameWithSpace> list = rm.assemble(oneToMany).getList(TableNameWithSpace.class);
+
+    assertEquals(1, list.get(0).getRelations().size());
+    assertEquals(2, list.get(1).getRelations().size());
+
+    assertEquals("1 ColumnNameWithSpace", list.get(0).getColumnNameWithSpace());
+    assertEquals("2 ColumnNameMixedCase", list.get(1).getColumnNameMixedCase());
+
+    assertEquals("1 description", list.get(0).getRelations().get(0).getDescription());
+
+    assertEquals("3 description", list.get(1).getRelations().get(1).getDescription());
   }
 
   @Test
@@ -57,74 +132,74 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
     UuidTable model = new UuidTable();
     model.setData("bbb");
 
-    sjm.insert(model);
+    this.sjm.insert(model);
 
     assertNotNull(model.getId());
 
-    UuidTable obj = sjm.findById(UuidTable.class, model.getId());
+    UuidTable obj = this.sjm.findById(UuidTable.class, model.getId());
     assertNotNull(obj);
 
     obj.setData("updated");
-    sjm.update(obj);
+    this.sjm.update(obj);
 
-    UuidTable obj2 = sjm.findById(UuidTable.class, model.getId());
+    UuidTable obj2 = this.sjm.findById(UuidTable.class, model.getId());
     assertEquals("updated", obj2.getData());
 
-    Integer cnt = sjm.deleteById(UuidTable.class, model.getId());
+    Integer cnt = this.sjm.deleteById(UuidTable.class, model.getId());
     assertEquals(1, cnt);
   }
 
   @Test
   void givenEntityWithPropertyConverter_whenInsert_thenSuccess() {
-    Product product = sjm.findById(Product.class, 1);
+    Product product = this.sjm.findById(Product.class, 1);
     JsonbData jd1 = new JsonbData();
     jd1.setProduct(product);
-    sjm.insert(jd1);
+    this.sjm.insert(jd1);
     assertNotNull(jd1.getId());
-    JsonbData jd2 = sjm.findById(JsonbData.class, jd1.getId());
+    JsonbData jd2 = this.sjm.findById(JsonbData.class, jd1.getId());
     assertEquals(jd1.getProduct().getName(), jd2.getProduct().getName());
   }
 
   @Test
   void givenEntityWithPropertyConverter_whenInsertWithNullForConvertedProperty_thenSuccess() {
     JsonbData jd1 = new JsonbData();
-    sjm.insert(jd1);
+    this.sjm.insert(jd1);
     assertNotNull(jd1.getId());
-    JsonbData jd2 = sjm.findById(JsonbData.class, jd1.getId());
+    JsonbData jd2 = this.sjm.findById(JsonbData.class, jd1.getId());
     assertNull(jd2.getProduct());
   }
 
   @Test
   void givenEntityWithPropertyConverter_whenUpdate_thenSuccess() {
-    Product product = sjm.findById(Product.class, 1);
+    Product product = this.sjm.findById(Product.class, 1);
     JsonbData jd1 = new JsonbData();
     jd1.setProduct(product);
-    sjm.insert(jd1);
-    JsonbData jd2 = sjm.findById(JsonbData.class, jd1.getId());
+    this.sjm.insert(jd1);
+    JsonbData jd2 = this.sjm.findById(JsonbData.class, jd1.getId());
 
     product.setName("xyz");
     jd2.setProduct(product);
 
-    sjm.update(jd2);
-    JsonbData jd3 = sjm.findById(JsonbData.class, jd2.getId());
+    this.sjm.update(jd2);
+    JsonbData jd3 = this.sjm.findById(JsonbData.class, jd2.getId());
 
     assertEquals("xyz", jd3.getProduct().getName());
   }
 
   @Test
   void givenEntityWithPropertyConverter_whenUpdateWithNullForConvertedProperty_thenSuccess() {
-    Product product = sjm.findById(Product.class, 1);
+    Product product = this.sjm.findById(Product.class, 1);
     JsonbData jd1 = new JsonbData();
     jd1.setProduct(product);
-    sjm.insert(jd1);
+    this.sjm.insert(jd1);
 
-    JsonbData jd2 = sjm.findById(JsonbData.class, jd1.getId());
+    JsonbData jd2 = this.sjm.findById(JsonbData.class, jd1.getId());
 
     jd2.setProduct(null);
 
-    sjm.update(jd2);
+    this.sjm.update(jd2);
 
-    JsonbData jd3 = sjm.findById(JsonbData.class, jd2.getId());
+    JsonbData jd3 = this.sjm.findById(JsonbData.class, jd2.getId());
     assertNull(jd3.getProduct());
   }
 
@@ -173,9 +248,9 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
 
     iObj.setJavaSqlTimestampData(Timestamp.valueOf("2026-04-19 14:30:00.0"));
 
-    sjm.insert(iObj);
+    this.sjm.insert(iObj);
 
-    TypeCheckPostgres tc = sjm.findById(TypeCheckPostgres.class, iObj.getId());
+    TypeCheckPostgres tc = this.sjm.findById(TypeCheckPostgres.class, iObj.getId());
 
     SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
     assertEquals(localDateVal, tc.getLocalDateData());
@@ -221,9 +296,9 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
   @Test
   void givenPostgresSpecificDbColumns_whenUpdate_thenSuccess() {
     TypeCheckPostgres iObj = new TypeCheckPostgres();
-    sjm.insert(iObj);
+    this.sjm.insert(iObj);
 
-    TypeCheckPostgres uObj = sjm.findById(TypeCheckPostgres.class, iObj.getId());
+    TypeCheckPostgres uObj = this.sjm.findById(TypeCheckPostgres.class, iObj.getId());
 
     var localDateVal = LocalDate.now();
     uObj.setLocalDateData(localDateVal);
@@ -254,9 +329,9 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
     var offsetVal = OffsetDateTime.now();
     uObj.setOffsetDateTimeData(offsetVal);
 
-    sjm.update(uObj);
+    this.sjm.update(uObj);
 
-    TypeCheckPostgres tc = sjm.findById(TypeCheckPostgres.class, uObj.getId());
+    TypeCheckPostgres tc = this.sjm.findById(TypeCheckPostgres.class, uObj.getId());
 
     SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
     assertEquals(localDateVal, tc.getLocalDateData());
@@ -294,9 +369,9 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
     OffsetDateTime idVal = OffsetDateTime.now();
     obj.setId(idVal);
     obj.setComments("some comment");
-    sjm.insert(obj);
+    this.sjm.insert(obj);
 
-    ModelWithIdOffsetDateTime findObj = sjm.findById(ModelWithIdOffsetDateTime.class, idVal);
+    ModelWithIdOffsetDateTime findObj = this.sjm.findById(ModelWithIdOffsetDateTime.class, idVal);
 
     assertNotNull(findObj);
   }
@@ -304,9 +379,9 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
   @Test
   void givenPostgresSpecificDbColumns_whenJdbcReturnsPrimitives_thenSuccess() {
     TypeCheckPostgres obj = new TypeCheckPostgres();
-    sjm.insert(obj);
+    this.sjm.insert(obj);
 
-    TypeCheckPostgres findObj = sjm.findById(TypeCheckPostgres.class, obj.getId());
+    TypeCheckPostgres findObj = this.sjm.findById(TypeCheckPostgres.class, obj.getId());
 
     assertNotNull(findObj);
 
@@ -327,9 +402,9 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
     OffsetDateTime idVal = OffsetDateTime.now();
     obj.setId(idVal);
     obj.setComments("some comment");
-    sjm.insert(obj);
+    this.sjm.insert(obj);
 
-    Integer cnt = sjm.deleteById(ModelWithIdOffsetDateTime.class, idVal);
+    Integer cnt = this.sjm.deleteById(ModelWithIdOffsetDateTime.class, idVal);
 
     assertTrue(cnt > 0);
   }
@@ -340,9 +415,9 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
     OffsetDateTime idVal = OffsetDateTime.now();
     obj.setId(idVal);
     obj.setComments("some comment");
-    sjm.insert(obj);
+    this.sjm.insert(obj);
 
-    Integer cnt = sjm.delete(obj);
+    Integer cnt = this.sjm.delete(obj);
 
     assertTrue(cnt > 0);
   }
@@ -351,10 +426,10 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
   void givenEntityWithEnumProperty_whenFindByPropertyValue_thenSuccess() {
     TypeCheckPostgres iObj = new TypeCheckPostgres();
     iObj.setStatus(StatusEnum.CLOSED);
-    sjm.insert(iObj);
+    this.sjm.insert(iObj);
 
     List<TypeCheckPostgres> list =
-        sjm.findByPropertyValue(TypeCheckPostgres.class, "status", StatusEnum.CLOSED);
+        this.sjm.findByPropertyValue(TypeCheckPostgres.class, "status", StatusEnum.CLOSED);
 
     assertTrue(list.size() > 0);
   }
@@ -364,14 +439,14 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
     StatusEnum[] statuses = {StatusEnum.OPEN, StatusEnum.CLOSED, null};
     TypeCheckPostgres iObj = new TypeCheckPostgres();
     iObj.setStatus(StatusEnum.CLOSED);
-    sjm.insert(iObj);
+    this.sjm.insert(iObj);
 
     TypeCheckPostgres iObj2 = new TypeCheckPostgres();
     iObj2.setStatus(StatusEnum.OPEN);
-    sjm.insert(iObj2);
+    this.sjm.insert(iObj2);
 
     List<TypeCheckPostgres> list =
-        sjm.findByPropertyValues(TypeCheckPostgres.class, "status", Arrays.asList(statuses));
+        this.sjm.findByPropertyValues(TypeCheckPostgres.class, "status", Arrays.asList(statuses));
 
     assertTrue(list.size() >= 2);
   }

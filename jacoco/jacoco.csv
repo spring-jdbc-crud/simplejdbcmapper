@@ -15,7 +15,7 @@ simplejdbcmapper,io.github.simplejdbcmapper.core,InternalUtils,19,110,5,19,7,23,
 simplejdbcmapper,io.github.simplejdbcmapper.core,RelationshipMapperExtractor.EntityExtractor,0,18,0,0,0,1,0,1,0,1
 simplejdbcmapper,io.github.simplejdbcmapper.core,EntityWrapper,11,40,1,1,3,10,2,4,1,4
 simplejdbcmapper,io.github.simplejdbcmapper.core,DeleteOperation,6,161,1,9,1,35,1,8,0,4
-simplejdbcmapper,io.github.simplejdbcmapper.core,InsertOperation,0,477,5,53,0,113,5,41,0,17
+simplejdbcmapper,io.github.simplejdbcmapper.core,InsertOperation,0,480,5,53,0,113,5,41,0,17
 simplejdbcmapper,io.github.simplejdbcmapper.core,SortBy,0,43,0,6,0,13,0,7,0,4
 simplejdbcmapper,io.github.simplejdbcmapper.core,TableMappingProvider,18,316,2,22,2,77,2,20,0,10
 simplejdbcmapper,io.github.simplejdbcmapper.core,EntityRowMapper,46,279,9,29,13,64,7,29,0,8
@@ -28,10 +28,10 @@ simplejdbcmapper,io.github.simplejdbcmapper.core,RelationshipMapperExtractor,8,2
 simplejdbcmapper,io.github.simplejdbcmapper.core,AnnotationProcessor,13,546,1,65,2,128,1,49,0,17
 simplejdbcmapper,io.github.simplejdbcmapper.core,PropertyMapping,13,325,8,42,4,104,8,52,0,35
 simplejdbcmapper,io.github.simplejdbcmapper.core,MultiEntity,6,83,1,7,1,19,1,8,0,5
-simplejdbcmapper,io.github.simplejdbcmapper.core,TableMapping,13,311,2,34,3,79,2,36,0,20
+simplejdbcmapper,io.github.simplejdbcmapper.core,TableMapping,13,300,1,33,3,76,1,36,0,20
 simplejdbcmapper,io.github.simplejdbcmapper.core,QuotedIdentifier,0,21,0,0,0,2,0,2,0,2
 simplejdbcmapper,io.github.simplejdbcmapper.core,ResultSetProcessingType,0,210,0,6,0,42,0,5,0,2
-simplejdbcmapper,io.github.simplejdbcmapper.core,UpdateOperation,7,766,4,70,1,176,4,50,0,17
+simplejdbcmapper,io.github.simplejdbcmapper.core,UpdateOperation,7,768,4,70,1,176,4,50,0,17
 simplejdbcmapper,io.github.simplejdbcmapper.core,IdDetail,38,100,5,9,10,19,7,16,4,12
 simplejdbcmapper,io.github.simplejdbcmapper.core,FindOperation,0,655,1,45,0,155,1,32,0,10
 simplejdbcmapper,io.github.simplejdbcmapper.core,SqlColumnsProvider,0,173,0,12,0,40,0,10,0,4

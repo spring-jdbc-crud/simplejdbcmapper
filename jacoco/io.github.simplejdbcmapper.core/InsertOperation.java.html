@@ -103,7 +103,7 @@ class InsertOperation extends AbstractCrud {
 <span class="fc" id="L103">    MapSqlParameterSource mapSqlParameterSource = new MapSqlParameterSource();</span>
 <span class="fc bfc" id="L104" title="All 2 branches covered.">    for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
 <span class="fc" id="L105">      Object val = ew.getPropertyValue(propMapping);</span>
-<span class="fc" id="L106">      String columnName = propMapping.getColumnName();</span>
+<span class="fc" id="L106">      String columnName = getColumnNameForInsert(propMapping, tableMapping.getQuotedIdentifier());</span>
 <span class="fc" id="L107">      addMapSqlParameterSource(mapSqlParameterSource, val, columnName, propMapping);</span>
 <span class="fc" id="L108">    }</span>
 <span class="fc" id="L109">    return mapSqlParameterSource;</span>
@@ -203,4 +203,4 @@ class InsertOperation extends AbstractCrud {
 <span class="fc" id="L203">    return columnName;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 538b151eda01140e11a52576ac808952e286bbcd 2026-12-23T03:16:54</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 2cab0f78c73edf38ee756ed37645b8fc6ba93734 2026-12-23T16:55:33</div></body></html>

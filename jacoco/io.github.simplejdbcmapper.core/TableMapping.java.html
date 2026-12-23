@@ -196,15 +196,11 @@ class TableMapping {
   }
 
   private String getQuotedName(String name) {
-<span class="fc" id="L199">    String str = &quot;&quot;;</span>
-<span class="pc bpc" id="L200" title="1 of 2 branches missed.">    if (StringUtils.hasText(name)) {</span>
-<span class="fc bfc" id="L201" title="All 2 branches covered.">      if (this.quotedIdentifier.quoted()) {</span>
-<span class="fc" id="L202">        str += this.quotedIdentifier.quoteString() + name + this.quotedIdentifier.quoteString();</span>
-      } else {
-<span class="fc" id="L204">        str += name;</span>
-      }
+<span class="fc bfc" id="L199" title="All 2 branches covered.">    if (this.quotedIdentifier.quoted()) {</span>
+<span class="fc" id="L200">      return this.quotedIdentifier.quoteString() + name + this.quotedIdentifier.quoteString();</span>
+    } else {
+<span class="fc" id="L202">      return name;</span>
     }
-<span class="fc" id="L207">    return str;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 538b151eda01140e11a52576ac808952e286bbcd 2026-12-23T03:16:54</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 2cab0f78c73edf38ee756ed37645b8fc6ba93734 2026-12-23T16:55:33</div></body></html>

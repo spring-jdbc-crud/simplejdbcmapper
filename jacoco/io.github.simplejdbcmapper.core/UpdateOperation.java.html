@@ -266,7 +266,7 @@ class UpdateOperation extends AbstractCrud {
 
 <span class="fc bfc" id="L267" title="All 2 branches covered.">    if (versionPropMapping != null) {</span>
 <span class="fc" id="L268">      sql.append(&quot; AND &quot;)</span>
-<span class="fc" id="L269">          .append(versionPropMapping.getColumnName())</span>
+<span class="fc" id="L269">          .append(versionPropMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()))</span>
 <span class="fc" id="L270">          .append(&quot; = :&quot;)</span>
 <span class="fc" id="L271">          .append(versionPropMapping.getPropertyName());</span>
 <span class="fc" id="L272">      params.add(versionPropMapping.getPropertyName());</span>
@@ -311,4 +311,4 @@ class UpdateOperation extends AbstractCrud {
 <span class="fc" id="L311">        + String.join(&quot;-&quot;, Arrays.stream(propertyNames).sorted().toArray(String[]::new));</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 538b151eda01140e11a52576ac808952e286bbcd 2026-12-23T03:16:54</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 2cab0f78c73edf38ee756ed37645b8fc6ba93734 2026-12-23T16:55:33</div></body></html>

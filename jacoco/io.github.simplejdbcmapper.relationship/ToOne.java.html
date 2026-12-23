@@ -92,7 +92,7 @@ class ToOne extends AbstractRelationship {
 
   private &lt;U&gt; Map&lt;Object, U&gt; mapRelatedObjByFk(List&lt;U&gt; relatedObjList)
       throws IllegalAccessException, InvocationTargetException {
-    // using rightOperand of JoinProperties
+    // using right properties of JoinProperties
 <span class="fc" id="L96">    JoinKey relatedObjJoinKey =</span>
 <span class="fc" id="L97">        getJoinKey(this.relatedType, this.joinProperties.getValues().values());</span>
 <span class="fc" id="L98">    Map&lt;Object, U&gt; relatedObjByFk = new HashMap&lt;&gt;();</span>
@@ -107,4 +107,4 @@ class ToOne extends AbstractRelationship {
 <span class="fc" id="L107">    return relatedObjByFk;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main d1d022f41617c68f0ff267154220a6f41bfafce0 2026-12-18T21:50:35</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 538b151eda01140e11a52576ac808952e286bbcd 2026-12-23T03:16:54</div></body></html>

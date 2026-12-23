@@ -65,21 +65,22 @@ class DeleteOperation extends AbstractCrud {
 <span class="fc" id="L65">    validateIdMap(entityType, idMap, idDetail);</span>
 <span class="fc" id="L66">    String sql = this.deleteSqlCache.get(entityType);</span>
 <span class="fc bfc" id="L67" title="All 2 branches covered.">    if (sql == null) {</span>
-<span class="fc" id="L68">      String whereClause = whereClauseForId(tableMapping.getIdDetail());</span>
-<span class="fc" id="L69">      sql =</span>
-<span class="fc" id="L70">          &quot;DELETE FROM %s WHERE %s&quot;.formatted(tableMapping.fullyQualifiedTableName(), whereClause);</span>
-<span class="fc" id="L71">      this.deleteSqlCache.put(entityType, sql);</span>
+<span class="fc" id="L68">      String whereClause =</span>
+<span class="fc" id="L69">          whereClauseForId(tableMapping.getIdDetail(), tableMapping.getQuotedIdentifier());</span>
+<span class="fc" id="L70">      sql =</span>
+<span class="fc" id="L71">          &quot;DELETE FROM %s WHERE %s&quot;.formatted(tableMapping.fullyQualifiedTableName(), whereClause);</span>
+<span class="fc" id="L72">      this.deleteSqlCache.put(entityType, sql);</span>
     }
-<span class="fc" id="L73">    MapSqlParameterSource sqlParameters =</span>
-<span class="fc" id="L74">        createMapSqlParameterSourceForId(idMap, tableMapping.getIdDetail());</span>
-<span class="fc" id="L75">    int cnt = this.sjmSupport.getNamedParameterJdbcTemplate().update(sql, sqlParameters);</span>
-<span class="pc bpc" id="L76" title="1 of 2 branches missed.">    if (cnt &gt; 1) {</span>
-<span class="nc" id="L77">      throw new TooManyRowsAffectedException(</span>
+<span class="fc" id="L74">    MapSqlParameterSource sqlParameters =</span>
+<span class="fc" id="L75">        createMapSqlParameterSourceForId(idMap, tableMapping.getIdDetail());</span>
+<span class="fc" id="L76">    int cnt = this.sjmSupport.getNamedParameterJdbcTemplate().update(sql, sqlParameters);</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">    if (cnt &gt; 1) {</span>
+<span class="nc" id="L78">      throw new TooManyRowsAffectedException(</span>
           cnt
               + &quot; rows affected. Could be the primary key @Id configuration is wrong corresponding to the database primary key.&quot;
               + &quot; If this occured outside a transaction then the records may have already deleted and committed.&quot;);
     }
-<span class="fc" id="L82">    return cnt;</span>
+<span class="fc" id="L83">    return cnt;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main d1d022f41617c68f0ff267154220a6f41bfafce0 2026-12-18T21:50:35</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 538b151eda01140e11a52576ac808952e286bbcd 2026-12-23T03:16:54</div></body></html>

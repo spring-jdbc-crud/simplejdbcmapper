@@ -120,16 +120,16 @@ import org.springframework.jdbc.core.support.SqlCharacterValue;
 <span class="fc" id="L120">    return mapParameter;</span>
   }
 
-  String whereClauseForId(IdDetail idDetail) {
+  String whereClauseForId(IdDetail idDetail, QuotedIdentifier quotedIdentifier) {
 <span class="fc" id="L124">    int idCnt = 0;</span>
 <span class="fc" id="L125">    StringBuilder whereClause = new StringBuilder();</span>
-<span class="fc bfc" id="L126" title="All 2 branches covered.">    for (String idPropertyName : idDetail.getPropertyNames()) {</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">    for (PropertyMapping idPropMapping : idDetail.getPropertyMappings()) {</span>
 <span class="fc bfc" id="L127" title="All 2 branches covered.">      if (idCnt &gt; 0) {</span>
 <span class="fc" id="L128">        whereClause.append(&quot; AND &quot;);</span>
       }
-<span class="fc" id="L130">      whereClause.append(idDetail.getColumnNameByPropertyName(idPropertyName));</span>
+<span class="fc" id="L130">      whereClause.append(idPropMapping.getQuotedColumnName(quotedIdentifier));</span>
 <span class="fc" id="L131">      whereClause.append(&quot; = :&quot;);</span>
-<span class="fc" id="L132">      whereClause.append(idPropertyName);</span>
+<span class="fc" id="L132">      whereClause.append(idPropMapping.getPropertyName());</span>
 <span class="fc" id="L133">      idCnt++;</span>
 <span class="fc" id="L134">    }</span>
 <span class="fc" id="L135">    return whereClause.toString();</span>
@@ -194,4 +194,4 @@ import org.springframework.jdbc.core.support.SqlCharacterValue;
 <span class="fc" id="L194">    return map;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main d1d022f41617c68f0ff267154220a6f41bfafce0 2026-12-18T21:50:35</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 538b151eda01140e11a52576ac808952e286bbcd 2026-12-23T03:16:54</div></body></html>

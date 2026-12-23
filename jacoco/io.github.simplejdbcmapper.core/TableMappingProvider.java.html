@@ -39,116 +39,135 @@ class TableMappingProvider {
   private final String catalogName;
 <span class="fc" id="L40">  private final SimpleCache&lt;Class&lt;?&gt;, TableMapping&gt; tableMappingCache = new SimpleCache&lt;&gt;();</span>
   private final AnnotationProcessor ap;
+  private final QuotedIdentifier quotedIdentifier;
 
-<span class="fc" id="L43">  public TableMappingProvider(String schemaName, String catalogName) {</span>
-<span class="fc" id="L44">    this.schemaName = schemaName;</span>
-<span class="fc" id="L45">    this.catalogName = catalogName;</span>
-<span class="fc" id="L46">    this.ap = new AnnotationProcessor();</span>
-<span class="fc" id="L47">  }</span>
+  public TableMappingProvider(
+<span class="fc" id="L45">      String schemaName, String catalogName, QuotedIdentifier quotedIdentifier) {</span>
+<span class="fc" id="L46">    this.schemaName = schemaName;</span>
+<span class="fc" id="L47">    this.catalogName = catalogName;</span>
+<span class="fc" id="L48">    this.quotedIdentifier = quotedIdentifier;</span>
+<span class="fc" id="L49">    this.ap = new AnnotationProcessor();</span>
+<span class="fc" id="L50">  }</span>
 
   TableMapping getTableMapping(Class&lt;?&gt; entityType) {
-<span class="fc" id="L50">    Assert.notNull(entityType, &quot;entityType must not be null&quot;);</span>
-<span class="fc" id="L51">    TableMapping tableMapping = this.tableMappingCache.get(entityType);</span>
-<span class="fc bfc" id="L52" title="All 2 branches covered.">    if (tableMapping == null) {</span>
-<span class="fc" id="L53">      Table tableAnnotation = this.ap.getTableAnnotation(entityType);</span>
-<span class="fc" id="L54">      String tableName = tableAnnotation.name();</span>
-<span class="fc" id="L55">      String catalog = getCatalogForTable(tableAnnotation);</span>
-<span class="fc" id="L56">      String schema = getSchemaForTable(tableAnnotation);</span>
-<span class="fc" id="L57">      List&lt;Field&gt; fields = getAllFields(entityType);</span>
-<span class="fc" id="L58">      List&lt;PropertyMapping&gt; propertyMappings = getPropertyMappings(entityType, fields);</span>
-<span class="fc" id="L59">      IdDetail idPropertyInfo = new IdDetail(propertyMappings);</span>
-<span class="fc" id="L60">      tableMapping =</span>
+<span class="fc" id="L53">    Assert.notNull(entityType, &quot;entityType must not be null&quot;);</span>
+<span class="fc" id="L54">    TableMapping tableMapping = this.tableMappingCache.get(entityType);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">    if (tableMapping == null) {</span>
+<span class="fc" id="L56">      Table tableAnnotation = this.ap.getTableAnnotation(entityType);</span>
+<span class="fc" id="L57">      String tableName = tableAnnotation.name();</span>
+<span class="fc" id="L58">      String catalog = getCatalogForTable(tableAnnotation);</span>
+<span class="fc" id="L59">      String schema = getSchemaForTable(tableAnnotation);</span>
+<span class="fc" id="L60">      List&lt;Field&gt; fields = getAllFields(entityType);</span>
+<span class="fc" id="L61">      List&lt;PropertyMapping&gt; propertyMappings = getPropertyMappings(entityType, fields);</span>
+<span class="fc" id="L62">      IdDetail idPropertyInfo = new IdDetail(propertyMappings);</span>
+
+<span class="fc" id="L64">      QuotedIdentifier qIdentifier = this.quotedIdentifier;</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">      if (tableAnnotation.quoted()) {</span>
+<span class="fc" id="L66">        qIdentifier = qIdentifier.withQuotedTrue();</span>
+      }
+<span class="fc" id="L68">      tableMapping =</span>
           new TableMapping(
-              entityType, tableName, schema, catalog, idPropertyInfo, propertyMappings);
-<span class="fc" id="L63">      this.tableMappingCache.put(entityType, tableMapping);</span>
+              entityType,
+              tableName,
+              schema,
+              catalog,
+              idPropertyInfo,
+              qIdentifier,
+              propertyMappings);
+
+<span class="fc" id="L78">      this.tableMappingCache.put(entityType, tableMapping);</span>
     }
-<span class="fc" id="L65">    return tableMapping;</span>
+<span class="fc" id="L80">    return tableMapping;</span>
+  }
+
+  boolean hasCacheEntries() {
+<span class="fc bfc" id="L84" title="All 2 branches covered.">    return this.tableMappingCache.size() &gt; 0;</span>
   }
 
   private List&lt;PropertyMapping&gt; getPropertyMappings(Class&lt;?&gt; entityType, List&lt;Field&gt; fields) {
     // key:propertyName, value:PropertyMapping. LinkedHashMap to maintain order of
     // properties
-<span class="fc" id="L71">    Map&lt;String, PropertyMapping&gt; propNameToPropertyMapping = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L72" title="All 2 branches covered.">    for (Field field : fields) {</span>
+<span class="fc" id="L90">    Map&lt;String, PropertyMapping&gt; propNameToPropertyMapping = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">    for (Field field : fields) {</span>
       // process column annotation always first
-<span class="fc" id="L74">      this.ap.processColumnAnnotation(field, propNameToPropertyMapping);</span>
-<span class="fc" id="L75">      this.ap.processIdAnnotation(field, propNameToPropertyMapping);</span>
-<span class="fc" id="L76">      this.ap.processVersionAnnotation(field, propNameToPropertyMapping);</span>
-<span class="fc" id="L77">      this.ap.processCreatedOnAnnotation(field, propNameToPropertyMapping);</span>
-<span class="fc" id="L78">      this.ap.processUpdatedOnAnnotation(field, propNameToPropertyMapping);</span>
-<span class="fc" id="L79">      this.ap.processCreatedByAnnotation(field, propNameToPropertyMapping);</span>
-<span class="fc" id="L80">      this.ap.processUpdatedByAnnotation(field, propNameToPropertyMapping);</span>
-<span class="fc" id="L81">    }</span>
-<span class="fc" id="L82">    List&lt;PropertyMapping&gt; propertyMappings = new ArrayList&lt;&gt;(propNameToPropertyMapping.values());</span>
-<span class="fc" id="L83">    this.ap.validateAnnotations(propertyMappings, entityType);</span>
-<span class="fc" id="L84">    assignReflectionReadWriteMethods(entityType, propertyMappings);</span>
-<span class="fc" id="L85">    assignResultSetProcessingType(propertyMappings);</span>
-<span class="fc" id="L86">    return propertyMappings;</span>
+<span class="fc" id="L93">      this.ap.processColumnAnnotation(field, propNameToPropertyMapping);</span>
+<span class="fc" id="L94">      this.ap.processIdAnnotation(field, propNameToPropertyMapping);</span>
+<span class="fc" id="L95">      this.ap.processVersionAnnotation(field, propNameToPropertyMapping);</span>
+<span class="fc" id="L96">      this.ap.processCreatedOnAnnotation(field, propNameToPropertyMapping);</span>
+<span class="fc" id="L97">      this.ap.processUpdatedOnAnnotation(field, propNameToPropertyMapping);</span>
+<span class="fc" id="L98">      this.ap.processCreatedByAnnotation(field, propNameToPropertyMapping);</span>
+<span class="fc" id="L99">      this.ap.processUpdatedByAnnotation(field, propNameToPropertyMapping);</span>
+<span class="fc" id="L100">    }</span>
+<span class="fc" id="L101">    List&lt;PropertyMapping&gt; propertyMappings = new ArrayList&lt;&gt;(propNameToPropertyMapping.values());</span>
+<span class="fc" id="L102">    this.ap.validateAnnotations(propertyMappings, entityType);</span>
+<span class="fc" id="L103">    assignReflectionReadWriteMethods(entityType, propertyMappings);</span>
+<span class="fc" id="L104">    assignResultSetProcessingType(propertyMappings);</span>
+<span class="fc" id="L105">    return propertyMappings;</span>
   }
 
   private List&lt;Field&gt; getAllFields(Class&lt;?&gt; entityType) {
-<span class="fc" id="L90">    List&lt;Field&gt; fields = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L91">    Class&lt;?&gt; clazz = entityType;</span>
-<span class="pc bpc" id="L92" title="1 of 4 branches missed.">    while (clazz != null &amp;&amp; clazz != Object.class) {</span>
-<span class="fc" id="L93">      Collections.addAll(fields, clazz.getDeclaredFields());</span>
-<span class="fc" id="L94">      clazz = clazz.getSuperclass();</span>
+<span class="fc" id="L109">    List&lt;Field&gt; fields = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L110">    Class&lt;?&gt; clazz = entityType;</span>
+<span class="pc bpc" id="L111" title="1 of 4 branches missed.">    while (clazz != null &amp;&amp; clazz != Object.class) {</span>
+<span class="fc" id="L112">      Collections.addAll(fields, clazz.getDeclaredFields());</span>
+<span class="fc" id="L113">      clazz = clazz.getSuperclass();</span>
     }
     // there could be duplicate fields due to super classes. Get unique fields list
     // by name
-<span class="fc" id="L98">    Set&lt;String&gt; set = new HashSet&lt;&gt;();</span>
-<span class="fc" id="L99">    return fields.stream().filter(p -&gt; set.add(p.getName())).toList();</span>
+<span class="fc" id="L117">    Set&lt;String&gt; set = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L118">    return fields.stream().filter(p -&gt; set.add(p.getName())).toList();</span>
   }
 
   private void assignReflectionReadWriteMethods(
       Class&lt;?&gt; entityType, List&lt;PropertyMapping&gt; propertyMappings) {
     try {
-<span class="fc" id="L105">      BeanWrapperImpl bw = new BeanWrapperImpl(entityType);</span>
-<span class="fc bfc" id="L106" title="All 2 branches covered.">      for (PropertyMapping propMapping : propertyMappings) {</span>
-<span class="fc" id="L107">        PropertyDescriptor pd = bw.getPropertyDescriptor(propMapping.getPropertyName());</span>
-<span class="fc" id="L108">        Method writeMethod = pd.getWriteMethod();</span>
-<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (writeMethod == null) {</span>
-<span class="fc" id="L110">          throw new MapperException(</span>
+<span class="fc" id="L124">      BeanWrapperImpl bw = new BeanWrapperImpl(entityType);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">      for (PropertyMapping propMapping : propertyMappings) {</span>
+<span class="fc" id="L126">        PropertyDescriptor pd = bw.getPropertyDescriptor(propMapping.getPropertyName());</span>
+<span class="fc" id="L127">        Method writeMethod = pd.getWriteMethod();</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        if (writeMethod == null) {</span>
+<span class="fc" id="L129">          throw new MapperException(</span>
               &quot;setter method was not accessible for property %s.%s  Check the method's visibility.&quot;
-<span class="fc" id="L112">                  .formatted(entityType.getName(), propMapping.getPropertyName()));</span>
+<span class="fc" id="L131">                  .formatted(entityType.getName(), propMapping.getPropertyName()));</span>
         }
         // turn off jvm access verification for invoke()
-<span class="fc" id="L115">        writeMethod.trySetAccessible();</span>
-<span class="fc" id="L116">        propMapping.setWriteMethod(writeMethod);</span>
+<span class="fc" id="L134">        writeMethod.trySetAccessible();</span>
+<span class="fc" id="L135">        propMapping.setWriteMethod(writeMethod);</span>
 
-<span class="fc" id="L118">        Method readMethod = pd.getReadMethod();</span>
-<span class="pc bpc" id="L119" title="1 of 2 branches missed.">        if (readMethod == null) {</span>
-<span class="nc" id="L120">          throw new MapperException(</span>
+<span class="fc" id="L137">        Method readMethod = pd.getReadMethod();</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if (readMethod == null) {</span>
+<span class="nc" id="L139">          throw new MapperException(</span>
               &quot;getter method was not accessible for property %s.%s  Check the method's visibility.&quot;
-<span class="nc" id="L122">                  .formatted(entityType.getName(), propMapping.getPropertyName()));</span>
+<span class="nc" id="L141">                  .formatted(entityType.getName(), propMapping.getPropertyName()));</span>
         }
         // turn off jvm access verification for invoke()
-<span class="fc" id="L125">        readMethod.trySetAccessible();</span>
-<span class="fc" id="L126">        propMapping.setReadMethod(readMethod);</span>
-<span class="fc" id="L127">      }</span>
-<span class="fc" id="L128">    } catch (Exception e) {</span>
-<span class="fc" id="L129">      throw new MapperException(e.getMessage(), e);</span>
-<span class="fc" id="L130">    }</span>
-<span class="fc" id="L131">  }</span>
+<span class="fc" id="L144">        readMethod.trySetAccessible();</span>
+<span class="fc" id="L145">        propMapping.setReadMethod(readMethod);</span>
+<span class="fc" id="L146">      }</span>
+<span class="fc" id="L147">    } catch (Exception e) {</span>
+<span class="fc" id="L148">      throw new MapperException(e.getMessage(), e);</span>
+<span class="fc" id="L149">    }</span>
+<span class="fc" id="L150">  }</span>
 
   private void assignResultSetProcessingType(List&lt;PropertyMapping&gt; propertyMappings) {
-<span class="fc bfc" id="L134" title="All 2 branches covered.">    for (PropertyMapping propMapping : propertyMappings) {</span>
-<span class="fc" id="L135">      ResultSetProcessingType rsType =</span>
-<span class="fc" id="L136">          ResultSetProcessingType.getResultSetProcessingType(</span>
-<span class="fc" id="L137">              propMapping.getPropertyType(), propMapping.isWithConverterAttribute());</span>
-<span class="fc" id="L138">      propMapping.setResultSetProcessingType(rsType);</span>
-<span class="fc" id="L139">    }</span>
-<span class="fc" id="L140">  }</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">    for (PropertyMapping propMapping : propertyMappings) {</span>
+<span class="fc" id="L154">      ResultSetProcessingType rsType =</span>
+<span class="fc" id="L155">          ResultSetProcessingType.getResultSetProcessingType(</span>
+<span class="fc" id="L156">              propMapping.getPropertyType(), propMapping.isWithConverterAttribute());</span>
+<span class="fc" id="L157">      propMapping.setResultSetProcessingType(rsType);</span>
+<span class="fc" id="L158">    }</span>
+<span class="fc" id="L159">  }</span>
 
   private String getCatalogForTable(Table tableAnnotation) {
-<span class="fc bfc" id="L143" title="All 2 branches covered.">    return StringUtils.hasText(tableAnnotation.catalog())</span>
-<span class="fc" id="L144">        ? tableAnnotation.catalog()</span>
-<span class="fc" id="L145">        : this.catalogName;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">    return StringUtils.hasText(tableAnnotation.catalog())</span>
+<span class="fc" id="L163">        ? tableAnnotation.catalog()</span>
+<span class="fc" id="L164">        : this.catalogName;</span>
   }
 
   private String getSchemaForTable(Table tableAnnotation) {
-<span class="fc bfc" id="L149" title="All 2 branches covered.">    return StringUtils.hasText(tableAnnotation.schema())</span>
-<span class="fc" id="L150">        ? tableAnnotation.schema()</span>
-<span class="fc" id="L151">        : this.schemaName;</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">    return StringUtils.hasText(tableAnnotation.schema())</span>
+<span class="fc" id="L169">        ? tableAnnotation.schema()</span>
+<span class="fc" id="L170">        : this.schemaName;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main d1d022f41617c68f0ff267154220a6f41bfafce0 2026-12-18T21:50:35</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 538b151eda01140e11a52576ac808952e286bbcd 2026-12-23T03:16:54</div></body></html>

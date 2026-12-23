@@ -40,9 +40,9 @@ class SqlColumnsProvider {
 <span class="fc" id="L40">    String columnsSql = this.sqlColumnsCache.get(entityType);</span>
 <span class="fc bfc" id="L41" title="All 2 branches covered.">    if (columnsSql == null) {</span>
 <span class="fc" id="L42">      TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);</span>
-<span class="fc" id="L43">      StringJoiner sj = new StringJoiner(&quot;, &quot;, &quot; &quot;, &quot; &quot;);</span>
+<span class="fc" id="L43">      StringJoiner sj = new StringJoiner(&quot;, &quot;);</span>
 <span class="fc bfc" id="L44" title="All 2 branches covered.">      for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
-<span class="fc" id="L45">        sj.add(propMapping.getColumnName());</span>
+<span class="fc" id="L45">        sj.add(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));</span>
 <span class="fc" id="L46">      }</span>
 <span class="fc" id="L47">      columnsSql = sj.toString();</span>
 <span class="fc" id="L48">      this.sqlColumnsCache.put(entityType, columnsSql);</span>
@@ -60,7 +60,7 @@ class SqlColumnsProvider {
 <span class="fc" id="L60">      TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);</span>
 <span class="fc" id="L61">      StringJoiner sj = new StringJoiner(&quot;, &quot;);</span>
 <span class="fc bfc" id="L62" title="All 2 branches covered.">      for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
-<span class="fc" id="L63">        sj.add(tablePrefix + propMapping.getColumnName());</span>
+<span class="fc" id="L63">        sj.add(tablePrefix + propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));</span>
 <span class="fc" id="L64">      }</span>
 <span class="fc" id="L65">      columnsSql = sj.toString();</span>
 <span class="fc" id="L66">      this.sqlColumnsAliasCache.put(cacheKey, columnsSql);</span>
@@ -82,4 +82,4 @@ class SqlColumnsProvider {
 <span class="fc" id="L82">    return sb.toString();</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main d1d022f41617c68f0ff267154220a6f41bfafce0 2026-12-18T21:50:35</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 538b151eda01140e11a52576ac808952e286bbcd 2026-12-23T03:16:54</div></body></html>

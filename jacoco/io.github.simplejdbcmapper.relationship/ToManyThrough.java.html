@@ -37,57 +37,56 @@ class ToManyThrough extends AbstractRelationship {
   private String fkPropertyToMainObjId;
   private String fkPropertyToRelatedObjId;
   private String mainObjPropertyToPopulate;
+<span class="fc" id="L40">  private boolean joinPropertiesConfigured = false;</span>
 
-<span class="fc" id="L41">  private boolean joinPropertiesConfigured = false;</span>
-
-<span class="fc" id="L43">  ToManyThrough(Class&lt;?&gt; mainType, Class&lt;?&gt; relatedType) {</span>
-<span class="fc" id="L44">    Assert.notNull(mainType, &quot;mainType must not be null&quot;);</span>
-<span class="fc" id="L45">    Assert.notNull(relatedType, &quot;relatedType must not be null&quot;);</span>
-<span class="fc" id="L46">    this.mainType = mainType;</span>
-<span class="fc" id="L47">    this.relatedType = relatedType;</span>
-<span class="fc" id="L48">  }</span>
+<span class="fc" id="L42">  ToManyThrough(Class&lt;?&gt; mainType, Class&lt;?&gt; relatedType) {</span>
+<span class="fc" id="L43">    Assert.notNull(mainType, &quot;mainType must not be null&quot;);</span>
+<span class="fc" id="L44">    Assert.notNull(relatedType, &quot;relatedType must not be null&quot;);</span>
+<span class="fc" id="L45">    this.mainType = mainType;</span>
+<span class="fc" id="L46">    this.relatedType = relatedType;</span>
+<span class="fc" id="L47">  }</span>
 
   void through(
       Class&lt;?&gt; throughType, String fkPropertyToMainObjId, String fkPropertyToRelatedObjId) {
-<span class="fc" id="L52">    Assert.notNull(throughType, &quot;throughType must not be null&quot;);</span>
-<span class="fc" id="L53">    Assert.notNull(fkPropertyToMainObjId, &quot;fkPropertyToMainObjId must not be null&quot;);</span>
-<span class="fc" id="L54">    Assert.notNull(fkPropertyToRelatedObjId, &quot;fkPropertyToRelatedObjId must not be null&quot;);</span>
-<span class="fc bfc" id="L55" title="All 4 branches covered.">    if (this.mainType == throughType || this.relatedType == throughType) {</span>
-<span class="fc" id="L56">      throw new IllegalArgumentException(&quot;throughType cannot be same as mainType or relatedType.&quot;);</span>
+<span class="fc" id="L51">    Assert.notNull(throughType, &quot;throughType must not be null&quot;);</span>
+<span class="fc" id="L52">    Assert.notNull(fkPropertyToMainObjId, &quot;fkPropertyToMainObjId must not be null&quot;);</span>
+<span class="fc" id="L53">    Assert.notNull(fkPropertyToRelatedObjId, &quot;fkPropertyToRelatedObjId must not be null&quot;);</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">    if (this.mainType == throughType || this.relatedType == throughType) {</span>
+<span class="fc" id="L55">      throw new IllegalArgumentException(&quot;throughType cannot be same as mainType or relatedType.&quot;);</span>
     }
-<span class="fc" id="L58">    this.throughType = throughType;</span>
+<span class="fc" id="L57">    this.throughType = throughType;</span>
     // don't have enough information to create the JoinProperties yet. The mainType id and
     // relatedType id that are needed to create the JoinProperties is available only when method
     // process() is invoked. See process()
-<span class="fc" id="L62">    this.fkPropertyToMainObjId = fkPropertyToMainObjId;</span>
-<span class="fc" id="L63">    this.fkPropertyToRelatedObjId = fkPropertyToRelatedObjId;</span>
-<span class="fc" id="L64">  }</span>
+<span class="fc" id="L61">    this.fkPropertyToMainObjId = fkPropertyToMainObjId;</span>
+<span class="fc" id="L62">    this.fkPropertyToRelatedObjId = fkPropertyToRelatedObjId;</span>
+<span class="fc" id="L63">  }</span>
 
   void through(
       Class&lt;?&gt; throughType, JoinProperties mainIdToThroughFk, JoinProperties relatedIdToThroughFk) {
-<span class="fc" id="L68">    Assert.notNull(throughType, &quot;throughType must not be null&quot;);</span>
-<span class="fc" id="L69">    Assert.notNull(mainIdToThroughFk, &quot;mainIdToThroughFk must not be null&quot;);</span>
-<span class="fc" id="L70">    Assert.notNull(relatedIdToThroughFk, &quot;relatedIdToThroughFk must not be null&quot;);</span>
+<span class="fc" id="L67">    Assert.notNull(throughType, &quot;throughType must not be null&quot;);</span>
+<span class="fc" id="L68">    Assert.notNull(mainIdToThroughFk, &quot;mainIdToThroughFk must not be null&quot;);</span>
+<span class="fc" id="L69">    Assert.notNull(relatedIdToThroughFk, &quot;relatedIdToThroughFk must not be null&quot;);</span>
 
-<span class="pc bpc" id="L72" title="1 of 2 branches missed.">    if (!mainIdToThroughFk.hasValues()) {</span>
-<span class="nc" id="L73">      throw new IllegalArgumentException(&quot;mainIdToThroughFk must not be empty&quot;);</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">    if (!mainIdToThroughFk.hasValues()) {</span>
+<span class="nc" id="L72">      throw new IllegalArgumentException(&quot;mainIdToThroughFk must not be empty&quot;);</span>
     }
-<span class="pc bpc" id="L75" title="1 of 2 branches missed.">    if (!relatedIdToThroughFk.hasValues()) {</span>
-<span class="nc" id="L76">      throw new IllegalArgumentException(&quot;relatedIdToThroughFk must not be empty&quot;);</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">    if (!relatedIdToThroughFk.hasValues()) {</span>
+<span class="nc" id="L75">      throw new IllegalArgumentException(&quot;relatedIdToThroughFk must not be empty&quot;);</span>
     }
-<span class="pc bpc" id="L78" title="2 of 4 branches missed.">    if (this.mainType == throughType || this.relatedType == throughType) {</span>
-<span class="nc" id="L79">      throw new IllegalArgumentException(&quot;throughType cannot be same as mainType or relatedType.&quot;);</span>
+<span class="pc bpc" id="L77" title="2 of 4 branches missed.">    if (this.mainType == throughType || this.relatedType == throughType) {</span>
+<span class="nc" id="L78">      throw new IllegalArgumentException(&quot;throughType cannot be same as mainType or relatedType.&quot;);</span>
     }
-<span class="fc" id="L81">    this.throughType = throughType;</span>
-<span class="fc" id="L82">    this.jpMainIdToThroughFk = mainIdToThroughFk;</span>
-<span class="fc" id="L83">    this.jpRelatedIdToThroughFk = relatedIdToThroughFk;</span>
-<span class="fc" id="L84">    this.joinPropertiesConfigured = true;</span>
-<span class="fc" id="L85">  }</span>
+<span class="fc" id="L80">    this.throughType = throughType;</span>
+<span class="fc" id="L81">    this.jpMainIdToThroughFk = mainIdToThroughFk;</span>
+<span class="fc" id="L82">    this.jpRelatedIdToThroughFk = relatedIdToThroughFk;</span>
+<span class="fc" id="L83">    this.joinPropertiesConfigured = true;</span>
+<span class="fc" id="L84">  }</span>
 
   void populate(String mainObjPropertyToPopulate) {
-<span class="fc" id="L88">    Assert.notNull(mainObjPropertyToPopulate, &quot;mainObjPropertyToPopulate must not be null&quot;);</span>
-<span class="fc" id="L89">    this.mainObjPropertyToPopulate = mainObjPropertyToPopulate;</span>
-<span class="fc" id="L90">  }</span>
+<span class="fc" id="L87">    Assert.notNull(mainObjPropertyToPopulate, &quot;mainObjPropertyToPopulate must not be null&quot;);</span>
+<span class="fc" id="L88">    this.mainObjPropertyToPopulate = mainObjPropertyToPopulate;</span>
+<span class="fc" id="L89">  }</span>
 
   &lt;T, U&gt; void process(
       List&lt;T&gt; mainList,
@@ -95,58 +94,58 @@ class ToManyThrough extends AbstractRelationship {
       List&lt;?&gt; throughList,
       List&lt;String&gt; mainIdPropertyNames,
       List&lt;String&gt; relatedIdPropertyNames) {
-<span class="fc bfc" id="L98" title="All 2 branches covered.">    if (!this.joinPropertiesConfigured</span>
-<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        &amp;&amp; (CollectionUtils.isEmpty(mainIdPropertyNames)</span>
-<span class="pc bpc" id="L100" title="1 of 2 branches missed.">            || CollectionUtils.isEmpty(relatedIdPropertyNames))) {</span>
-<span class="nc" id="L101">      throw new IllegalStateException(</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">    if (!this.joinPropertiesConfigured</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">        &amp;&amp; (CollectionUtils.isEmpty(mainIdPropertyNames)</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">            || CollectionUtils.isEmpty(relatedIdPropertyNames))) {</span>
+<span class="nc" id="L100">      throw new IllegalStateException(</span>
           &quot;Could not find Main/Related object id property names. &quot;
               + &quot;Try using method through(Class, JoinProperties, JoinProperties) when building the relationship.&quot;);
     }
-<span class="fc bfc" id="L105" title="All 2 branches covered.">    if (CollectionUtils.isEmpty(mainList)</span>
-<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        || CollectionUtils.isEmpty(relatedList)</span>
-<span class="pc bpc" id="L107" title="1 of 2 branches missed.">        || CollectionUtils.isEmpty(throughList)) {</span>
-<span class="fc" id="L108">      return;</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">    if (CollectionUtils.isEmpty(mainList)</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">        || CollectionUtils.isEmpty(relatedList)</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        || CollectionUtils.isEmpty(throughList)) {</span>
+<span class="fc" id="L107">      return;</span>
     }
-<span class="fc" id="L110">    JoinProperties mainIdToThroughFkJp = null;</span>
-<span class="fc" id="L111">    JoinProperties relatedIdToThroughFkJp = null;</span>
-<span class="fc bfc" id="L112" title="All 2 branches covered.">    if (this.joinPropertiesConfigured) {</span>
-<span class="fc" id="L113">      mainIdToThroughFkJp = this.jpMainIdToThroughFk;</span>
-<span class="fc" id="L114">      relatedIdToThroughFkJp = this.jpRelatedIdToThroughFk;</span>
+<span class="fc" id="L109">    JoinProperties mainIdToThroughFkJp = null;</span>
+<span class="fc" id="L110">    JoinProperties relatedIdToThroughFkJp = null;</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">    if (this.joinPropertiesConfigured) {</span>
+<span class="fc" id="L112">      mainIdToThroughFkJp = this.jpMainIdToThroughFk;</span>
+<span class="fc" id="L113">      relatedIdToThroughFkJp = this.jpRelatedIdToThroughFk;</span>
     } else {
-<span class="fc" id="L116">      mainIdToThroughFkJp =</span>
-<span class="fc" id="L117">          new JoinProperties(mainIdPropertyNames.get(0), this.fkPropertyToMainObjId);</span>
-<span class="fc" id="L118">      relatedIdToThroughFkJp =</span>
-<span class="fc" id="L119">          new JoinProperties(relatedIdPropertyNames.get(0), this.fkPropertyToRelatedObjId);</span>
+<span class="fc" id="L115">      mainIdToThroughFkJp =</span>
+<span class="fc" id="L116">          new JoinProperties(mainIdPropertyNames.get(0), this.fkPropertyToMainObjId);</span>
+<span class="fc" id="L117">      relatedIdToThroughFkJp =</span>
+<span class="fc" id="L118">          new JoinProperties(relatedIdPropertyNames.get(0), this.fkPropertyToRelatedObjId);</span>
     }
-<span class="fc" id="L121">    validateThrough(mainIdToThroughFkJp, relatedIdToThroughFkJp);</span>
-<span class="fc" id="L122">    Method mainObjPropertyToPopulateWriteMethod =</span>
-<span class="fc" id="L123">        getWriteMethod(this.mainType, this.mainObjPropertyToPopulate);</span>
+<span class="fc" id="L120">    validateThrough(mainIdToThroughFkJp, relatedIdToThroughFkJp);</span>
+<span class="fc" id="L121">    Method mainObjPropertyToPopulateWriteMethod =</span>
+<span class="fc" id="L122">        getWriteMethod(this.mainType, this.mainObjPropertyToPopulate);</span>
 
     @SuppressWarnings(&quot;rawtypes&quot;)
-<span class="fc" id="L126">    Map&lt;Object, List&gt; mainIdToManyRelatedId =</span>
-<span class="fc" id="L127">        mapMainIdToManyRelatedIdFromThroughList(</span>
+<span class="fc" id="L125">    Map&lt;Object, List&gt; mainIdToManyRelatedId =</span>
+<span class="fc" id="L126">        mapMainIdToManyRelatedIdFromThroughList(</span>
             this.throughType, throughList, mainIdToThroughFkJp, relatedIdToThroughFkJp);
-<span class="fc" id="L129">    Map&lt;Object, U&gt; relatedObjById = mapRelatedObjById(relatedList, relatedIdToThroughFkJp);</span>
-<span class="fc" id="L130">    JoinKey mainIdJoinKey = getJoinKey(this.mainType, mainIdToThroughFkJp.getValues().keySet());</span>
+<span class="fc" id="L128">    Map&lt;Object, U&gt; relatedObjById = mapRelatedObjById(relatedList, relatedIdToThroughFkJp);</span>
+<span class="fc" id="L129">    JoinKey mainIdJoinKey = getJoinKey(this.mainType, mainIdToThroughFkJp.getValues().keySet());</span>
     try {
-<span class="fc bfc" id="L132" title="All 2 branches covered.">      for (T mainObj : mainList) {</span>
-<span class="fc" id="L133">        processMainObj(</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">      for (T mainObj : mainList) {</span>
+<span class="fc" id="L132">        processMainObj(</span>
             mainObj,
             relatedObjById,
             mainIdToManyRelatedId,
             mainIdJoinKey,
             mainObjPropertyToPopulateWriteMethod);
-<span class="fc" id="L139">      }</span>
-<span class="fc" id="L140">    } catch (Exception e) {</span>
-<span class="fc" id="L141">      throw new MapperException(e.getMessage(), e);</span>
-<span class="fc" id="L142">    }</span>
-<span class="fc" id="L143">  }</span>
+<span class="fc" id="L138">      }</span>
+<span class="fc" id="L139">    } catch (Exception e) {</span>
+<span class="fc" id="L140">      throw new MapperException(e.getMessage(), e);</span>
+<span class="fc" id="L141">    }</span>
+<span class="fc" id="L142">  }</span>
 
   private void validateThrough(
       JoinProperties mainIdToThroughFkJp, JoinProperties relatedIdToThroughFkJp) {
-<span class="fc" id="L147">    validateJoinProperties(this.mainType, this.throughType, mainIdToThroughFkJp);</span>
-<span class="fc" id="L148">    validateJoinProperties(this.relatedType, this.throughType, relatedIdToThroughFkJp);</span>
-<span class="fc" id="L149">  }</span>
+<span class="fc" id="L146">    validateJoinProperties(this.mainType, this.throughType, mainIdToThroughFkJp);</span>
+<span class="fc" id="L147">    validateJoinProperties(this.relatedType, this.throughType, relatedIdToThroughFkJp);</span>
+<span class="fc" id="L148">  }</span>
 
   @SuppressWarnings({&quot;rawtypes&quot;})
   private &lt;U, T&gt; void processMainObj(
@@ -156,55 +155,55 @@ class ToManyThrough extends AbstractRelationship {
       JoinKey mainIdJoinKey,
       Method mainObjPropertyToPopulateWriteMethod)
       throws IllegalAccessException, InvocationTargetException {
-<span class="fc bfc" id="L159" title="All 2 branches covered.">    if (mainObj != null) {</span>
-<span class="fc" id="L160">      Object mainIdVal = getJoinKeyValue(mainObj, mainIdJoinKey);</span>
-<span class="fc" id="L161">      List relatedIdList = mainIdToManyRelatedId.get(mainIdVal);</span>
-<span class="fc" id="L162">      List&lt;U&gt; populaterList = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L163" title="All 2 branches covered.">      if (!CollectionUtils.isEmpty(relatedIdList)) {</span>
-<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (Object relatedObjId : relatedIdList) {</span>
-<span class="fc" id="L165">          U relatedObj = relatedObjById.get(relatedObjId);</span>
-<span class="pc bpc" id="L166" title="1 of 2 branches missed.">          if (relatedObj != null) {</span>
-<span class="fc" id="L167">            populaterList.add(relatedObj);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">    if (mainObj != null) {</span>
+<span class="fc" id="L159">      Object mainIdVal = getJoinKeyValue(mainObj, mainIdJoinKey);</span>
+<span class="fc" id="L160">      List relatedIdList = mainIdToManyRelatedId.get(mainIdVal);</span>
+<span class="fc" id="L161">      List&lt;U&gt; populaterList = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">      if (!CollectionUtils.isEmpty(relatedIdList)) {</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        for (Object relatedObjId : relatedIdList) {</span>
+<span class="fc" id="L164">          U relatedObj = relatedObjById.get(relatedObjId);</span>
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">          if (relatedObj != null) {</span>
+<span class="fc" id="L166">            populaterList.add(relatedObj);</span>
           }
-<span class="fc" id="L169">        }</span>
+<span class="fc" id="L168">        }</span>
       }
-<span class="fc" id="L171">      setMainObjValue(mainObj, populaterList, mainObjPropertyToPopulateWriteMethod);</span>
+<span class="fc" id="L170">      setMainObjValue(mainObj, populaterList, mainObjPropertyToPopulateWriteMethod);</span>
     }
-<span class="fc" id="L173">  }</span>
+<span class="fc" id="L172">  }</span>
 
   private &lt;T, U&gt; void setMainObjValue(
       T mainObj, List&lt;U&gt; populaterList, Method mainObjPropertyToPopulateWriteMethod) {
     try {
-<span class="fc" id="L178">      mainObjPropertyToPopulateWriteMethod.invoke(mainObj, populaterList);</span>
-<span class="fc" id="L179">    } catch (Exception e) {</span>
-<span class="fc" id="L180">      throw new MapperException(</span>
-<span class="fc" id="L181">          e.getMessage()</span>
+<span class="fc" id="L177">      mainObjPropertyToPopulateWriteMethod.invoke(mainObj, populaterList);</span>
+<span class="fc" id="L178">    } catch (Exception e) {</span>
+<span class="fc" id="L179">      throw new MapperException(</span>
+<span class="fc" id="L180">          e.getMessage()</span>
               + &quot;. Invoking &quot;
               + mainObjPropertyToPopulateWriteMethod
               + &quot; with value &quot;
               + populaterList,
           e);
-<span class="fc" id="L187">    }</span>
-<span class="fc" id="L188">  }</span>
+<span class="fc" id="L186">    }</span>
+<span class="fc" id="L187">  }</span>
 
   private &lt;U&gt; Map&lt;Object, U&gt; mapRelatedObjById(
       List&lt;U&gt; relatedList, JoinProperties relatedIdToThroughFkJp) {
-<span class="fc" id="L192">    Map&lt;Object, U&gt; relatedObjById = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L193">    JoinKey relatedObjIdJoinKey =</span>
-<span class="fc" id="L194">        getJoinKey(this.relatedType, relatedIdToThroughFkJp.getValues().keySet());</span>
+<span class="fc" id="L191">    Map&lt;Object, U&gt; relatedObjById = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L192">    JoinKey relatedObjIdJoinKey =</span>
+<span class="fc" id="L193">        getJoinKey(this.relatedType, relatedIdToThroughFkJp.getValues().keySet());</span>
     try {
-<span class="fc bfc" id="L196" title="All 2 branches covered.">      for (U relatedObj : relatedList) {</span>
-<span class="fc bfc" id="L197" title="All 2 branches covered.">        if (relatedObj != null) {</span>
-<span class="fc" id="L198">          Object relatedIdVal = getJoinKeyValue(relatedObj, relatedObjIdJoinKey);</span>
-<span class="fc bfc" id="L199" title="All 2 branches covered.">          if (relatedIdVal != null) {</span>
-<span class="fc" id="L200">            relatedObjById.put(relatedIdVal, relatedObj);</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">      for (U relatedObj : relatedList) {</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (relatedObj != null) {</span>
+<span class="fc" id="L197">          Object relatedIdVal = getJoinKeyValue(relatedObj, relatedObjIdJoinKey);</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">          if (relatedIdVal != null) {</span>
+<span class="fc" id="L199">            relatedObjById.put(relatedIdVal, relatedObj);</span>
           }
         }
-<span class="fc" id="L203">      }</span>
-<span class="nc" id="L204">    } catch (Exception e) {</span>
-<span class="nc" id="L205">      throw new MapperException(e);</span>
-<span class="fc" id="L206">    }</span>
-<span class="fc" id="L207">    return relatedObjById;</span>
+<span class="fc" id="L202">      }</span>
+<span class="nc" id="L203">    } catch (Exception e) {</span>
+<span class="nc" id="L204">      throw new MapperException(e);</span>
+<span class="fc" id="L205">    }</span>
+<span class="fc" id="L206">    return relatedObjById;</span>
   }
 
   @SuppressWarnings({&quot;unchecked&quot;, &quot;rawtypes&quot;})
@@ -213,35 +212,35 @@ class ToManyThrough extends AbstractRelationship {
       List&lt;?&gt; throughList,
       JoinProperties mainIdToThroughFkJp,
       JoinProperties relatedIdToThroughFkJp) {
-<span class="pc bpc" id="L216" title="1 of 2 branches missed.">    if (CollectionUtils.isEmpty(throughList)) {</span>
-<span class="nc" id="L217">      return new HashMap&lt;&gt;();</span>
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">    if (CollectionUtils.isEmpty(throughList)) {</span>
+<span class="nc" id="L216">      return new HashMap&lt;&gt;();</span>
     }
-    // using rightOperand of JoinProperties
-<span class="fc" id="L220">    JoinKey mainIdJoinKey = getJoinKey(throughType, mainIdToThroughFkJp.getValues().values());</span>
-    // using rightOperand of JoinProperties
-<span class="fc" id="L222">    JoinKey relatedIdJoinKey = getJoinKey(throughType, relatedIdToThroughFkJp.getValues().values());</span>
-<span class="fc" id="L223">    Map&lt;Object, List&gt; mainIdToManyRelatedId = new HashMap&lt;&gt;();</span>
+    // using right properties of JoinProperties
+<span class="fc" id="L219">    JoinKey mainIdJoinKey = getJoinKey(throughType, mainIdToThroughFkJp.getValues().values());</span>
+    // using right properties of JoinProperties
+<span class="fc" id="L221">    JoinKey relatedIdJoinKey = getJoinKey(throughType, relatedIdToThroughFkJp.getValues().values());</span>
+<span class="fc" id="L222">    Map&lt;Object, List&gt; mainIdToManyRelatedId = new HashMap&lt;&gt;();</span>
     try {
-<span class="fc bfc" id="L225" title="All 2 branches covered.">      for (Object throughObj : throughList) {</span>
-<span class="fc bfc" id="L226" title="All 2 branches covered.">        if (throughObj != null) {</span>
-<span class="fc" id="L227">          Object mainIdVal = getJoinKeyValue(throughObj, mainIdJoinKey);</span>
-<span class="fc" id="L228">          Object relatedIdVal = getJoinKeyValue(throughObj, relatedIdJoinKey);</span>
-<span class="pc bpc" id="L229" title="1 of 4 branches missed.">          if (mainIdVal != null &amp;&amp; relatedIdVal != null) {</span>
-<span class="fc" id="L230">            List list = mainIdToManyRelatedId.get(mainIdVal);</span>
-<span class="fc bfc" id="L231" title="All 2 branches covered.">            if (list == null) {</span>
-<span class="fc" id="L232">              list = new ArrayList();</span>
-<span class="fc" id="L233">              list.add(relatedIdVal);</span>
-<span class="fc" id="L234">              mainIdToManyRelatedId.put(mainIdVal, list);</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">      for (Object throughObj : throughList) {</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">        if (throughObj != null) {</span>
+<span class="fc" id="L226">          Object mainIdVal = getJoinKeyValue(throughObj, mainIdJoinKey);</span>
+<span class="fc" id="L227">          Object relatedIdVal = getJoinKeyValue(throughObj, relatedIdJoinKey);</span>
+<span class="pc bpc" id="L228" title="1 of 4 branches missed.">          if (mainIdVal != null &amp;&amp; relatedIdVal != null) {</span>
+<span class="fc" id="L229">            List list = mainIdToManyRelatedId.get(mainIdVal);</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">            if (list == null) {</span>
+<span class="fc" id="L231">              list = new ArrayList();</span>
+<span class="fc" id="L232">              list.add(relatedIdVal);</span>
+<span class="fc" id="L233">              mainIdToManyRelatedId.put(mainIdVal, list);</span>
             } else {
-<span class="fc" id="L236">              list.add(relatedIdVal);</span>
+<span class="fc" id="L235">              list.add(relatedIdVal);</span>
             }
           }
         }
-<span class="fc" id="L240">      }</span>
-<span class="fc" id="L241">      return mainIdToManyRelatedId;</span>
-<span class="nc" id="L242">    } catch (Exception e) {</span>
-<span class="nc" id="L243">      throw new MapperException(e.getMessage(), e);</span>
+<span class="fc" id="L239">      }</span>
+<span class="fc" id="L240">      return mainIdToManyRelatedId;</span>
+<span class="nc" id="L241">    } catch (Exception e) {</span>
+<span class="nc" id="L242">      throw new MapperException(e.getMessage(), e);</span>
     }
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main d1d022f41617c68f0ff267154220a6f41bfafce0 2026-12-18T21:50:35</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 538b151eda01140e11a52576ac808952e286bbcd 2026-12-23T03:16:54</div></body></html>

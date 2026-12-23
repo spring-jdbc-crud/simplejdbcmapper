@@ -13,11 +13,16 @@
  */
 package io.github.simplejdbcmapper.core;
 
+import io.github.simplejdbcmapper.exception.MapperException;
 import io.github.simplejdbcmapper.query.QueryFluent;
 import io.github.simplejdbcmapper.query.Select;
 import io.github.simplejdbcmapper.relationship.RelationshipMapper;
+import java.sql.DatabaseMetaData;
+import java.sql.SQLException;
 import java.util.function.Supplier;
 import javax.sql.DataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.support.DefaultConversionService;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -32,6 +37,7 @@ import org.springframework.util.Assert;
  * @author Antony Joseph
  */
 class SimpleJdbcMapperSupport {
+<span class="fc" id="L40">  private static final Logger logger = LoggerFactory.getLogger(SimpleJdbcMapperSupport.class);</span>
   private final DataSource dataSource;
   private final String schemaName;
   private final String catalogName;
@@ -39,13 +45,15 @@ class SimpleJdbcMapperSupport {
   private final NamedParameterJdbcTemplate npJdbcTemplate;
   private final TableMappingProvider tableMappingProvider;
   private final SqlColumnsProvider sqlColumnsProvider;
+  private final QuotedIdentifier quotedIdentifier;
+
   private JdbcClient jdbcClient;
   // Using Spring's DefaultConversionService as conversionService for
   // SimpleJdbcMapper
-<span class="fc" id="L45">  private ConversionService conversionService = new DefaultConversionService();</span>
+<span class="fc" id="L53">  private ConversionService conversionService = new DefaultConversionService();</span>
   private Supplier&lt;?&gt; recordAuditedOnSupplier;
   private Supplier&lt;?&gt; recordAuditedBySupplier;
-<span class="fc" id="L48">  private boolean conversionServiceManuallySet = false;</span>
+<span class="fc" id="L56">  private boolean conversionServiceManuallySet = false;</span>
 
   /**
    * Constructor.
@@ -54,115 +62,143 @@ class SimpleJdbcMapperSupport {
    * @param schemaName database schema name.
    * @param catalogName database catalog name.
    */
-<span class="fc" id="L57">  public SimpleJdbcMapperSupport(DataSource dataSource, String schemaName, String catalogName) {</span>
-<span class="fc" id="L58">    Assert.notNull(dataSource, &quot;dataSource must not be null&quot;);</span>
-<span class="fc" id="L59">    this.dataSource = dataSource;</span>
-<span class="fc" id="L60">    this.schemaName = schemaName;</span>
-<span class="fc" id="L61">    this.catalogName = catalogName;</span>
-<span class="fc" id="L62">    this.npJdbcTemplate = new NamedParameterJdbcTemplate(dataSource);</span>
-<span class="fc" id="L63">    this.jdbcTemplate = this.npJdbcTemplate.getJdbcTemplate();</span>
-<span class="fc" id="L64">    this.jdbcClient = JdbcClient.create(this.npJdbcTemplate, this.conversionService);</span>
-<span class="fc" id="L65">    this.tableMappingProvider = new TableMappingProvider(schemaName, catalogName);</span>
-<span class="fc" id="L66">    this.sqlColumnsProvider = new SqlColumnsProvider(this.tableMappingProvider);</span>
-<span class="fc" id="L67">  }</span>
+<span class="fc" id="L65">  public SimpleJdbcMapperSupport(DataSource dataSource, String schemaName, String catalogName) {</span>
+<span class="fc" id="L66">    Assert.notNull(dataSource, &quot;dataSource must not be null&quot;);</span>
+<span class="fc" id="L67">    this.dataSource = dataSource;</span>
+<span class="fc" id="L68">    this.schemaName = schemaName;</span>
+<span class="fc" id="L69">    this.catalogName = catalogName;</span>
+<span class="fc" id="L70">    this.npJdbcTemplate = new NamedParameterJdbcTemplate(dataSource);</span>
+<span class="fc" id="L71">    this.jdbcTemplate = this.npJdbcTemplate.getJdbcTemplate();</span>
+<span class="fc" id="L72">    this.jdbcClient = JdbcClient.create(this.npJdbcTemplate, this.conversionService);</span>
+
+<span class="fc" id="L74">    this.quotedIdentifier = getQuotedIdentifierFromDbMetaData();</span>
+<span class="fc" id="L75">    this.tableMappingProvider =</span>
+        new TableMappingProvider(schemaName, catalogName, this.quotedIdentifier);
+<span class="fc" id="L77">    this.sqlColumnsProvider = new SqlColumnsProvider(this.tableMappingProvider);</span>
+<span class="fc" id="L78">  }</span>
 
   public DataSource getDataSource() {
-<span class="fc" id="L70">    return this.dataSource;</span>
+<span class="fc" id="L81">    return this.dataSource;</span>
   }
 
   public JdbcClient getJdbcClient() {
-<span class="fc" id="L74">    return this.jdbcClient;</span>
+<span class="fc" id="L85">    return this.jdbcClient;</span>
   }
 
   public JdbcTemplate getJdbcTemplate() {
-<span class="fc" id="L78">    return this.jdbcTemplate;</span>
+<span class="fc" id="L89">    return this.jdbcTemplate;</span>
   }
 
   public NamedParameterJdbcTemplate getNamedParameterJdbcTemplate() {
-<span class="fc" id="L82">    return this.npJdbcTemplate;</span>
+<span class="fc" id="L93">    return this.npJdbcTemplate;</span>
   }
 
   public &lt;T&gt; void setRecordAuditedBySupplier(Supplier&lt;T&gt; supplier) {
-<span class="fc bfc" id="L86" title="All 2 branches covered.">    if (this.recordAuditedBySupplier == null) {</span>
-<span class="fc" id="L87">      this.recordAuditedBySupplier = supplier;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">    if (this.tableMappingProvider.hasCacheEntries()) {</span>
+<span class="fc" id="L98">      throw new IllegalStateException(</span>
+          &quot;setRecordAuditedBySupplier() should be invoked during configuration of SimpleJdbcMapper&quot;);
+    }
+<span class="fc bfc" id="L101" title="All 2 branches covered.">    if (this.recordAuditedBySupplier == null) {</span>
+<span class="fc" id="L102">      this.recordAuditedBySupplier = supplier;</span>
     } else {
-<span class="fc" id="L89">      throw new IllegalStateException(</span>
+<span class="fc" id="L104">      throw new IllegalStateException(</span>
           &quot;recordAuditedBySupplier was already set and cannot be changed.&quot;);
     }
-<span class="fc" id="L92">  }</span>
+<span class="fc" id="L107">  }</span>
 
   public &lt;T&gt; void setRecordAuditedOnSupplier(Supplier&lt;T&gt; supplier) {
-<span class="fc bfc" id="L95" title="All 2 branches covered.">    if (this.recordAuditedOnSupplier == null) {</span>
-<span class="fc" id="L96">      this.recordAuditedOnSupplier = supplier;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">    if (this.tableMappingProvider.hasCacheEntries()) {</span>
+<span class="fc" id="L111">      throw new IllegalStateException(</span>
+          &quot;setRecordAuditedOnSupplier() should be invoked during configuration of SimpleJdbcMapper&quot;);
+    }
+<span class="fc bfc" id="L114" title="All 2 branches covered.">    if (this.recordAuditedOnSupplier == null) {</span>
+<span class="fc" id="L115">      this.recordAuditedOnSupplier = supplier;</span>
     } else {
-<span class="fc" id="L98">      throw new IllegalStateException(</span>
+<span class="fc" id="L117">      throw new IllegalStateException(</span>
           &quot;recordAuditedOnSupplier was already set and cannot be changed.&quot;);
     }
-<span class="fc" id="L101">  }</span>
+<span class="fc" id="L120">  }</span>
 
   public ConversionService getConversionService() {
-<span class="fc" id="L104">    return this.conversionService;</span>
+<span class="fc" id="L123">    return this.conversionService;</span>
   }
 
   public String getSchemaName() {
-<span class="fc" id="L108">    return this.schemaName;</span>
+<span class="fc" id="L127">    return this.schemaName;</span>
   }
 
   public String getCatalogName() {
-<span class="fc" id="L112">    return this.catalogName;</span>
+<span class="fc" id="L131">    return this.catalogName;</span>
   }
 
   public String getFullyQualifiedTableName(Class&lt;?&gt; entityType) {
-<span class="fc" id="L116">    TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);</span>
-<span class="fc" id="L117">    return tableMapping.fullyQualifiedTableName();</span>
+<span class="fc" id="L135">    TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);</span>
+<span class="fc" id="L136">    return tableMapping.fullyQualifiedTableName();</span>
   }
 
   public String getSqlColumns(Class&lt;?&gt; entityType) {
-<span class="fc" id="L121">    return this.sqlColumnsProvider.getSqlColumns(entityType);</span>
+<span class="fc" id="L140">    return this.sqlColumnsProvider.getSqlColumns(entityType);</span>
   }
 
   public String getSqlColumns(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="fc" id="L125">    return this.sqlColumnsProvider.getSqlColumns(entityType, tableAlias);</span>
+<span class="fc" id="L144">    return this.sqlColumnsProvider.getSqlColumns(entityType, tableAlias);</span>
   }
 
   public String getSqlColumns(MultiEntity multiEntity) {
-<span class="fc" id="L129">    return this.sqlColumnsProvider.getSqlColumns(multiEntity);</span>
+<span class="fc" id="L148">    return this.sqlColumnsProvider.getSqlColumns(multiEntity);</span>
   }
 
   public QueryFluent.Query select(MultiEntity multiEntity) {
-<span class="fc" id="L133">    return new Select(getSqlColumns(multiEntity));</span>
+<span class="fc" id="L152">    return new Select(getSqlColumns(multiEntity));</span>
   }
 
   public QueryFluent.Query select(Class&lt;?&gt; entityType) {
-<span class="fc" id="L137">    return new Select(getSqlColumns(entityType));</span>
+<span class="fc" id="L156">    return new Select(getSqlColumns(entityType));</span>
   }
 
   public QueryFluent.Query select(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="fc" id="L141">    return new Select(getSqlColumns(entityType, tableAlias));</span>
+<span class="fc" id="L160">    return new Select(getSqlColumns(entityType, tableAlias));</span>
   }
 
   public &lt;T&gt; EntityRowMapper&lt;T&gt; entityRowMapper(Class&lt;T&gt; entityType) {
-<span class="fc" id="L145">    TableMapping tableMapping = getTableMapping(entityType);</span>
-<span class="fc" id="L146">    return new EntityRowMapper&lt;&gt;(tableMapping, this.conversionService, 1);</span>
+<span class="fc" id="L164">    TableMapping tableMapping = getTableMapping(entityType);</span>
+<span class="fc" id="L165">    return new EntityRowMapper&lt;&gt;(tableMapping, this.conversionService, 1);</span>
   }
 
   public ResultSetExtractor&lt;RelationshipMapper&gt; resultSetExtractor(MultiEntity multiEntity) {
-<span class="fc" id="L150">    return new RelationshipMapperExtractor(</span>
+<span class="fc" id="L169">    return new RelationshipMapperExtractor(</span>
         multiEntity, this.tableMappingProvider, this.conversionService);
   }
 
   TableMapping getTableMapping(Class&lt;?&gt; entityType) {
-<span class="fc" id="L155">    return this.tableMappingProvider.getTableMapping(entityType);</span>
+<span class="fc" id="L174">    return this.tableMappingProvider.getTableMapping(entityType);</span>
   }
 
   @SuppressWarnings(&quot;rawtypes&quot;)
   Supplier getRecordAuditedBySupplier() {
-<span class="fc" id="L160">    return this.recordAuditedBySupplier;</span>
+<span class="fc" id="L179">    return this.recordAuditedBySupplier;</span>
   }
 
   @SuppressWarnings(&quot;rawtypes&quot;)
   Supplier getRecordAuditedOnSupplier() {
-<span class="fc" id="L165">    return this.recordAuditedOnSupplier;</span>
+<span class="fc" id="L184">    return this.recordAuditedOnSupplier;</span>
+  }
+
+  private QuotedIdentifier getQuotedIdentifierFromDbMetaData() {
+    try {
+<span class="fc" id="L189">      DatabaseMetaData databaseMetaData = InternalUtils.getDatabaseMetaData(this.dataSource);</span>
+<span class="fc" id="L190">      QuotedIdentifier qIdentifier =</span>
+          new QuotedIdentifier(
+<span class="fc" id="L192">              databaseMetaData.getIdentifierQuoteString(),</span>
+<span class="fc" id="L193">              databaseMetaData.storesUpperCaseIdentifiers(),</span>
+              false);
+<span class="pc bpc" id="L195" title="1 of 2 branches missed.">      if (logger.isDebugEnabled()) {</span>
+<span class="fc" id="L196">        logger.debug(&quot;Initial quotedIdentier: %s&quot;.formatted(qIdentifier));</span>
+      }
+<span class="fc" id="L198">      return qIdentifier;</span>
+<span class="nc" id="L199">    } catch (SQLException e) {</span>
+<span class="nc" id="L200">      throw new MapperException(&quot;Failed to get quoted indentifier information&quot;, e);</span>
+    }
   }
 
   /**
@@ -171,14 +207,14 @@ class SimpleJdbcMapperSupport {
    */
   @Deprecated(since = &quot;2.5.0&quot;, forRemoval = true)
   public void setConversionService(ConversionService conversionService) {
-<span class="fc" id="L174">    Assert.notNull(conversionService, &quot;conversionService must not be null&quot;);</span>
-<span class="fc bfc" id="L175" title="All 2 branches covered.">    if (this.conversionServiceManuallySet) {</span>
-<span class="fc" id="L176">      throw new IllegalStateException(&quot;conversionService was already set and cannot be changed.&quot;);</span>
+<span class="fc" id="L210">    Assert.notNull(conversionService, &quot;conversionService must not be null&quot;);</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">    if (this.conversionServiceManuallySet) {</span>
+<span class="fc" id="L212">      throw new IllegalStateException(&quot;conversionService was already set and cannot be changed.&quot;);</span>
     } else {
-<span class="fc" id="L178">      this.conversionService = conversionService;</span>
-<span class="fc" id="L179">      this.jdbcClient = JdbcClient.create(this.npJdbcTemplate, conversionService);</span>
-<span class="fc" id="L180">      this.conversionServiceManuallySet = true;</span>
+<span class="fc" id="L214">      this.conversionService = conversionService;</span>
+<span class="fc" id="L215">      this.jdbcClient = JdbcClient.create(this.npJdbcTemplate, conversionService);</span>
+<span class="fc" id="L216">      this.conversionServiceManuallySet = true;</span>
     }
-<span class="fc" id="L182">  }</span>
+<span class="fc" id="L218">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main d1d022f41617c68f0ff267154220a6f41bfafce0 2026-12-18T21:50:35</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 538b151eda01140e11a52576ac808952e286bbcd 2026-12-23T03:16:54</div></body></html>

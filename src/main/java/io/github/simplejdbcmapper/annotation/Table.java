@@ -28,6 +28,7 @@ import java.lang.annotation.Target;
  * name = "tablename"
  * schema = "schemaname"
  * catalog = "catalogname"
+ * quoted = true
  *
  * {@literal @}Table(name="products")
  *  public class Product{
@@ -45,6 +46,11 @@ import java.lang.annotation.Target;
  *  }
  *
  *  {@literal @}Table(name="products", schema="someSchemaName", catalog="someCatalogName")
+ *  public class Product{
+ *    .....
+ *  }
+ *
+ *  {@literal @}Table(name="products", quoted=true)
  *  public class Product{
  *    .....
  *  }

@@ -15,16 +15,16 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
 [JDK and Spring version requirements](#jdk-and-spring-version-requirements)  
 [Spring bean configuration for SimpleJdbcMapper](#spring-bean-configuration-for-simplejdbcmapper)  
 [Annotations](#annotations)   
+[Quoted Identifiers](#quoted-identifiers)  
 [Assembling relationships from SQL queries](#assembling-relationships-from-sql-queries) :sparkler:  
-[Composite id support](#composite-id-support)  :sparkler: (since 2.7.0)     
+[Composite id support](#composite-id-support)  :sparkler:       
 [BLOB CLOB mapping](#blob-clob-mapping)  
 [Enum mapping](#enum-mapping)  
 [Configuration for auto assigning @CreatedBy, @UpdateBy, @CreatedOn, @UpdatedOn](#configuration-for-auto-assigning-createdby-updateby-createdon-updatedon)  
 [Accessing JdbcTemplate JdbcClient](#accessing-jdbctemplate-jdbcclient)  
 [Custom converters](#custom-converters)  
 [SonarQube s2077 issue](#sonarqube-s2077-issue)    
-[Logging](#logging)  
-[Limitations](#limitations)  
+[Logging](#logging)   
 [Upgrading to 2.x from 1.x](#upgrading-to-2x-from-1x)  
 [Troubleshooting](#troubleshooting)  
 [Bug Report](https://github.com/spring-jdbc-crud/simplejdbcmapper/issues) 
@@ -138,7 +138,9 @@ SimpleJdbcMapper should always be prepared in a Spring application context and g
 
 **Note: An instance of SimpleJdbcMapper is thread safe once configured.**
 
-Examples for different databases below. Depending on the versions of springboot/database/driver, there could be some differences to the properties. The properties are same as datasource properties used to configure Spring JdbcTemplate.
+Examples for different databases below. Depending on the versions of springboot/database/driver, there could be some differences to the properties and url. The datasource configuration is exactly the same as for Spring JdbcTemplate.
+
+You can configure multiple SimpleJdbMappers. See Spring documentation for configuring multiple datasources and use those datasources to configure multiple SimpleJdbcMappers.
 
 **PostgreSQL**
 
@@ -153,7 +155,7 @@ spring.datasource.driver-class-name=org.postgresql.Driver
   // DataSource properties are read from application.properties.
   @Bean
   @ConfigurationProperties(prefix = "spring.datasource")
-  public DataSource sqlDataSource() {
+  public DataSource dataSource() {
     return DataSourceBuilder.create().build();
   }
 
@@ -179,7 +181,7 @@ spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
   // DataSource properties are read from application.properties.
   @Bean
   @ConfigurationProperties(prefix = "spring.datasource")
-  public DataSource sqlDataSource() {
+  public DataSource dataSource() {
     return DataSourceBuilder.create().build();
   }
 
@@ -205,7 +207,7 @@ spring.datasource.driver-class-name=oracle.jdbc.driver.OracleDriver
   // DataSource properties are read from application.properties.
   @Bean
   @ConfigurationProperties(prefix = "spring.datasource")
-  public DataSource sqlDataSource() {
+  public DataSource dataSource() {
     return DataSourceBuilder.create().build();
   }
   
@@ -231,7 +233,7 @@ spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
   // DataSource properties are read from application.properties.
   @Bean
   @ConfigurationProperties(prefix = "spring.datasource")
-  public DataSource sqlDataSource() {
+  public DataSource dataSource() {
     return DataSourceBuilder.create().build();
   }
   
@@ -250,9 +252,21 @@ Using the 3 annotations @Table, @Id and @Column you get single line CRUD and als
 
 1.**@Table**
 
-Required class level annotation. The schema/catalog attributes set with @Table will override corresponding values on the SimpleJdbcMapper() constructor (if any). **Table names with spaces are not supported.**
+Required class level annotation. The schema/catalog attributes set with @Table will override corresponding values on the SimpleJdbcMapper() constructor (if any).   
+
+Quoted identifiers which are needed to handle table/column names with spaces or are reserved keywords etc is available since 2.8.0. See [Quoted Identifiers](#quoted-identifiers) for more details. 
+
+``` 
+// This will quote the table (schema/catalog if there) and all the column names in this class using the quote string of the target database.
+@Table(name="product", quoted=true)
+class Product {
+  ...
+}
+```
 
 Multiple classes can be mapped to the same table. For example if you have a table with large number of columns you could have 2 objects mapped to it. One with a few commonly used columns and another with all the columns.
+
+Some examples of the annotation:  
 
 ```java 
 
@@ -275,19 +289,15 @@ class Product {
 class Product {
   ...
 }
-
 ```
 
 2.**@Id**
 
 The @Id annotation is required and can be of any non-primitive java type. Composite ids are supported (since 2.7.0). To define a composite id annotate the individual properties with the @Id annotation. Auto generation for individual properties of the composite id is supported. See [Composite id support](#composite-id-support)  
 
-There are 2 forms of usage for this.
-
 **Auto generated id**
 
-```java 
-
+```
 @Table(name="product")
 class Product {
  @Id(type=IdType.AUTO_GENERATED)
@@ -298,10 +308,9 @@ class Product {
 ```
 After a successful insert() operation the productId property will be populated with the generated id.
 
-**NON auto generated id**
+**NON auto generated id**  
 
-```java 
-
+```
 @Table(name="orders")
 class Order {
  @Id
@@ -309,23 +318,34 @@ class Order {
   ...
 }
 ```
-
 In this case you will have to manually set the id value before invoking insert()  
 
+
+**Composite Id**  
+Composite ids can be configured by annotating the corresponding properties with @Id. See [Composite id support](#composite-id-support) for more details.     
+
+```
+@Table(name="vehicle")
+public class Vehicle {
+   @Id String model;
+   @Id String year;
+   ....
+}
+```
 3.**@Column**
 
 Properties that need be persisted to the database will need @Column annotation unless the property is already annotated with one of the other annotations (@Id, @Version, @CreatedOn @CreatedBy @UpdatedOn @UpdatedBy). @Column can be used along with the other annotations to map a property to a non-default column name. The default column name is camel case property name converted to underscore case name (e.g., property 'lastName' maps to column 'last_name' by default). **Primitive java types are not supported**. Use corresponding wrapper classes.
+
+When the "quoted" attribute on the @Table annotation is set to true all the columns belonging to the entity also get quoted. See [Quoted Identifiers](#quoted-identifiers) for more details.
 
 **@Column** 
 This will map the property to a column using the default naming convention of camel case to underscore case. For example property 'lastName' will map to column 'last_name' by default.  
 
 **@Column(name = "somecolumnname")** 
-This will map the property to the column specified by the 'name' attribute.  **Note that column names with spaces are not supported.**  
+This will map the property to the column specified by the 'name' attribute.
 
 **@Column(converter = YourImplementionOfAttributeConverter.class)**  
 An [AttributeConverter](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/AttributeConverter.html) transforms a Java type (T) into a database-compatible column representation (U) and back again.
-
-It is the responsibility of the converter writer to specify the correct java type for the corresponding database column for use by the JDBC driver. 
 
 For more details see [Custom converters](#custom-converters)  
 
@@ -413,12 +433,27 @@ class Product {
   
 }
 ```
+## Quoted identifiers  
+To turn on quoted identifiers, which handles table/column names with spaces or are keywords etc, set the quoted attribute to true on the @Table annotation like below. 
+
+``` 
+@Table(name="product", quoted=true)
+class Product {
+  ...
+}
+```
+This will quote the table names including schema/catalog (if any) and all the column names of this entity using the quote string of the target database.  The quote string is retrieved using the jdbc api [DatabaseMetaData.getIdentifierQuoteString](https://docs.oracle.com/javase/8/docs/api/java/sql/DatabaseMetaData.html#getIdentifierQuoteString--). **Do not manually quote table or column names**. For most databases quoted identifiers are case sensitive so make sure the schema/table/column names exactly match that in the database when using this feature.  
+
+The default for SimpleJdbcMapper is no quotes. 
+
 ## Assembling relationships from SQL queries
 The API supports toOne(), toMany() and toMany().through() (for many to many relationships through an intermediate table) relationships. It also allows relationships to be built from multiple separate queries.
 
 When constructing the SQL **always** use the library methods [getSqlColumns()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity)) or [select()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity)) to get the columns for the SELECT statement.
 
 **No hidden queries are issued by the library to assemble relationships.**
+
+See [Composite id support](#composite-id-support) for assembling relationships with composite keys.
 
 If you are using SonarQube for static code analysis in your project, you will need to use **select().clauses()** when constructing the SQL string. See [SonarQube s2077 issue](#sonarqube-s2077-issue).
 
@@ -619,7 +654,7 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
 ```
 
 ## Composite id support
-To configure an entity with a composite id use the @Id annotation on the individual properties that make up the composite id. Auto generation of individual properties of a composite id is supported (some jdbc drivers like Mysql and SqlServer do not support more than one auto generated identifiers).
+To configure an entity with a composite id use the @Id annotation on the individual properties that make up the composite id. Auto generation of individual properties of a composite id is supported (some jdbc drivers do not support more than one auto generated identifiers).
 
 The differences when using an entity with a composite id are mentioned below. All other features are similar to single id entities.
 
@@ -639,7 +674,7 @@ public class Vehicle {
 
 * findById(), deleteById() 
 
-To use these methods the composite id has to be defined as a java Record. The property name and type of the Record properties should exactly match that of the entities composite id.
+For the id arguments to these methods, the composite id has to be defined as a java Record. The property name and type of the Record properties should exactly match that of the entities composite id.
 
 ```
 // For the above shown Vehicle entity, the composite id definition
@@ -669,6 +704,7 @@ Relationship vehicleToManyPart = Relationship.type(Vehicle.class)
                                              .populate("parts");
 ```
 
+**Always make sure you are using the correct properties to match for JoinProperties **.
 
 
 ## BLOB CLOB mapping
@@ -848,10 +884,7 @@ Uses the same logging configurations as Spring. In application.properties:
  logging.level.org.springframework.jdbc.core.StatementCreatorUtils=TRACE
 
  ```
- 
-## Limitations
 
-1. Table/column names with spaces or those matching database specific reserved keywords are not supported. i.e no support for quoted identifiers. Use JdbcTemplate directly in this case.
 
 ## Upgrading to 2.x from 1.x
 The 2.x release has removed the dependency on database table column meta-data for mapping totally.

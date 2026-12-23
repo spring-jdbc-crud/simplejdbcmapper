@@ -266,7 +266,7 @@ class UpdateOperation extends AbstractCrud {
 
     if (versionPropMapping != null) {
       sql.append(" AND ")
-          .append(versionPropMapping.getColumnName())
+          .append(versionPropMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()))
           .append(" = :")
           .append(versionPropMapping.getPropertyName());
       params.add(versionPropMapping.getPropertyName());

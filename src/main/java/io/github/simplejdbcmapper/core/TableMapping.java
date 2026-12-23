@@ -196,14 +196,10 @@ class TableMapping {
   }
 
   private String getQuotedName(String name) {
-    String str = "";
-    if (StringUtils.hasText(name)) {
-      if (this.quotedIdentifier.quoted()) {
-        str += this.quotedIdentifier.quoteString() + name + this.quotedIdentifier.quoteString();
-      } else {
-        str += name;
-      }
+    if (this.quotedIdentifier.quoted()) {
+      return this.quotedIdentifier.quoteString() + name + this.quotedIdentifier.quoteString();
+    } else {
+      return name;
     }
-    return str;
   }
 }

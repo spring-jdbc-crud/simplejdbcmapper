@@ -103,7 +103,7 @@ class InsertOperation extends AbstractCrud {
     MapSqlParameterSource mapSqlParameterSource = new MapSqlParameterSource();
     for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {
       Object val = ew.getPropertyValue(propMapping);
-      String columnName = propMapping.getColumnName();
+      String columnName = getColumnNameForInsert(propMapping, tableMapping.getQuotedIdentifier());
       addMapSqlParameterSource(mapSqlParameterSource, val, columnName, propMapping);
     }
     return mapSqlParameterSource;

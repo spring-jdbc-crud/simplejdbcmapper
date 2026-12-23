@@ -43,7 +43,7 @@ public class Order {
   private Person person;
 
   public Long getId() {
-    return id;
+    return this.id;
   }
 
   public void setId(Long id) {
@@ -51,7 +51,7 @@ public class Order {
   }
 
   public LocalDateTime getOrderDate() {
-    return orderDate;
+    return this.orderDate;
   }
 
   public void setOrderDate(LocalDateTime orderDate) {
@@ -59,7 +59,7 @@ public class Order {
   }
 
   public Integer getCustomerId() {
-    return customerId;
+    return this.customerId;
   }
 
   public void setCustomerId(Integer customerId) {
@@ -67,7 +67,7 @@ public class Order {
   }
 
   public String getStatus() {
-    return status;
+    return this.status;
   }
 
   public void setStatus(String status) {
@@ -75,7 +75,7 @@ public class Order {
   }
 
   public LocalDateTime getCreatedOn() {
-    return createdOn;
+    return this.createdOn;
   }
 
   public void setCreatedOn(LocalDateTime createdOn) {
@@ -83,7 +83,7 @@ public class Order {
   }
 
   public String getCreatedBy() {
-    return createdBy;
+    return this.createdBy;
   }
 
   public void setCreatedBy(String createdBy) {
@@ -91,7 +91,7 @@ public class Order {
   }
 
   public LocalDateTime getUpdatedOn() {
-    return updatedOn;
+    return this.updatedOn;
   }
 
   public void setUpdatedOn(LocalDateTime updatedOn) {
@@ -99,7 +99,7 @@ public class Order {
   }
 
   public String getUpdatedBy() {
-    return updatedBy;
+    return this.updatedBy;
   }
 
   public void setUpdatedBy(String updatedBy) {
@@ -107,7 +107,7 @@ public class Order {
   }
 
   public Integer getVersion() {
-    return version;
+    return this.version;
   }
 
   public void setVersion(Integer version) {
@@ -115,7 +115,7 @@ public class Order {
   }
 
   public Customer getCustomer() {
-    return customer;
+    return this.customer;
   }
 
   public void setCustomer(Customer customer) {
@@ -123,7 +123,7 @@ public class Order {
   }
 
   public List<OrderLine> getOrderLines() {
-    return orderLines;
+    return this.orderLines;
   }
 
   public void setOrderLines(List<OrderLine> orderLines) {
@@ -131,7 +131,7 @@ public class Order {
   }
 
   public Person getPerson() {
-    return person;
+    return this.person;
   }
 
   public void setPerson(Person person) {
@@ -139,7 +139,7 @@ public class Order {
   }
 
   public String getLastMappedCol() {
-    return lastMappedCol;
+    return this.lastMappedCol;
   }
 
   public void setLastMappedCol(String lastMappedCol) {

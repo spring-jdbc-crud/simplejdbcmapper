@@ -254,7 +254,7 @@ Using the 3 annotations @Table, @Id and @Column you get single line CRUD and als
 
 Required class level annotation. The schema/catalog attributes set with @Table will override corresponding values on the SimpleJdbcMapper() constructor (if any).   
 
-Quoted identifiers which are needed to handle table/column names with spaces or are reserved keywords etc is available since 2.8.0. See [Quoted Identifiers](#quoted-identifiers) for more details. 
+- Quoted identifiers which are needed to handle table/column names with spaces or are reserved keywords etc is available since 2.8.0. See [Quoted Identifiers](#quoted-identifiers) for more details. 
 
 ``` 
 // This will quote the table (schema/catalog if there) and all the column names in this class using the quote string of the target database.
@@ -264,12 +264,13 @@ class Product {
 }
 ```
 
-Multiple classes can be mapped to the same table. For example if you have a table with large number of columns you could have 2 objects mapped to it. One with a few commonly used columns and another with all the columns.
-
-Some examples of the annotation:  
+- Multiple classes can be mapped to the same table. For example if you have a table with large number of columns you could have 2 objects mapped to it. One with a few commonly used columns and another with all the columns.
 
 ```java 
+```
+- Some examples of the annotation:  
 
+```java 
 @Table(name="product")
 class Product {
   ...
@@ -280,7 +281,7 @@ class Product {
   ...
 }
 
-@Table(name="product", catalog="someCatalogName")  // for mysql, database name is synonymous with catalog name 
+@Table(name="product", catalog="someCatalogName") 
 class Product {
   ...
 }

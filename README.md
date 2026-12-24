@@ -17,7 +17,7 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
 [Annotations](#annotations)   
 [Quoted Identifiers](#quoted-identifiers)  
 [Assembling relationships from SQL queries](#assembling-relationships-from-sql-queries) :sparkler:  
-[Composite id support](#composite-id-support)  :sparkler:       
+[Composite id support](#composite-id-support)         
 [BLOB CLOB mapping](#blob-clob-mapping)  
 [Enum mapping](#enum-mapping)  
 [Configuration for auto assigning @CreatedBy, @UpdateBy, @CreatedOn, @UpdatedOn](#configuration-for-auto-assigning-createdby-updateby-createdon-updatedon)  

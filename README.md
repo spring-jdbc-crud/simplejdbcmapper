@@ -456,8 +456,6 @@ When constructing the SQL **always** use the library methods [getSqlColumns()](h
 
 See [Composite id support](#composite-id-support) for assembling relationships with composite keys.
 
-If you are using SonarQube for static code analysis in your project, you will need to use **select().clauses()** when constructing the SQL string. See [SonarQube s2077 issue](#sonarqube-s2077-issue).
-
 An implementation of the relationship examples below and other features of the library are available in the [Demo Application](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper). It has an embedded h2 database with tables populated. There is no configuration required and is simple to install and run.  
 
 ### 1.ToMany relationship:
@@ -505,6 +503,7 @@ An implementation of the relationship examples below and other features of the l
 1. The [ResultSetExtractor](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#resultSetExtractor%28io.github.simplejdbcmapper.core.MultiEntity%29) expects columns to be in a specific order since it uses position indexes to retrieve data from the ResultSet. **Do not modify the sql columns** returned from the [getSqlColumns()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity)) or [select()](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity)) methods.
 2. [RelationshipMapper](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/RelationshipMapper.html) holds the query results and works with the information provided by the Relationship to assemble the relationship tree. No hidden queries are issued to assemble relationships.   
 3. A [Relationship](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/Relationship.html) is thread safe. This allows you to define a relationship once for example as a 'static final' variable and use it with different query results which have the same relationship.
+4. If you are using SonarQube for static code analysis in your project, you will need to use **select().clauses()** when constructing the SQL string. See [SonarQube s2077 issue](#sonarqube-s2077-issue).
 
 ### 2.Multiple relationships with one query (toOne and toMany)
 - Order has many OrderLine   

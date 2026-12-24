@@ -37,7 +37,7 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
 5. Manage your transactions using Spring as the library uses JdbcTemplate for all database interactions.
 6. The library has a specific feature set; CRUD and assembling relationships. For everything else for example aggregation/projection queries, stored procedure calls, batch processing etc use JdbcTemplate/JdbcClient.
 7. To view the SQL use Spring logging (See [logging](#logging)).
-8. Tests are run against PostgreSQL, MySQL, Oracle, SQLServer. Should work with other databases.
+8. Tests are run against PostgreSQL, MySQL, Oracle, SQLServer. Should work with other databases since library has no conditional logic by database type.
 [![CI simplejdbcmapper](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml)
 9. Only dependency is Spring JDBC libraries. No other external dependencies.
  
@@ -138,9 +138,9 @@ SimpleJdbcMapper should always be prepared in a Spring application context and g
 
 **Note: An instance of SimpleJdbcMapper is thread safe once configured.**
 
-Examples for different databases below. Depending on the versions of springboot/database/driver, there could be some differences to the properties and url. The datasource configuration is exactly the same as for Spring JdbcTemplate.
-
 You can configure multiple SimpleJdbMappers. See Spring documentation for configuring multiple datasources and use those datasources to configure multiple SimpleJdbcMappers.
+
+Examples for different databases below. Depending on the versions of springboot/database/driver, there could be some differences to the properties and url. The datasource configuration is exactly the same as for Spring JdbcTemplate.
 
 **PostgreSQL**
 
@@ -776,8 +776,6 @@ private String clobData;
 ## Enum mapping
 Enums should always be mapped to a database column which stores strings. It uses the enum.name() to get the string value to store in the database and uses Spring's DefaultConverterService behind the scenes to convert the String back to the Enum when reading from database.  
 
-Note: when binding an enum value to a "WHERE" clause in your custom queries you will need to provide the enum.name() value manually. 
-
 ```
 public enum StatusEnum {
 	OPEN, CLOSED;
@@ -814,8 +812,6 @@ There is no requirement that you have to use the underlying JdbcTemplate for you
 An [AttributeConverter](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/AttributeConverter.html) transforms a Java type (T) into a database-compatible column representation (U) and back again.
 
 It is the responsibility of the converter writer to specify the correct java type for the corresponding database column for use by the JDBC driver. 
-
-Note: when binding a attribute value which has a converter to a "WHERE" clause in your custom queries, you will need to provide the converted value manually.  
 
 Configuration of the converter is done using the @Column annotation. Example
 

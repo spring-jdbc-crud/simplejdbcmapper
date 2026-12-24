@@ -704,7 +704,7 @@ Relationship vehicleToManyPart = Relationship.type(Vehicle.class)
                                              .populate("parts");
 ```
 
-**Always make sure you are using the correct properties to match for JoinProperties **.
+**Always make sure you are using the correct properties to match for JoinProperties**.
 
 
 ## BLOB CLOB mapping

@@ -118,25 +118,23 @@ class RelationshipMapperExtractor implements ResultSetExtractor&lt;RelationshipM
       throws IllegalAccessException, InvocationTargetException {
 <span class="fc" id="L119">    Object idVal = null;</span>
 <span class="fc bfc" id="L120" title="All 2 branches covered.">    if (idDetail.isCompositeId()) {</span>
-<span class="fc" id="L121">      List&lt;Object&gt; values = new ArrayList&lt;&gt;(idDetail.getPropertyMappings().size());</span>
+<span class="fc" id="L121">      List&lt;Object&gt; compositeIdVal = new ArrayList&lt;&gt;(idDetail.getPropertyMappings().size());</span>
 <span class="fc bfc" id="L122" title="All 2 branches covered.">      for (PropertyMapping propMapping : idDetail.getPropertyMappings()) {</span>
-<span class="fc" id="L123">        values.add(propMapping.getReadMethod().invoke(obj));</span>
+<span class="fc" id="L123">        compositeIdVal.add(propMapping.getReadMethod().invoke(obj));</span>
 <span class="fc" id="L124">      }</span>
-<span class="pc bpc" id="L125" title="2 of 4 branches missed.">      if (!values.isEmpty() &amp;&amp; !values.contains(null)) {</span>
-<span class="fc" id="L126">        idVal = values;</span>
-      }
-<span class="fc" id="L128">    } else {</span>
-<span class="fc" id="L129">      idVal = idDetail.getPropertyMappings().get(0).getReadMethod().invoke(obj);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">      idVal = compositeIdVal.contains(null) ? null : compositeIdVal;</span>
+<span class="fc" id="L126">    } else {</span>
+<span class="fc" id="L127">      idVal = idDetail.getPropertyMappings().get(0).getReadMethod().invoke(obj);</span>
     }
-<span class="fc" id="L131">    return idVal;</span>
+<span class="fc" id="L129">    return idVal;</span>
   }
 
   @SuppressWarnings(&quot;rawtypes&quot;)
-<span class="fc" id="L135">  record EntityExtractor(</span>
+<span class="fc" id="L133">  record EntityExtractor(</span>
       Class&lt;?&gt; entityType,
       EntityRowMapper&lt;?&gt; rowMapper,
       List result,
       IdDetail idDetail,
       Set idSet) {}
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 3ed602428f7ce334196603100ede5214737ab255 2026-12-23T22:41:25</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main f8640d09e2fba9042a2ab90ecdd6409020f631c5 2026-12-25T18:22:33</div></body></html>

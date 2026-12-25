@@ -192,12 +192,10 @@ class SimpleJdbcMapperSupport {
 <span class="fc" id="L192">              databaseMetaData.getIdentifierQuoteString(),</span>
 <span class="fc" id="L193">              databaseMetaData.storesUpperCaseIdentifiers(),</span>
               false);
-<span class="pc bpc" id="L195" title="1 of 2 branches missed.">      if (logger.isDebugEnabled()) {</span>
-<span class="fc" id="L196">        logger.debug(&quot;Initial quotedIdentier: %s&quot;.formatted(qIdentifier));</span>
-      }
-<span class="fc" id="L198">      return qIdentifier;</span>
-<span class="nc" id="L199">    } catch (SQLException e) {</span>
-<span class="nc" id="L200">      throw new MapperException(&quot;Failed to get quoted indentifier information&quot;, e);</span>
+<span class="fc" id="L195">      logger.info(&quot;Initial quoted identfier information: {}&quot;, qIdentifier);</span>
+<span class="fc" id="L196">      return qIdentifier;</span>
+<span class="nc" id="L197">    } catch (SQLException e) {</span>
+<span class="nc" id="L198">      throw new MapperException(&quot;Failed to get quoted indentifier information&quot;, e);</span>
     }
   }
 
@@ -207,14 +205,14 @@ class SimpleJdbcMapperSupport {
    */
   @Deprecated(since = &quot;2.5.0&quot;, forRemoval = true)
   public void setConversionService(ConversionService conversionService) {
-<span class="fc" id="L210">    Assert.notNull(conversionService, &quot;conversionService must not be null&quot;);</span>
-<span class="fc bfc" id="L211" title="All 2 branches covered.">    if (this.conversionServiceManuallySet) {</span>
-<span class="fc" id="L212">      throw new IllegalStateException(&quot;conversionService was already set and cannot be changed.&quot;);</span>
+<span class="fc" id="L208">    Assert.notNull(conversionService, &quot;conversionService must not be null&quot;);</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">    if (this.conversionServiceManuallySet) {</span>
+<span class="fc" id="L210">      throw new IllegalStateException(&quot;conversionService was already set and cannot be changed.&quot;);</span>
     } else {
-<span class="fc" id="L214">      this.conversionService = conversionService;</span>
-<span class="fc" id="L215">      this.jdbcClient = JdbcClient.create(this.npJdbcTemplate, conversionService);</span>
-<span class="fc" id="L216">      this.conversionServiceManuallySet = true;</span>
+<span class="fc" id="L212">      this.conversionService = conversionService;</span>
+<span class="fc" id="L213">      this.jdbcClient = JdbcClient.create(this.npJdbcTemplate, conversionService);</span>
+<span class="fc" id="L214">      this.conversionServiceManuallySet = true;</span>
     }
-<span class="fc" id="L218">  }</span>
+<span class="fc" id="L216">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 3ed602428f7ce334196603100ede5214737ab255 2026-12-23T22:41:25</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main f8640d09e2fba9042a2ab90ecdd6409020f631c5 2026-12-25T18:22:33</div></body></html>

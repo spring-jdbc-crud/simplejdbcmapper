@@ -59,7 +59,7 @@ class TableMappingProvider {
       String schema = getSchemaForTable(tableAnnotation);
       List<Field> fields = getAllFields(entityType);
       List<PropertyMapping> propertyMappings = getPropertyMappings(entityType, fields);
-      IdDetail idPropertyInfo = new IdDetail(propertyMappings);
+      IdDetail idDetail = new IdDetail(propertyMappings);
 
       QuotedIdentifier qIdentifier = this.quotedIdentifier;
       if (tableAnnotation.quoted()) {
@@ -67,13 +67,7 @@ class TableMappingProvider {
       }
       tableMapping =
           new TableMapping(
-              entityType,
-              tableName,
-              schema,
-              catalog,
-              idPropertyInfo,
-              qIdentifier,
-              propertyMappings);
+              entityType, tableName, schema, catalog, idDetail, qIdentifier, propertyMappings);
 
       this.tableMappingCache.put(entityType, tableMapping);
     }

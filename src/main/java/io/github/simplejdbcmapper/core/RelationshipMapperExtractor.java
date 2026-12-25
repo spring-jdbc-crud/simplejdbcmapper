@@ -118,13 +118,11 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
       throws IllegalAccessException, InvocationTargetException {
     Object idVal = null;
     if (idDetail.isCompositeId()) {
-      List<Object> values = new ArrayList<>(idDetail.getPropertyMappings().size());
+      List<Object> compositeIdVal = new ArrayList<>(idDetail.getPropertyMappings().size());
       for (PropertyMapping propMapping : idDetail.getPropertyMappings()) {
-        values.add(propMapping.getReadMethod().invoke(obj));
+        compositeIdVal.add(propMapping.getReadMethod().invoke(obj));
       }
-      if (!values.isEmpty() && !values.contains(null)) {
-        idVal = values;
-      }
+      idVal = compositeIdVal.contains(null) ? null : compositeIdVal;
     } else {
       idVal = idDetail.getPropertyMappings().get(0).getReadMethod().invoke(obj);
     }

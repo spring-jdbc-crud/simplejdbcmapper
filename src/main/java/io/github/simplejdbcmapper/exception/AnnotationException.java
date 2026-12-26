@@ -22,6 +22,11 @@ public class AnnotationException extends RuntimeException {
 
   private static final long serialVersionUID = 1L;
 
+  /**
+   * The annotation exception
+   *
+   * @param message The message
+   */
   public AnnotationException(String message) {
     super(message);
   }

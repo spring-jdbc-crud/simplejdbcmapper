@@ -25,6 +25,7 @@ public interface GetListSpec {
   /**
    * Gets list by type for the relationship
    *
+   * @param <E> the type of argument
    * @param type the type
    * @return the list of type
    */

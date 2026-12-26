@@ -129,6 +129,7 @@ public interface RelationshipFluent {
      *
      * @param mainObjPropertyToPopulate the target property on the main object that needs to be
      *     populated.
+     * @return Relationship
      */
     Relationship populate(String mainObjPropertyToPopulate);
   }

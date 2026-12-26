@@ -27,12 +27,24 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)
 public @interface Column {
-  /** column name */
+  /**
+   * Returns the column name
+   *
+   * @return the column name
+   */
   String name() default ColumnConstants.NAME_UNKNOWN;
 
-  /** column sqlType */
+  /**
+   * Returns the sql type
+   *
+   * @return the column sqlType
+   */
   int sqlType() default ColumnConstants.TYPE_UNKNOWN;
 
-  /** custom converter */
+  /**
+   * Returns custom converter class
+   *
+   * @return the custom converter class
+   */
   Class<?> converter() default Object.class;
 }

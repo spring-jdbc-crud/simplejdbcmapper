@@ -62,11 +62,31 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 public @interface Table {
+  /**
+   * Returns the table name
+   *
+   * @return the table name
+   */
   String name();
 
+  /**
+   * Returns the catalog name
+   *
+   * @return the catalog name
+   */
   String catalog() default "";
 
+  /**
+   * Returns the schema name
+   *
+   * @return the schema name
+   */
   String schema() default "";
 
+  /**
+   * Returns whether quoted identifiers
+   *
+   * @return true/false
+   */
   boolean quoted() default false;
 }

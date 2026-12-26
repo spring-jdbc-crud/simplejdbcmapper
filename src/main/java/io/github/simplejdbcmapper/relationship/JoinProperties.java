@@ -48,6 +48,7 @@ public class JoinProperties {
    *     object id.
    * @param rightProperty the right property name whose value that needs to be matched e.g., related
    *     object fk.
+   * @return JoinProperties
    * @see #add(String, String)
    */
   public JoinProperties add(String leftProperty, String rightProperty) {
@@ -62,12 +63,20 @@ public class JoinProperties {
     return this;
   }
 
-  /** returns true/false depending on if the JoinProperties has any values */
+  /**
+   * Returns true/false depending on if the JoinProperties has any values
+   *
+   * @return true/false
+   */
   public boolean hasValues() {
     return !this.values.isEmpty();
   }
 
-  /** Expose the current join properties as read only Map */
+  /**
+   * Expose the current join properties as read only Map
+   *
+   * @return map of join properties
+   */
   public Map<String, String> getValues() {
     return Collections.unmodifiableMap(this.values);
   }

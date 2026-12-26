@@ -51,6 +51,9 @@ import org.springframework.util.Assert;
 public class RelationshipMapper implements GetListSpec {
   private final List<ExtractorEntityResult> results = new ArrayList<>();
 
+  /** Default constructor */
+  public RelationshipMapper() {}
+
   /**
    * Add an entity result
    *

@@ -21,6 +21,11 @@ package io.github.simplejdbcmapper.exception;
 public class TooManyRowsAffectedException extends RuntimeException {
   private static final long serialVersionUID = 1L;
 
+  /**
+   * The exception which gets thrown when more than 1 record is affected
+   *
+   * @param message The message
+   */
   public TooManyRowsAffectedException(String message) {
     super(message);
   }

@@ -23,6 +23,11 @@ public class OptimisticLockingException extends RuntimeException {
 
   private static final long serialVersionUID = 1L;
 
+  /**
+   * The optimistic locking exception
+   *
+   * @param message The message
+   */
   public OptimisticLockingException(String message) {
     super(message);
   }

@@ -19,6 +19,9 @@ package io.github.simplejdbcmapper.annotation;
  * @author Antony Joseph
  */
 public enum IdType {
+  /** auto generated id */
   AUTO_GENERATED,
+
+  /** manual id */
   MANUAL;
 }

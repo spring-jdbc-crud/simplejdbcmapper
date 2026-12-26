@@ -56,11 +56,21 @@ public class SortBy {
     }
   }
 
+  /**
+   * return property name
+   *
+   * @return the property name
+   */
   @Deprecated(since = "2.5.1", forRemoval = true)
   public String getPropertyName() {
     return this.propertyName;
   }
 
+  /**
+   * return direction
+   *
+   * @return ASC/DESC
+   */
   @Deprecated(since = "2.5.1", forRemoval = true)
   public String getDirection() {
     return this.direction;

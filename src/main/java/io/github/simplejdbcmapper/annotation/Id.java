@@ -46,5 +46,10 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)
 public @interface Id {
+  /**
+   * Returns the Id type MANUAL/AUTO_GENERATED
+   *
+   * @return the column name
+   */
   IdType type() default IdType.MANUAL;
 }

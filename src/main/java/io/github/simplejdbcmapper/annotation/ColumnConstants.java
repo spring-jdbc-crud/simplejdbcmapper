@@ -19,8 +19,12 @@ package io.github.simplejdbcmapper.annotation;
  * @author Antony Joseph
  */
 public class ColumnConstants {
+  /** name unknown for column */
   public static final String NAME_UNKNOWN = "!-[$]-!";
+
+  /** sqlType unknown for column */
   public static final int TYPE_UNKNOWN = Integer.MIN_VALUE;
 
+  /** private constructor */
   private ColumnConstants() {}
 }

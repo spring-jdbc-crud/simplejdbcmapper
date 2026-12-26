@@ -22,14 +22,30 @@ public class MapperException extends RuntimeException {
 
   private static final long serialVersionUID = 1L;
 
+  /**
+   * The mapper exception
+   *
+   * @param message The message
+   */
   public MapperException(String message) {
     super(message);
   }
 
+  /**
+   * The mapper exception
+   *
+   * @param e the exception being wrapped
+   */
   public MapperException(Exception e) {
     super(e);
   }
 
+  /**
+   * The mapper exception
+   *
+   * @param message The message
+   * @param e the exception being wrapped
+   */
   public MapperException(String message, Exception e) {
     super(message, e);
   }

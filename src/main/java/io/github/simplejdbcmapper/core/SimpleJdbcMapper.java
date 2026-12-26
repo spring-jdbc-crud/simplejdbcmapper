@@ -514,6 +514,7 @@ public final class SimpleJdbcMapper {
    * </pre>
    *
    * @param entityType the entity
+   * @param tableAlias the table alias
    * @return clauses
    * @since 2.6.0
    */

@@ -1,5 +1,7 @@
 package io.github.simplejdbcmapper.core;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -18,7 +20,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 import microsoft.sql.DateTimeOffset;
@@ -134,14 +136,17 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
   void givenEntityWithSqlServerDbColumns_whenInsert_thenSuccess() {
     TypeCheckSqlServer iObj = new TypeCheckSqlServer();
 
-    var localDateVal = LocalDate.now();
-    iObj.setLocalDateData(localDateVal);
-
     var dateVal = new Date();
     iObj.setJavaUtilDateData(dateVal);
 
+    var localDateVal = LocalDate.now();
+    iObj.setLocalDateData(localDateVal);
+
     var localDateTimeVal = LocalDateTime.now();
     iObj.setLocalDateTimeData(localDateTimeVal);
+
+    var offsetVal = DateTimeOffset.valueOf(OffsetDateTime.now());
+    iObj.setOffsetDateTimeData(offsetVal);
 
     var bigDecimalVal = new BigDecimal("10.23");
     iObj.setBigDecimalData(bigDecimalVal);
@@ -152,21 +157,20 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
 
     iObj.setStatus(StatusEnum.OPEN);
 
-    var offsetVal = DateTimeOffset.valueOf(OffsetDateTime.now());
-    iObj.setOffsetDateTimeData(offsetVal);
-
     iObj.setClobData("123456789");
 
     this.sjm.insert(iObj);
 
     TypeCheckSqlServer tc = this.sjm.findById(TypeCheckSqlServer.class, iObj.getId());
     SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
-    assertEquals(localDateVal, tc.getLocalDateData());
-
     assertEquals(fmt.format(dateVal), fmt.format(tc.getJavaUtilDateData()));
 
-    DateTimeFormatter ldtFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    assertEquals(ldtFmt.format(localDateTimeVal), ldtFmt.format(tc.getLocalDateTimeData()));
+    assertEquals(localDateVal, tc.getLocalDateData());
+
+    assertThat(tc.getLocalDateTimeData())
+        .isCloseTo(localDateTimeVal, within(1000, ChronoUnit.MILLIS));
+
+    assertEquals(offsetVal, tc.getOffsetDateTimeData());
 
     assertEquals(0, tc.getBigDecimalData().compareTo(iObj.getBigDecimalData()));
 
@@ -175,8 +179,6 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
     assertTrue(tc.getBooleanVal());
 
     assertEquals(StatusEnum.OPEN, tc.getStatus());
-
-    assertEquals(offsetVal, tc.getOffsetDateTimeData());
 
     assertNotNull(tc.getImage());
     assertNotNull(tc.getClobData());
@@ -188,14 +190,18 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
     this.sjm.insert(iObj);
 
     TypeCheckSqlServer uObj = this.sjm.findById(TypeCheckSqlServer.class, iObj.getId());
-    var localDateVal = LocalDate.now();
-    uObj.setLocalDateData(localDateVal);
 
     var dateVal = new Date();
     uObj.setJavaUtilDateData(dateVal);
 
+    var localDateVal = LocalDate.now();
+    uObj.setLocalDateData(localDateVal);
+
     var localDateTimeVal = LocalDateTime.now();
     uObj.setLocalDateTimeData(localDateTimeVal);
+
+    var offsetVal = DateTimeOffset.valueOf(OffsetDateTime.now());
+    uObj.setOffsetDateTimeData(offsetVal);
 
     var bigDecimalVal = new BigDecimal("10.23");
     uObj.setBigDecimalData(bigDecimalVal);
@@ -206,21 +212,21 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
 
     uObj.setStatus(StatusEnum.OPEN);
 
-    var offsetVal = DateTimeOffset.valueOf(OffsetDateTime.now());
-    uObj.setOffsetDateTimeData(offsetVal);
-
     uObj.setClobData("123456789");
 
     this.sjm.update(uObj);
 
     TypeCheckSqlServer tc = this.sjm.findById(TypeCheckSqlServer.class, uObj.getId());
-    SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
-    assertEquals(localDateVal, tc.getLocalDateData());
 
+    SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
     assertEquals(fmt.format(dateVal), fmt.format(tc.getJavaUtilDateData()));
 
-    DateTimeFormatter ldtFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    assertEquals(ldtFmt.format(localDateTimeVal), ldtFmt.format(tc.getLocalDateTimeData()));
+    assertEquals(localDateVal, tc.getLocalDateData());
+
+    assertThat(tc.getLocalDateTimeData())
+        .isCloseTo(localDateTimeVal, within(1000, ChronoUnit.MILLIS));
+
+    assertEquals(offsetVal, tc.getOffsetDateTimeData());
 
     assertEquals(0, tc.getBigDecimalData().compareTo(uObj.getBigDecimalData()));
 
@@ -229,8 +235,6 @@ class SqlServerSpecificTest extends AbstractIntegrationTest {
     assertTrue(tc.getBooleanVal());
 
     assertEquals(StatusEnum.OPEN, tc.getStatus());
-
-    assertEquals(offsetVal, tc.getOffsetDateTimeData());
 
     assertNotNull(tc.getImage());
     assertNotNull(tc.getClobData());

@@ -21,7 +21,6 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
@@ -142,14 +141,20 @@ class MysqlSpecificTest extends AbstractIntegrationTest {
   void givenMysqlSpecificDbColumns_whenInsert_thenSuccess() {
     TypeCheckMysql iObj = new TypeCheckMysql();
 
-    var localDateVal = LocalDate.now();
-    iObj.setLocalDateData(localDateVal);
-
     var dateVal = new Date();
     iObj.setJavaUtilDateData(dateVal);
 
+    var localDateVal = LocalDate.now();
+    iObj.setLocalDateData(localDateVal);
+
     var localDateTimeVal = LocalDateTime.now();
     iObj.setLocalDateTimeData(localDateTimeVal);
+
+    var timestampVal = new Date();
+    iObj.setJavaUtilDateTsData(timestampVal);
+
+    var offsetVal = OffsetDateTime.now();
+    iObj.setOffsetDateTimeData(offsetVal);
 
     var bigDecimalVal = new BigDecimal("10.23");
     iObj.setBigDecimalData(bigDecimalVal);
@@ -158,13 +163,7 @@ class MysqlSpecificTest extends AbstractIntegrationTest {
 
     iObj.setImage(new byte[] {10, 20, 30});
 
-    var timestampVal = new Date();
-    iObj.setJavaUtilDateTsData(timestampVal);
-
     iObj.setStatus(StatusEnum.OPEN);
-
-    var offsetVal = OffsetDateTime.now();
-    iObj.setOffsetDateTimeData(offsetVal);
 
     iObj.setTextData("123456");
 
@@ -174,12 +173,17 @@ class MysqlSpecificTest extends AbstractIntegrationTest {
 
     TypeCheckMysql tc = this.sjm.findById(TypeCheckMysql.class, iObj.getId());
 
-    assertEquals(localDateVal, tc.getLocalDateData());
     SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
     assertEquals(fmt.format(dateVal), fmt.format(tc.getJavaUtilDateData()));
 
+    assertEquals(localDateVal, tc.getLocalDateData());
+
     assertThat(tc.getLocalDateTimeData())
         .isCloseTo(localDateTimeVal, within(1000, ChronoUnit.MILLIS));
+
+    assertThat(tc.getJavaUtilDateTsData()).isCloseTo(timestampVal, 1000l);
+
+    assertThat(tc.getOffsetDateTimeData()).isCloseTo(offsetVal, within(1000, ChronoUnit.MILLIS));
 
     assertEquals(0, tc.getBigDecimalData().compareTo(iObj.getBigDecimalData()));
 
@@ -187,11 +191,7 @@ class MysqlSpecificTest extends AbstractIntegrationTest {
 
     assertTrue(tc.getBooleanVal());
 
-    assertThat(tc.getJavaUtilDateTsData()).isCloseTo(timestampVal, 1000l);
-
     assertEquals(StatusEnum.OPEN, tc.getStatus());
-
-    assertThat(tc.getOffsetDateTimeData()).isCloseTo(offsetVal, within(1000, ChronoUnit.MILLIS));
 
     assertEquals(iObj.getTextData(), tc.getTextData());
 
@@ -204,14 +204,20 @@ class MysqlSpecificTest extends AbstractIntegrationTest {
     this.sjm.insert(iObj);
     TypeCheckMysql uObj = this.sjm.findById(TypeCheckMysql.class, iObj.getId());
 
-    var localDateVal = LocalDate.now();
-    uObj.setLocalDateData(localDateVal);
-
     var dateVal = new Date();
     uObj.setJavaUtilDateData(dateVal);
 
+    var localDateVal = LocalDate.now();
+    uObj.setLocalDateData(localDateVal);
+
     var localDateTimeVal = LocalDateTime.now();
     uObj.setLocalDateTimeData(localDateTimeVal);
+
+    var timestampVal = new Date();
+    uObj.setJavaUtilDateTsData(timestampVal);
+
+    var offsetVal = OffsetDateTime.now();
+    uObj.setOffsetDateTimeData(offsetVal);
 
     var bigDecimalVal = new BigDecimal("10.23");
     uObj.setBigDecimalData(bigDecimalVal);
@@ -220,39 +226,33 @@ class MysqlSpecificTest extends AbstractIntegrationTest {
 
     uObj.setImage(new byte[] {10, 20, 30});
 
-    var timestampVal = new Date();
-    uObj.setJavaUtilDateTsData(timestampVal);
-
     uObj.setStatus(StatusEnum.OPEN);
-
-    var offsetVal = OffsetDateTime.now();
-    uObj.setOffsetDateTimeData(offsetVal);
 
     uObj.setTextData("123456");
 
     this.sjm.update(uObj);
 
     TypeCheckMysql tc = this.sjm.findById(TypeCheckMysql.class, uObj.getId());
-    SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
-    assertEquals(localDateVal, tc.getLocalDateData());
 
+    SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
     assertEquals(fmt.format(dateVal), fmt.format(tc.getJavaUtilDateData()));
 
-    DateTimeFormatter ldtFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    assertEquals(ldtFmt.format(localDateTimeVal), ldtFmt.format(tc.getLocalDateTimeData()));
+    assertEquals(localDateVal, tc.getLocalDateData());
+
+    assertThat(tc.getLocalDateTimeData())
+        .isCloseTo(localDateTimeVal, within(1000, ChronoUnit.MILLIS));
+
+    assertThat(tc.getJavaUtilDateTsData()).isCloseTo(timestampVal, 1000l);
+
+    assertThat(tc.getOffsetDateTimeData()).isCloseTo(offsetVal, within(1000, ChronoUnit.MILLIS));
+
+    assertEquals(StatusEnum.OPEN, tc.getStatus());
 
     assertEquals(0, tc.getBigDecimalData().compareTo(uObj.getBigDecimalData()));
 
     assertArrayEquals(uObj.getImage(), tc.getImage());
 
     assertFalse(tc.getBooleanVal());
-
-    SimpleDateFormat fmtTs = new SimpleDateFormat("yyyyMMdd HHmm");
-    assertEquals(fmtTs.format(timestampVal), fmtTs.format(tc.getJavaUtilDateTsData()));
-
-    assertEquals(StatusEnum.OPEN, tc.getStatus());
-    DateTimeFormatter oFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    assertEquals(oFmt.format(offsetVal), oFmt.format(tc.getOffsetDateTimeData()));
 
     assertEquals(uObj.getTextData(), tc.getTextData());
 

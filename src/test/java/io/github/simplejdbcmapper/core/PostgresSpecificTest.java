@@ -1,5 +1,7 @@
 package io.github.simplejdbcmapper.core;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -23,7 +25,6 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.Date;
@@ -39,8 +40,6 @@ import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 class PostgresSpecificTest extends AbstractIntegrationTest {
-
-  private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd HHmmss");
 
   @Value("${spring.profiles.active}")
   private String profile;
@@ -207,14 +206,26 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
   void givenPostgresSpecificDbColumns_whenInsert_thenSuccess() {
     TypeCheckPostgres iObj = new TypeCheckPostgres();
 
-    var localDateVal = LocalDate.now();
-    iObj.setLocalDateData(localDateVal);
-
     var dateVal = new Date();
     iObj.setJavaUtilDateData(dateVal);
 
+    var localDateVal = LocalDate.now();
+    iObj.setLocalDateData(localDateVal);
+
     var localDateTimeVal = LocalDateTime.now();
     iObj.setLocalDateTimeData(localDateTimeVal);
+
+    var timestampVal = new Date();
+    iObj.setJavaUtilDateTsData(timestampVal);
+
+    iObj.setJavaSqlDateData((java.sql.Date.valueOf(LocalDate.now())));
+
+    iObj.setJavaSqlTimeData((new java.sql.Time(System.currentTimeMillis())));
+
+    iObj.setJavaSqlTimestampData(Timestamp.valueOf("2026-04-19 14:30:00.0"));
+
+    var offsetVal = OffsetDateTime.now();
+    iObj.setOffsetDateTimeData(offsetVal);
 
     var bigDecimalVal = new BigDecimal("10.23");
     iObj.setBigDecimalData(bigDecimalVal);
@@ -225,20 +236,10 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
 
     iObj.setClobData("test");
 
-    var timestampVal = new Date();
-    iObj.setJavaUtilDateTsData(timestampVal);
-
     iObj.setStatus(StatusEnum.OPEN);
 
     UUID uuidVal = UUID.randomUUID();
     iObj.setSomeUuid(uuidVal);
-
-    var offsetVal = OffsetDateTime.now();
-    iObj.setOffsetDateTimeData(offsetVal);
-
-    iObj.setJavaSqlDateData((java.sql.Date.valueOf(LocalDate.now())));
-
-    iObj.setJavaSqlTimeData((new java.sql.Time(System.currentTimeMillis())));
 
     iObj.setShortData((short) 100);
 
@@ -246,33 +247,19 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
 
     iObj.setNumberData(Double.valueOf(56.78));
 
-    iObj.setJavaSqlTimestampData(Timestamp.valueOf("2026-04-19 14:30:00.0"));
-
     this.sjm.insert(iObj);
 
     TypeCheckPostgres tc = this.sjm.findById(TypeCheckPostgres.class, iObj.getId());
 
     SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
-    assertEquals(localDateVal, tc.getLocalDateData());
-
     assertEquals(fmt.format(dateVal), fmt.format(tc.getJavaUtilDateData()));
 
-    assertEquals(localDateTimeVal.format(FORMATTER), tc.getLocalDateTimeData().format(FORMATTER));
+    assertEquals(localDateVal, tc.getLocalDateData());
 
-    assertEquals(0, tc.getBigDecimalData().compareTo(iObj.getBigDecimalData()));
+    assertThat(tc.getLocalDateTimeData())
+        .isCloseTo(localDateTimeVal, within(1000, ChronoUnit.MILLIS));
 
-    assertArrayEquals(iObj.getImage(), tc.getImage());
-
-    assertEquals(iObj.getClobData(), tc.getClobData());
-
-    assertTrue(tc.getBooleanVal());
-
-    SimpleDateFormat fmtTs = new SimpleDateFormat("yyyyMMdd HHmmss");
-    assertEquals(fmtTs.format(timestampVal), fmtTs.format(tc.getJavaUtilDateTsData()));
-
-    assertEquals(StatusEnum.OPEN, tc.getStatus());
-
-    assertEquals(uuidVal, tc.getSomeUuid());
+    assertThat(tc.getJavaUtilDateTsData()).isCloseTo(timestampVal, 1000l);
 
     // postgres stores TIMESTAMP WITH TIMEZONE as absolute timestamp value
     // so we have to check for instant
@@ -284,13 +271,25 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
 
     assertNotNull(tc.getJavaSqlTimeData());
 
+    assertNotNull(tc.getJavaSqlTimestampData());
+
+    assertEquals(0, tc.getBigDecimalData().compareTo(iObj.getBigDecimalData()));
+
+    assertArrayEquals(iObj.getImage(), tc.getImage());
+
+    assertEquals(iObj.getClobData(), tc.getClobData());
+
+    assertTrue(tc.getBooleanVal());
+
+    assertEquals(StatusEnum.OPEN, tc.getStatus());
+
+    assertEquals(uuidVal, tc.getSomeUuid());
+
     assertEquals((short) 100, tc.getShortData());
 
     assertEquals(Double.valueOf(12.34), tc.getDoubleData());
 
     assertEquals(Double.valueOf(56.78), tc.getNumberData());
-
-    assertNotNull(tc.getJavaSqlTimestampData());
   }
 
   @Test
@@ -300,14 +299,20 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
 
     TypeCheckPostgres uObj = this.sjm.findById(TypeCheckPostgres.class, iObj.getId());
 
-    var localDateVal = LocalDate.now();
-    uObj.setLocalDateData(localDateVal);
-
     var dateVal = new Date();
     uObj.setJavaUtilDateData(dateVal);
 
+    var localDateVal = LocalDate.now();
+    uObj.setLocalDateData(localDateVal);
+
     var localDateTimeVal = LocalDateTime.now();
     uObj.setLocalDateTimeData(localDateTimeVal);
+
+    var timestampVal = new Date();
+    uObj.setJavaUtilDateTsData(timestampVal);
+
+    var offsetVal = OffsetDateTime.now();
+    uObj.setOffsetDateTimeData(offsetVal);
 
     var bigDecimalVal = new BigDecimal("10.23");
     uObj.setBigDecimalData(bigDecimalVal);
@@ -318,27 +323,30 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
 
     uObj.setClobData("test");
 
-    var timestampVal = new Date();
-    uObj.setJavaUtilDateTsData(timestampVal);
-
     uObj.setStatus(StatusEnum.OPEN);
 
     UUID uuidVal = UUID.randomUUID();
     uObj.setSomeUuid(uuidVal);
-
-    var offsetVal = OffsetDateTime.now();
-    uObj.setOffsetDateTimeData(offsetVal);
 
     this.sjm.update(uObj);
 
     TypeCheckPostgres tc = this.sjm.findById(TypeCheckPostgres.class, uObj.getId());
 
     SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
-    assertEquals(localDateVal, tc.getLocalDateData());
-
     assertEquals(fmt.format(dateVal), fmt.format(tc.getJavaUtilDateData()));
 
-    assertEquals(localDateTimeVal.format(FORMATTER), tc.getLocalDateTimeData().format(FORMATTER));
+    assertEquals(localDateVal, tc.getLocalDateData());
+
+    assertThat(tc.getLocalDateTimeData())
+        .isCloseTo(localDateTimeVal, within(1000, ChronoUnit.MILLIS));
+
+    assertThat(tc.getJavaUtilDateTsData()).isCloseTo(timestampVal, 1000l);
+
+    // postgres stores TIMESTAMP WITH TIMEZONE as absolute timestamp value
+    // so we have to check for instant
+    assertEquals(
+        offsetVal.toInstant().truncatedTo(ChronoUnit.MILLIS),
+        tc.getOffsetDateTimeData().toInstant().truncatedTo(ChronoUnit.MILLIS));
 
     assertEquals(0, tc.getBigDecimalData().compareTo(tc.getBigDecimalData()));
 
@@ -348,19 +356,9 @@ class PostgresSpecificTest extends AbstractIntegrationTest {
 
     assertTrue(tc.getBooleanVal());
 
-    SimpleDateFormat fmtTs = new SimpleDateFormat("yyyyMMdd HHmmss");
-
-    assertEquals(fmtTs.format(timestampVal), fmtTs.format(tc.getJavaUtilDateTsData()));
-
     assertEquals(StatusEnum.OPEN, tc.getStatus());
 
     assertEquals(uuidVal, tc.getSomeUuid());
-
-    // postgres stores TIMESTAMP WITH TIMEZONE as absolute timestamp value
-    // so we have to check for instant
-    assertEquals(
-        offsetVal.toInstant().truncatedTo(ChronoUnit.MILLIS),
-        tc.getOffsetDateTimeData().toInstant().truncatedTo(ChronoUnit.MILLIS));
   }
 
   @Test

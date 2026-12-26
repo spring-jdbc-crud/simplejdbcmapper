@@ -1,5 +1,7 @@
 package io.github.simplejdbcmapper.core;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -20,6 +22,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
@@ -170,13 +173,13 @@ class MysqlSpecificTest extends AbstractIntegrationTest {
     this.sjm.insert(iObj);
 
     TypeCheckMysql tc = this.sjm.findById(TypeCheckMysql.class, iObj.getId());
-    SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
-    assertEquals(localDateVal, tc.getLocalDateData());
 
+    assertEquals(localDateVal, tc.getLocalDateData());
+    SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd");
     assertEquals(fmt.format(dateVal), fmt.format(tc.getJavaUtilDateData()));
 
-    DateTimeFormatter ldtFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    assertEquals(ldtFmt.format(localDateTimeVal), ldtFmt.format(tc.getLocalDateTimeData()));
+    assertThat(tc.getLocalDateTimeData())
+        .isCloseTo(localDateTimeVal, within(1000, ChronoUnit.MILLIS));
 
     assertEquals(0, tc.getBigDecimalData().compareTo(iObj.getBigDecimalData()));
 
@@ -184,12 +187,11 @@ class MysqlSpecificTest extends AbstractIntegrationTest {
 
     assertTrue(tc.getBooleanVal());
 
-    SimpleDateFormat fmtTs = new SimpleDateFormat("yyyyMMdd HHmm");
-    assertEquals(fmtTs.format(timestampVal), fmtTs.format(tc.getJavaUtilDateTsData()));
+    assertThat(tc.getJavaUtilDateTsData()).isCloseTo(timestampVal, 1000l);
 
     assertEquals(StatusEnum.OPEN, tc.getStatus());
-    DateTimeFormatter oFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    assertEquals(oFmt.format(offsetVal), oFmt.format(tc.getOffsetDateTimeData()));
+
+    assertThat(tc.getOffsetDateTimeData()).isCloseTo(offsetVal, within(1000, ChronoUnit.MILLIS));
 
     assertEquals(iObj.getTextData(), tc.getTextData());
 

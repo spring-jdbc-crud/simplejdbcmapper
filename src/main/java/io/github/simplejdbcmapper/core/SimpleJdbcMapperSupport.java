@@ -192,7 +192,7 @@ class SimpleJdbcMapperSupport {
               databaseMetaData.getIdentifierQuoteString(),
               databaseMetaData.storesUpperCaseIdentifiers(),
               false);
-      logger.info("Initial quoted identfier information: {}", qIdentifier);
+      logger.info("Initial quoted identifier information: {}", qIdentifier);
       return qIdentifier;
     } catch (SQLException e) {
       throw new MapperException("Failed to get quoted indentifier information", e);

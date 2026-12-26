@@ -30,6 +30,7 @@ import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
 
 /**
  * Support class for SimpleJdbcMapper
@@ -187,11 +188,14 @@ class SimpleJdbcMapperSupport {
   private QuotedIdentifier getQuotedIdentifierFromDbMetaData() {
     try {
       DatabaseMetaData databaseMetaData = InternalUtils.getDatabaseMetaData(this.dataSource);
+      String quoteString = databaseMetaData.getIdentifierQuoteString();
+      if (!StringUtils.hasText(quoteString)) {
+        logger.warn(
+            "DatabaseMetaData.getIdentifierQuoteString() returned blank. Proceeding with no quotes");
+        quoteString = "";
+      }
       QuotedIdentifier qIdentifier =
-          new QuotedIdentifier(
-              databaseMetaData.getIdentifierQuoteString(),
-              databaseMetaData.storesUpperCaseIdentifiers(),
-              false);
+          new QuotedIdentifier(quoteString, databaseMetaData.storesUpperCaseIdentifiers(), false);
       logger.info("Initial quoted identifier information: {}", qIdentifier);
       return qIdentifier;
     } catch (SQLException e) {

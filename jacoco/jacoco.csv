@@ -32,7 +32,7 @@ simplejdbcmapper,io.github.simplejdbcmapper.core,TableMapping,13,300,1,33,3,76,1
 simplejdbcmapper,io.github.simplejdbcmapper.core,QuotedIdentifier,0,21,0,0,0,2,0,2,0,2
 simplejdbcmapper,io.github.simplejdbcmapper.core,ResultSetProcessingType,0,210,0,6,0,42,0,5,0,2
 simplejdbcmapper,io.github.simplejdbcmapper.core,UpdateOperation,7,768,4,70,1,176,4,50,0,17
-simplejdbcmapper,io.github.simplejdbcmapper.core,IdDetail,38,100,5,9,10,19,7,16,4,12
+simplejdbcmapper,io.github.simplejdbcmapper.core,IdDetail,2,100,1,9,1,19,1,16,0,12
 simplejdbcmapper,io.github.simplejdbcmapper.core,FindOperation,0,655,1,45,0,155,1,32,0,10
 simplejdbcmapper,io.github.simplejdbcmapper.core,SqlColumnsProvider,0,173,0,12,0,40,0,10,0,4
 simplejdbcmapper,io.github.simplejdbcmapper.exception,OptimisticLockingException,0,4,0,0,0,2,0,1,0,1

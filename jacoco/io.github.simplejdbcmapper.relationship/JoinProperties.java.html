@@ -48,39 +48,48 @@ public class JoinProperties {
    *     object id.
    * @param rightProperty the right property name whose value that needs to be matched e.g., related
    *     object fk.
+   * @return JoinProperties
    * @see #add(String, String)
    */
   public JoinProperties add(String leftProperty, String rightProperty) {
-<span class="fc bfc" id="L54" title="All 2 branches covered.">    if (!StringUtils.hasText(leftProperty)) {</span>
-<span class="fc" id="L55">      throw new IllegalArgumentException(&quot;leftProperty cannot be null or blank&quot;);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">    if (!StringUtils.hasText(leftProperty)) {</span>
+<span class="fc" id="L56">      throw new IllegalArgumentException(&quot;leftProperty cannot be null or blank&quot;);</span>
     }
-<span class="fc bfc" id="L57" title="All 2 branches covered.">    if (!StringUtils.hasText(rightProperty)) {</span>
-<span class="fc" id="L58">      throw new IllegalArgumentException(&quot;rightProperty cannot be null or blank&quot;);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">    if (!StringUtils.hasText(rightProperty)) {</span>
+<span class="fc" id="L59">      throw new IllegalArgumentException(&quot;rightProperty cannot be null or blank&quot;);</span>
     }
-<span class="fc" id="L60">    checkDuplicates(leftProperty, rightProperty);</span>
-<span class="fc" id="L61">    this.values.put(leftProperty, rightProperty);</span>
-<span class="fc" id="L62">    return this;</span>
+<span class="fc" id="L61">    checkDuplicates(leftProperty, rightProperty);</span>
+<span class="fc" id="L62">    this.values.put(leftProperty, rightProperty);</span>
+<span class="fc" id="L63">    return this;</span>
   }
 
-  /** returns true/false depending on if the JoinProperties has any values */
+  /**
+   * Returns true/false depending on if the JoinProperties has any values
+   *
+   * @return true/false
+   */
   public boolean hasValues() {
-<span class="pc bpc" id="L67" title="1 of 2 branches missed.">    return !this.values.isEmpty();</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">    return !this.values.isEmpty();</span>
   }
 
-  /** Expose the current join properties as read only Map */
+  /**
+   * Expose the current join properties as read only Map
+   *
+   * @return map of join properties
+   */
   public Map&lt;String, String&gt; getValues() {
-<span class="fc" id="L72">    return Collections.unmodifiableMap(this.values);</span>
+<span class="fc" id="L81">    return Collections.unmodifiableMap(this.values);</span>
   }
 
   private void checkDuplicates(String leftProperty, String rightProperty) {
-<span class="fc bfc" id="L76" title="All 2 branches covered.">    for (Map.Entry&lt;String, String&gt; entry : this.values.entrySet()) {</span>
-<span class="fc bfc" id="L77" title="All 2 branches covered.">      if (entry.getKey().equals(leftProperty)) {</span>
-<span class="fc" id="L78">        throw new IllegalArgumentException(&quot;duplicate leftProperty &quot; + leftProperty);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">    for (Map.Entry&lt;String, String&gt; entry : this.values.entrySet()) {</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">      if (entry.getKey().equals(leftProperty)) {</span>
+<span class="fc" id="L87">        throw new IllegalArgumentException(&quot;duplicate leftProperty &quot; + leftProperty);</span>
       }
-<span class="fc bfc" id="L80" title="All 2 branches covered.">      if (entry.getValue().equals(rightProperty)) {</span>
-<span class="fc" id="L81">        throw new IllegalArgumentException(&quot;duplicate rightProperty &quot; + rightProperty);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">      if (entry.getValue().equals(rightProperty)) {</span>
+<span class="fc" id="L90">        throw new IllegalArgumentException(&quot;duplicate rightProperty &quot; + rightProperty);</span>
       }
-<span class="fc" id="L83">    }</span>
-<span class="fc" id="L84">  }</span>
+<span class="fc" id="L92">    }</span>
+<span class="fc" id="L93">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 56640841c4f75898f7a1a93b0b9eea2c5668147d 2026-12-25T18:42:59</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main d23a985951751e9b1f84878437a1f72bb70671ab 2026-12-26T02:11:49</div></body></html>

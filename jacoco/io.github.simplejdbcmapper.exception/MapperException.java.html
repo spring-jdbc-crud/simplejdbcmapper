@@ -22,16 +22,32 @@ public class MapperException extends RuntimeException {
 
   private static final long serialVersionUID = 1L;
 
+  /**
+   * The mapper exception
+   *
+   * @param message The message
+   */
   public MapperException(String message) {
-<span class="fc" id="L26">    super(message);</span>
-<span class="fc" id="L27">  }</span>
+<span class="fc" id="L31">    super(message);</span>
+<span class="fc" id="L32">  }</span>
 
+  /**
+   * The mapper exception
+   *
+   * @param e the exception being wrapped
+   */
   public MapperException(Exception e) {
-<span class="fc" id="L30">    super(e);</span>
-<span class="fc" id="L31">  }</span>
+<span class="fc" id="L40">    super(e);</span>
+<span class="fc" id="L41">  }</span>
 
+  /**
+   * The mapper exception
+   *
+   * @param message The message
+   * @param e the exception being wrapped
+   */
   public MapperException(String message, Exception e) {
-<span class="fc" id="L34">    super(message, e);</span>
-<span class="fc" id="L35">  }</span>
+<span class="fc" id="L50">    super(message, e);</span>
+<span class="fc" id="L51">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 56640841c4f75898f7a1a93b0b9eea2c5668147d 2026-12-25T18:42:59</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main d23a985951751e9b1f84878437a1f72bb70671ab 2026-12-26T02:11:49</div></body></html>

@@ -89,9 +89,9 @@ public final class EntityRowMapper&lt;T&gt; implements RowMapper&lt;T&gt; {
         // propertyMappings index starts at 0
 <span class="fc" id="L90">        PropertyMapping propMapping = this.propertyMappings[index - this.startIndex];</span>
 <span class="fc" id="L91">        Object value = getResultSetValue(rs, index, propMapping);</span>
-<span class="fc" id="L92">        propMapping.getWriteMethod().invoke(obj, value);</span>
+<span class="fc" id="L92">        propMapping.getWriteMethodHandle().invoke(obj, value);</span>
       }
-<span class="fc" id="L94">    } catch (Exception e) {</span>
+<span class="fc" id="L94">    } catch (Throwable e) {</span>
 <span class="fc" id="L95">      throw new MapperException(e.getMessage(), e);</span>
 <span class="fc" id="L96">    }</span>
 <span class="fc" id="L97">    return obj;</span>
@@ -230,4 +230,4 @@ public final class EntityRowMapper&lt;T&gt; implements RowMapper&lt;T&gt; {
 <span class="fc" id="L230">        .formatted(this.mappedObjConstructor.getName(), this.startIndex, this.endIndex);</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 5392c26777dacc8b96b2ef84a91666caa2c57c23 2026-12-26T15:40:05</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 9a110d13735bfa718f3d8031424157461b42b5dd 2026-12-27T01:06:06</div></body></html>

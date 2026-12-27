@@ -29,17 +29,17 @@ class EntityWrapper {
 
   public Object getPropertyValue(PropertyMapping propMapping) {
     try {
-<span class="pc bpc" id="L32" title="1 of 2 branches missed.">      return propMapping == null ? null : propMapping.getReadMethod().invoke(this.entityObj);</span>
-<span class="nc" id="L33">    } catch (Exception e) {</span>
-<span class="nc" id="L34">      throw new MapperException(e);</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">      return propMapping == null ? null : propMapping.getReadMethodHandle().invoke(this.entityObj);</span>
+<span class="nc" id="L33">    } catch (Throwable t) {</span>
+<span class="nc" id="L34">      throw new MapperException(t);</span>
     }
   }
 
   public void setPropertyValue(PropertyMapping propMapping, Object val) {
     try {
-<span class="fc" id="L40">      propMapping.getWriteMethod().invoke(this.entityObj, val);</span>
-<span class="fc" id="L41">    } catch (Exception e) {</span>
-<span class="fc" id="L42">      throw new MapperException(e);</span>
+<span class="fc" id="L40">      propMapping.getWriteMethodHandle().invoke(this.entityObj, val);</span>
+<span class="fc" id="L41">    } catch (Throwable t) {</span>
+<span class="fc" id="L42">      throw new MapperException(t);</span>
 <span class="fc" id="L43">    }</span>
 <span class="fc" id="L44">  }</span>
 
@@ -51,4 +51,4 @@ class EntityWrapper {
 <span class="nc" id="L51">    return this.entityObj;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 5392c26777dacc8b96b2ef84a91666caa2c57c23 2026-12-26T15:40:05</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 9a110d13735bfa718f3d8031424157461b42b5dd 2026-12-27T01:06:06</div></body></html>

@@ -20,7 +20,7 @@ import io.github.simplejdbcmapper.annotation.UpdatedBy;
 import io.github.simplejdbcmapper.annotation.UpdatedOn;
 import io.github.simplejdbcmapper.annotation.Version;
 import io.github.simplejdbcmapper.exception.MapperException;
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
 import java.sql.Types;
 
 /**
@@ -33,8 +33,8 @@ class PropertyMapping {
   private final Class&lt;?&gt; propertyType;
   private final String columnName;
   private final Integer columnSqlType;
-  private Method writeMethod;
-  private Method readMethod;
+  private MethodHandle writeMethodHandle;
+  private MethodHandle readMethodHandle;
   private ResultSetProcessingType resultSetProcessingType;
 
   @SuppressWarnings(&quot;rawtypes&quot;)
@@ -216,20 +216,20 @@ class PropertyMapping {
 <span class="fc" id="L216">    return this.converter;</span>
   }
 
-  public Method getReadMethod() {
-<span class="fc" id="L220">    return this.readMethod;</span>
+  public MethodHandle getReadMethodHandle() {
+<span class="fc" id="L220">    return this.readMethodHandle;</span>
   }
 
-  public void setReadMethod(Method readMethod) {
-<span class="fc" id="L224">    this.readMethod = readMethod;</span>
+  public void setReadMethodHandle(MethodHandle readMethod) {
+<span class="fc" id="L224">    this.readMethodHandle = readMethod;</span>
 <span class="fc" id="L225">  }</span>
 
-  public Method getWriteMethod() {
-<span class="fc" id="L228">    return this.writeMethod;</span>
+  public MethodHandle getWriteMethodHandle() {
+<span class="fc" id="L228">    return this.writeMethodHandle;</span>
   }
 
-  public void setWriteMethod(Method writeMethod) {
-<span class="fc" id="L232">    this.writeMethod = writeMethod;</span>
+  public void setWriteMethodHandle(MethodHandle writeMethod) {
+<span class="fc" id="L232">    this.writeMethodHandle = writeMethod;</span>
 <span class="fc" id="L233">  }</span>
 
   public ResultSetProcessingType getResultSetProcessingType() {
@@ -262,4 +262,4 @@ class PropertyMapping {
     }
 <span class="fc" id="L263">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 5392c26777dacc8b96b2ef84a91666caa2c57c23 2026-12-26T15:40:05</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 9a110d13735bfa718f3d8031424157461b42b5dd 2026-12-27T01:06:06</div></body></html>

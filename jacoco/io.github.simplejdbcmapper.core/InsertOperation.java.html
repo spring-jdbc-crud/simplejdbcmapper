@@ -186,29 +186,28 @@ class InsertOperation extends AbstractCrud {
 <span class="fc" id="L186">              .toArray(String[]::new);</span>
 
 <span class="fc" id="L188">      simpleJdbcInsert.usingGeneratedKeyColumns(generatedIdColumns);</span>
-
-<span class="fc" id="L190">    } else {</span>
-<span class="fc" id="L191">      columns =</span>
-<span class="fc" id="L192">          tableMapping.getPropertyMappings().stream()</span>
-<span class="fc" id="L193">              .map(e -&gt; getColumnNameForInsert(e, tableMapping.getQuotedIdentifier()))</span>
-<span class="fc" id="L194">              .toArray(String[]::new);</span>
+<span class="fc" id="L189">    } else {</span>
+<span class="fc" id="L190">      columns =</span>
+<span class="fc" id="L191">          tableMapping.getPropertyMappings().stream()</span>
+<span class="fc" id="L192">              .map(e -&gt; getColumnNameForInsert(e, tableMapping.getQuotedIdentifier()))</span>
+<span class="fc" id="L193">              .toArray(String[]::new);</span>
     }
-<span class="fc" id="L196">    simpleJdbcInsert.usingColumns(columns);</span>
-<span class="fc bfc" id="L197" title="All 2 branches covered.">    if (tableMapping.getQuotedIdentifier().quoted()) {</span>
-<span class="fc" id="L198">      simpleJdbcInsert.setQuoteIdentifiers(true);</span>
+<span class="fc" id="L195">    simpleJdbcInsert.usingColumns(columns);</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">    if (tableMapping.getQuotedIdentifier().quoted()) {</span>
+<span class="fc" id="L197">      simpleJdbcInsert.setQuoteIdentifiers(true);</span>
     }
-<span class="fc" id="L200">    return simpleJdbcInsert;</span>
+<span class="fc" id="L199">    return simpleJdbcInsert;</span>
   }
 
   public String getColumnNameForInsert(
       PropertyMapping propMapping, QuotedIdentifier quotedIdentifier) {
-<span class="fc" id="L205">    String columnName = propMapping.getColumnName();</span>
-<span class="fc bfc" id="L206" title="All 2 branches covered.">    if (quotedIdentifier.quoted()</span>
-<span class="fc bfc" id="L207" title="All 2 branches covered.">        &amp;&amp; propMapping.isDefaultColumnName()</span>
-<span class="fc bfc" id="L208" title="All 2 branches covered.">        &amp;&amp; quotedIdentifier.storesUpperCaseIdentifiers()) {</span>
-<span class="fc" id="L209">      columnName = InternalUtils.toUpperCase(propMapping.getColumnName());</span>
+<span class="fc" id="L204">    String columnName = propMapping.getColumnName();</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">    if (quotedIdentifier.quoted()</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        &amp;&amp; propMapping.isDefaultColumnName()</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        &amp;&amp; quotedIdentifier.storesUpperCaseIdentifiers()) {</span>
+<span class="fc" id="L208">      columnName = InternalUtils.toUpperCase(propMapping.getColumnName());</span>
     }
-<span class="fc" id="L211">    return columnName;</span>
+<span class="fc" id="L210">    return columnName;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 5392c26777dacc8b96b2ef84a91666caa2c57c23 2026-12-26T15:40:05</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 9a110d13735bfa718f3d8031424157461b42b5dd 2026-12-27T01:06:06</div></body></html>

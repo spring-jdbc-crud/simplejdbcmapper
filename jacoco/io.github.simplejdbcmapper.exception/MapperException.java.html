@@ -34,7 +34,7 @@ public class MapperException extends RuntimeException {
   /**
    * The mapper exception
    *
-   * @param e the exception being wrapped
+   * @param e the exception
    */
   public MapperException(Exception e) {
 <span class="fc" id="L40">    super(e);</span>
@@ -43,11 +43,30 @@ public class MapperException extends RuntimeException {
   /**
    * The mapper exception
    *
+   * @param t the Throwable
+   */
+  public MapperException(Throwable t) {
+<span class="fc" id="L49">    super(t);</span>
+<span class="fc" id="L50">  }</span>
+
+  /**
+   * The mapper exception
+   *
    * @param message The message
-   * @param e the exception being wrapped
+   * @param e the exception
    */
   public MapperException(String message, Exception e) {
-<span class="fc" id="L50">    super(message, e);</span>
-<span class="fc" id="L51">  }</span>
+<span class="fc" id="L59">    super(message, e);</span>
+<span class="fc" id="L60">  }</span>
+
+  /**
+   * The mapper exception
+   *
+   * @param message The message
+   * @param t the throwable
+   */
+  public MapperException(String message, Throwable t) {
+<span class="fc" id="L69">    super(message, t);</span>
+<span class="fc" id="L70">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 5392c26777dacc8b96b2ef84a91666caa2c57c23 2026-12-26T15:40:05</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 9a110d13735bfa718f3d8031424157461b42b5dd 2026-12-27T01:06:06</div></body></html>

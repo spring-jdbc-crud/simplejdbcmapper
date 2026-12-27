@@ -237,18 +237,15 @@ class UpdateOperation extends AbstractCrud {
     Set<String> params = new HashSet<>();
     StringBuilder sql = new StringBuilder(256);
     sql.append("UPDATE ").append(tableMapping.fullyQualifiedTableName()).append(" SET ");
-    boolean first = true;
     PropertyMapping versionPropMapping = null;
+    int cnt = 0;
     for (String propertyName : propertyList) {
       PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);
-      if (!first) {
+      if (cnt > 0) {
         sql.append(", ");
-      } else {
-        first = false;
       }
       sql.append(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));
       sql.append(" = :");
-
       if (propMapping.isVersionAnnotation()) {
         sql.append(INCREMENTED_VERSION);
         params.add(INCREMENTED_VERSION);
@@ -257,6 +254,7 @@ class UpdateOperation extends AbstractCrud {
         sql.append(propMapping.getPropertyName());
         params.add(propMapping.getPropertyName());
       }
+      cnt++;
     }
     sql.append(" WHERE ");
     String whereClause =

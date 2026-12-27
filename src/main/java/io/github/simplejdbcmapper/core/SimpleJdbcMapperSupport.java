@@ -18,7 +18,6 @@ import io.github.simplejdbcmapper.query.QueryFluent;
 import io.github.simplejdbcmapper.query.Select;
 import io.github.simplejdbcmapper.relationship.RelationshipMapper;
 import java.sql.DatabaseMetaData;
-import java.sql.SQLException;
 import java.util.function.Supplier;
 import javax.sql.DataSource;
 import org.slf4j.Logger;
@@ -198,7 +197,7 @@ class SimpleJdbcMapperSupport {
           new QuotedIdentifier(quoteString, databaseMetaData.storesUpperCaseIdentifiers(), false);
       logger.info("Initial quoted identifier information: {}", qIdentifier);
       return qIdentifier;
-    } catch (SQLException e) {
+    } catch (Exception e) {
       throw new MapperException("Failed to get quoted indentifier information", e);
     }
   }

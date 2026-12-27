@@ -58,11 +58,17 @@ class SqlColumnsProvider {
     if (columnsSql == null) {
       String tablePrefix = tableAlias + ".";
       TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);
-      StringJoiner sj = new StringJoiner(", ");
+      StringBuilder sb = new StringBuilder(256);
+      int cnt = 0;
       for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {
-        sj.add(tablePrefix + propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));
+        if (cnt > 0) {
+          sb.append(", ");
+        }
+        sb.append(tablePrefix)
+            .append(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));
+        cnt++;
       }
-      columnsSql = sj.toString();
+      columnsSql = sb.toString();
       this.sqlColumnsAliasCache.put(cacheKey, columnsSql);
     }
     return columnsSql;

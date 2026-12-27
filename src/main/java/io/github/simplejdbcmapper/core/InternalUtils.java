@@ -13,7 +13,6 @@
  */
 package io.github.simplejdbcmapper.core;
 
-import io.github.simplejdbcmapper.exception.MapperException;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.sql.Types;
@@ -98,20 +97,17 @@ class InternalUtils {
     }
   }
 
-  static DatabaseMetaData getDatabaseMetaData(DataSource dataSource) {
-    try {
-      return JdbcUtils.extractDatabaseMetaData(
-          dataSource,
-          new DatabaseMetaDataCallback<DatabaseMetaData>() {
-            @Override
-            public DatabaseMetaData processMetaData(DatabaseMetaData databaseMetaData)
-                throws SQLException, MetaDataAccessException {
-              return databaseMetaData;
-            }
-          });
-    } catch (Exception e) {
-      throw new MapperException(e);
-    }
+  static DatabaseMetaData getDatabaseMetaData(DataSource dataSource)
+      throws MetaDataAccessException {
+    return JdbcUtils.extractDatabaseMetaData(
+        dataSource,
+        new DatabaseMetaDataCallback<DatabaseMetaData>() {
+          @Override
+          public DatabaseMetaData processMetaData(DatabaseMetaData databaseMetaData)
+              throws SQLException, MetaDataAccessException {
+            return databaseMetaData;
+          }
+        });
   }
 
   private InternalUtils() {}

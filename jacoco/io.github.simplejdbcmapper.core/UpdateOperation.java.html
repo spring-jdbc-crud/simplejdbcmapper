@@ -237,78 +237,76 @@ class UpdateOperation extends AbstractCrud {
 <span class="fc" id="L237">    Set&lt;String&gt; params = new HashSet&lt;&gt;();</span>
 <span class="fc" id="L238">    StringBuilder sql = new StringBuilder(256);</span>
 <span class="fc" id="L239">    sql.append(&quot;UPDATE &quot;).append(tableMapping.fullyQualifiedTableName()).append(&quot; SET &quot;);</span>
-<span class="fc" id="L240">    boolean first = true;</span>
-<span class="fc" id="L241">    PropertyMapping versionPropMapping = null;</span>
+<span class="fc" id="L240">    PropertyMapping versionPropMapping = null;</span>
+<span class="fc" id="L241">    int cnt = 0;</span>
 <span class="fc bfc" id="L242" title="All 2 branches covered.">    for (String propertyName : propertyList) {</span>
 <span class="fc" id="L243">      PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
-<span class="fc bfc" id="L244" title="All 2 branches covered.">      if (!first) {</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">      if (cnt &gt; 0) {</span>
 <span class="fc" id="L245">        sql.append(&quot;, &quot;);</span>
-      } else {
-<span class="fc" id="L247">        first = false;</span>
       }
-<span class="fc" id="L249">      sql.append(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));</span>
-<span class="fc" id="L250">      sql.append(&quot; = :&quot;);</span>
-
-<span class="fc bfc" id="L252" title="All 2 branches covered.">      if (propMapping.isVersionAnnotation()) {</span>
-<span class="fc" id="L253">        sql.append(INCREMENTED_VERSION);</span>
-<span class="fc" id="L254">        params.add(INCREMENTED_VERSION);</span>
-<span class="fc" id="L255">        versionPropMapping = propMapping;</span>
+<span class="fc" id="L247">      sql.append(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));</span>
+<span class="fc" id="L248">      sql.append(&quot; = :&quot;);</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">      if (propMapping.isVersionAnnotation()) {</span>
+<span class="fc" id="L250">        sql.append(INCREMENTED_VERSION);</span>
+<span class="fc" id="L251">        params.add(INCREMENTED_VERSION);</span>
+<span class="fc" id="L252">        versionPropMapping = propMapping;</span>
       } else {
-<span class="fc" id="L257">        sql.append(propMapping.getPropertyName());</span>
-<span class="fc" id="L258">        params.add(propMapping.getPropertyName());</span>
+<span class="fc" id="L254">        sql.append(propMapping.getPropertyName());</span>
+<span class="fc" id="L255">        params.add(propMapping.getPropertyName());</span>
       }
-<span class="fc" id="L260">    }</span>
-<span class="fc" id="L261">    sql.append(&quot; WHERE &quot;);</span>
-<span class="fc" id="L262">    String whereClause =</span>
-<span class="fc" id="L263">        whereClauseForId(tableMapping.getIdDetail(), tableMapping.getQuotedIdentifier());</span>
-<span class="fc" id="L264">    sql.append(whereClause);</span>
-<span class="fc" id="L265">    params.addAll(tableMapping.getIdDetail().getPropertyNames());</span>
+<span class="fc" id="L257">      cnt++;</span>
+<span class="fc" id="L258">    }</span>
+<span class="fc" id="L259">    sql.append(&quot; WHERE &quot;);</span>
+<span class="fc" id="L260">    String whereClause =</span>
+<span class="fc" id="L261">        whereClauseForId(tableMapping.getIdDetail(), tableMapping.getQuotedIdentifier());</span>
+<span class="fc" id="L262">    sql.append(whereClause);</span>
+<span class="fc" id="L263">    params.addAll(tableMapping.getIdDetail().getPropertyNames());</span>
 
-<span class="fc bfc" id="L267" title="All 2 branches covered.">    if (versionPropMapping != null) {</span>
-<span class="fc" id="L268">      sql.append(&quot; AND &quot;)</span>
-<span class="fc" id="L269">          .append(versionPropMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()))</span>
-<span class="fc" id="L270">          .append(&quot; = :&quot;)</span>
-<span class="fc" id="L271">          .append(versionPropMapping.getPropertyName());</span>
-<span class="fc" id="L272">      params.add(versionPropMapping.getPropertyName());</span>
+<span class="fc bfc" id="L265" title="All 2 branches covered.">    if (versionPropMapping != null) {</span>
+<span class="fc" id="L266">      sql.append(&quot; AND &quot;)</span>
+<span class="fc" id="L267">          .append(versionPropMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()))</span>
+<span class="fc" id="L268">          .append(&quot; = :&quot;)</span>
+<span class="fc" id="L269">          .append(versionPropMapping.getPropertyName());</span>
+<span class="fc" id="L270">      params.add(versionPropMapping.getPropertyName());</span>
     }
-<span class="fc" id="L274">    return new SqlAndParams(sql.toString(), params);</span>
+<span class="fc" id="L272">    return new SqlAndParams(sql.toString(), params);</span>
   }
 
   private void validateUpdateSpecificProperties(
       TableMapping tableMapping, String... propertyNames) {
-<span class="fc" id="L279">    Set&lt;String&gt; set = new HashSet&lt;&gt;();</span>
-<span class="fc bfc" id="L280" title="All 2 branches covered.">    for (String propertyName : propertyNames) {</span>
-<span class="fc" id="L281">      PropertyMapping propertyMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
-<span class="fc bfc" id="L282" title="All 2 branches covered.">      if (propertyMapping == null) {</span>
-<span class="fc" id="L283">        throw new IllegalArgumentException(</span>
+<span class="fc" id="L277">    Set&lt;String&gt; set = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">    for (String propertyName : propertyNames) {</span>
+<span class="fc" id="L279">      PropertyMapping propertyMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">      if (propertyMapping == null) {</span>
+<span class="fc" id="L281">        throw new IllegalArgumentException(</span>
             &quot;No mapping found for property '%s' in class %s&quot;
-<span class="fc" id="L285">                .formatted(propertyName, tableMapping.getMappedObjType().getName()));</span>
+<span class="fc" id="L283">                .formatted(propertyName, tableMapping.getMappedObjType().getName()));</span>
       }
-<span class="fc bfc" id="L287" title="All 2 branches covered.">      if (propertyMapping.isIdAnnotation()) {</span>
-<span class="fc" id="L288">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">      if (propertyMapping.isIdAnnotation()) {</span>
+<span class="fc" id="L286">        throw new IllegalArgumentException(</span>
             &quot;Id property %s.%s cannot be updated using updateSpecificProperties() method.&quot;
-<span class="fc" id="L290">                .formatted(tableMapping.getMappedObjType().getSimpleName(), propertyName));</span>
+<span class="fc" id="L288">                .formatted(tableMapping.getMappedObjType().getSimpleName(), propertyName));</span>
       }
-<span class="fc bfc" id="L292" title="All 2 branches covered.">      if (propertyMapping.isCreatedByAnnotation()</span>
-<span class="fc bfc" id="L293" title="All 2 branches covered.">          || propertyMapping.isCreatedOnAnnotation()</span>
-<span class="fc bfc" id="L294" title="All 2 branches covered.">          || propertyMapping.isUpdatedByAnnotation()</span>
-<span class="fc bfc" id="L295" title="All 2 branches covered.">          || propertyMapping.isUpdatedOnAnnotation()</span>
-<span class="fc bfc" id="L296" title="All 2 branches covered.">          || propertyMapping.isVersionAnnotation()) {</span>
-<span class="fc" id="L297">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L290" title="All 2 branches covered.">      if (propertyMapping.isCreatedByAnnotation()</span>
+<span class="fc bfc" id="L291" title="All 2 branches covered.">          || propertyMapping.isCreatedOnAnnotation()</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">          || propertyMapping.isUpdatedByAnnotation()</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">          || propertyMapping.isUpdatedOnAnnotation()</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">          || propertyMapping.isVersionAnnotation()) {</span>
+<span class="fc" id="L295">        throw new IllegalArgumentException(</span>
             &quot;Auto assign property %s.%s  cannot be updated using updateSpecificProperties() method.&quot;
-<span class="fc" id="L299">                .formatted(tableMapping.getMappedObjType().getSimpleName(), propertyName));</span>
+<span class="fc" id="L297">                .formatted(tableMapping.getMappedObjType().getSimpleName(), propertyName));</span>
       }
-<span class="fc bfc" id="L301" title="All 2 branches covered.">      if (!set.add(propertyName)) {</span>
-<span class="fc" id="L302">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">      if (!set.add(propertyName)) {</span>
+<span class="fc" id="L300">        throw new IllegalArgumentException(</span>
             &quot;duplicate property name in argument array: &quot; + propertyNames);
       }
     }
-<span class="fc" id="L306">  }</span>
+<span class="fc" id="L304">  }</span>
 
   private String getUpdateSpecificPropertiesCacheKey(Object object, String[] propertyNames) {
-<span class="fc" id="L309">    return object.getClass().getName()</span>
+<span class="fc" id="L307">    return object.getClass().getName()</span>
         + &quot;-&quot;
-<span class="fc" id="L311">        + String.join(&quot;-&quot;, Arrays.stream(propertyNames).sorted().toArray(String[]::new));</span>
+<span class="fc" id="L309">        + String.join(&quot;-&quot;, Arrays.stream(propertyNames).sorted().toArray(String[]::new));</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 7812a956fcb0e9ac647d90eb1f4f8644b957e692 2026-12-27T14:14:03</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 8f6c48179e5448f3d0c16fab7f72328627569974 2026-12-27T16:57:51</div></body></html>

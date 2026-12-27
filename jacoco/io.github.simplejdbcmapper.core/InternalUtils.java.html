@@ -13,7 +13,6 @@
  */
 package io.github.simplejdbcmapper.core;
 
-import io.github.simplejdbcmapper.exception.MapperException;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.sql.Types;
@@ -33,11 +32,11 @@ import org.springframework.util.StringUtils;
 class InternalUtils {
 
   public static Integer javaTypeToSqlParameterType(Class&lt;?&gt; type) {
-<span class="fc bfc" id="L36" title="All 2 branches covered.">    if (type.isEnum()) {</span>
-<span class="fc" id="L37">      return Types.VARCHAR;</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">    if (type.isEnum()) {</span>
+<span class="fc" id="L36">      return Types.VARCHAR;</span>
     } else {
       // use springs default mappings.
-<span class="fc" id="L40">      return StatementCreatorUtils.javaTypeToSqlParameterType(type);</span>
+<span class="fc" id="L39">      return StatementCreatorUtils.javaTypeToSqlParameterType(type);</span>
     }
   }
 
@@ -49,71 +48,68 @@ class InternalUtils {
    * @return the underscore case string
    */
   public static String toUnderscoreName(String str) {
-<span class="pc bpc" id="L52" title="1 of 2 branches missed.">    if (!StringUtils.hasText(str)) {</span>
-<span class="nc" id="L53">      return &quot;&quot;;</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">    if (!StringUtils.hasText(str)) {</span>
+<span class="nc" id="L52">      return &quot;&quot;;</span>
     }
-<span class="fc" id="L55">    StringBuilder result = new StringBuilder();</span>
-<span class="fc" id="L56">    result.append(Character.toLowerCase(str.charAt(0)));</span>
-<span class="fc bfc" id="L57" title="All 2 branches covered.">    for (int i = 1; i &lt; str.length(); i++) {</span>
-<span class="fc" id="L58">      char c = str.charAt(i);</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">      if (Character.isUpperCase(c)) {</span>
-<span class="fc" id="L60">        result.append('_').append(Character.toLowerCase(c));</span>
+<span class="fc" id="L54">    StringBuilder result = new StringBuilder();</span>
+<span class="fc" id="L55">    result.append(Character.toLowerCase(str.charAt(0)));</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">    for (int i = 1; i &lt; str.length(); i++) {</span>
+<span class="fc" id="L57">      char c = str.charAt(i);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">      if (Character.isUpperCase(c)) {</span>
+<span class="fc" id="L59">        result.append('_').append(Character.toLowerCase(c));</span>
       } else {
-<span class="fc" id="L62">        result.append(c);</span>
+<span class="fc" id="L61">        result.append(c);</span>
       }
     }
-<span class="fc" id="L65">    return result.toString();</span>
+<span class="fc" id="L64">    return result.toString();</span>
   }
 
   public static String toLowerCase(String str) {
-<span class="nc bnc" id="L69" title="All 2 branches missed.">    if (!StringUtils.hasLength(str)) {</span>
-<span class="nc" id="L70">      return &quot;&quot;;</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">    if (!StringUtils.hasLength(str)) {</span>
+<span class="nc" id="L69">      return &quot;&quot;;</span>
     }
-<span class="nc" id="L72">    return str.toLowerCase(Locale.US);</span>
+<span class="nc" id="L71">    return str.toLowerCase(Locale.US);</span>
   }
 
   public static String toUpperCase(String str) {
-<span class="pc bpc" id="L76" title="1 of 2 branches missed.">    if (!StringUtils.hasLength(str)) {</span>
-<span class="nc" id="L77">      return &quot;&quot;;</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">    if (!StringUtils.hasLength(str)) {</span>
+<span class="nc" id="L76">      return &quot;&quot;;</span>
     }
-<span class="fc" id="L79">    return str.toUpperCase(Locale.US);</span>
+<span class="fc" id="L78">    return str.toUpperCase(Locale.US);</span>
   }
 
   public static boolean isAlphanumericPlusUnderscore(String str) {
-<span class="pc bpc" id="L83" title="1 of 4 branches missed.">    return str != null &amp;&amp; str.matches(&quot;^\\w*$&quot;);</span>
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">    return str != null &amp;&amp; str.matches(&quot;^\\w*$&quot;);</span>
   }
 
   public static void validateTableAlias(String tableAlias) {
-<span class="fc bfc" id="L87" title="All 2 branches covered.">    if (!StringUtils.hasText(tableAlias)) {</span>
-<span class="fc" id="L88">      throw new IllegalArgumentException(&quot;tableAlias has no value&quot;);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">    if (!StringUtils.hasText(tableAlias)) {</span>
+<span class="fc" id="L87">      throw new IllegalArgumentException(&quot;tableAlias has no value&quot;);</span>
     }
-<span class="fc bfc" id="L90" title="All 2 branches covered.">    if (isAlphanumericPlusUnderscore(tableAlias)) {</span>
-<span class="fc bfc" id="L91" title="All 4 branches covered.">      if (!Character.isLetter(tableAlias.charAt(0)) &amp;&amp; tableAlias.charAt(0) != '_') {</span>
-<span class="fc" id="L92">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">    if (isAlphanumericPlusUnderscore(tableAlias)) {</span>
+<span class="fc bfc" id="L90" title="All 4 branches covered.">      if (!Character.isLetter(tableAlias.charAt(0)) &amp;&amp; tableAlias.charAt(0) != '_') {</span>
+<span class="fc" id="L91">        throw new IllegalArgumentException(</span>
             &quot;tableAlias should start with an alphabet or underscore.&quot;);
       }
     } else {
-<span class="fc" id="L96">      throw new IllegalArgumentException(</span>
+<span class="fc" id="L95">      throw new IllegalArgumentException(</span>
           &quot;tableAlias should be alphanumberic and can include underscore.&quot;);
     }
-<span class="fc" id="L99">  }</span>
+<span class="fc" id="L98">  }</span>
 
-  static DatabaseMetaData getDatabaseMetaData(DataSource dataSource) {
-    try {
-<span class="fc" id="L103">      return JdbcUtils.extractDatabaseMetaData(</span>
-          dataSource,
-<span class="fc" id="L105">          new DatabaseMetaDataCallback&lt;DatabaseMetaData&gt;() {</span>
-            @Override
-            public DatabaseMetaData processMetaData(DatabaseMetaData databaseMetaData)
-                throws SQLException, MetaDataAccessException {
-<span class="fc" id="L109">              return databaseMetaData;</span>
-            }
-          });
-<span class="nc" id="L112">    } catch (Exception e) {</span>
-<span class="nc" id="L113">      throw new MapperException(e);</span>
-    }
+  static DatabaseMetaData getDatabaseMetaData(DataSource dataSource)
+      throws MetaDataAccessException {
+<span class="fc" id="L102">    return JdbcUtils.extractDatabaseMetaData(</span>
+        dataSource,
+<span class="fc" id="L104">        new DatabaseMetaDataCallback&lt;DatabaseMetaData&gt;() {</span>
+          @Override
+          public DatabaseMetaData processMetaData(DatabaseMetaData databaseMetaData)
+              throws SQLException, MetaDataAccessException {
+<span class="fc" id="L108">            return databaseMetaData;</span>
+          }
+        });
   }
 
   private InternalUtils() {}
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 7812a956fcb0e9ac647d90eb1f4f8644b957e692 2026-12-27T14:14:03</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 8f6c48179e5448f3d0c16fab7f72328627569974 2026-12-27T16:57:51</div></body></html>

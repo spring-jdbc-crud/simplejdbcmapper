@@ -1,15 +1,15 @@
 GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
-simplejdbcmapper,io.github.simplejdbcmapper.relationship,ToOne,0,172,1,13,0,47,1,13,0,7
+simplejdbcmapper,io.github.simplejdbcmapper.relationship,ToOne,0,170,1,13,0,47,1,13,0,7
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,AbstractRelationship,47,229,5,19,6,50,5,14,0,7
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,RelationshipMapper.ExtractorEntityResult,0,12,0,0,0,1,0,1,0,1
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,AbstractRelationship.JoinKey,0,6,0,0,0,1,0,1,0,1
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,RelationshipMapper,10,265,0,22,2,55,1,22,1,11
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,Relationship,10,60,0,0,2,18,1,9,1,9
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,Relationship.RelationshipBuilder,0,187,2,14,0,45,2,14,0,8
-simplejdbcmapper,io.github.simplejdbcmapper.relationship,ToManyThrough,38,403,11,43,9,109,11,26,0,10
+simplejdbcmapper,io.github.simplejdbcmapper.relationship,ToManyThrough,36,401,11,43,9,109,11,26,0,10
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,JoinProperties,1,90,1,11,0,20,1,10,0,5
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,AbstractRelationship.JoinPropertyGetter,0,9,0,0,0,1,0,1,0,1
-simplejdbcmapper,io.github.simplejdbcmapper.relationship,ToMany,0,199,1,17,0,54,1,15,0,7
+simplejdbcmapper,io.github.simplejdbcmapper.relationship,ToMany,0,197,1,17,0,54,1,15,0,7
 simplejdbcmapper,io.github.simplejdbcmapper.core,SimpleCache,0,60,0,4,0,14,0,9,0,7
 simplejdbcmapper,io.github.simplejdbcmapper.core,InternalUtils,13,110,5,19,5,23,5,14,1,6
 simplejdbcmapper,io.github.simplejdbcmapper.core,RelationshipMapperExtractor.EntityExtractor,0,18,0,0,0,1,0,1,0,1
@@ -18,7 +18,7 @@ simplejdbcmapper,io.github.simplejdbcmapper.core,DeleteOperation,6,161,1,9,1,35,
 simplejdbcmapper,io.github.simplejdbcmapper.core,InsertOperation,19,487,7,53,2,117,7,40,0,17
 simplejdbcmapper,io.github.simplejdbcmapper.core,SortBy,0,43,0,6,0,13,0,7,0,4
 simplejdbcmapper,io.github.simplejdbcmapper.core,TableMappingProvider,18,318,2,22,2,78,2,20,0,10
-simplejdbcmapper,io.github.simplejdbcmapper.core,EntityRowMapper,46,273,9,29,13,64,7,29,0,8
+simplejdbcmapper,io.github.simplejdbcmapper.core,EntityRowMapper,46,271,9,29,13,64,7,29,0,8
 simplejdbcmapper,io.github.simplejdbcmapper.core,SqlAndParams,5,21,2,2,1,7,2,3,0,3
 simplejdbcmapper,io.github.simplejdbcmapper.core,InternalUtils.new DatabaseMetaDataCallback() {...},0,5,0,0,0,2,0,2,0,2
 simplejdbcmapper,io.github.simplejdbcmapper.core,SimpleJdbcMapperSupport,12,256,1,11,4,62,1,30,0,25
@@ -28,7 +28,7 @@ simplejdbcmapper,io.github.simplejdbcmapper.core,RelationshipMapperExtractor,8,2
 simplejdbcmapper,io.github.simplejdbcmapper.core,AnnotationProcessor,13,546,1,65,2,128,1,49,0,17
 simplejdbcmapper,io.github.simplejdbcmapper.core,PropertyMapping,13,325,8,42,4,104,8,52,0,35
 simplejdbcmapper,io.github.simplejdbcmapper.core,MultiEntity,6,83,1,7,1,19,1,8,0,5
-simplejdbcmapper,io.github.simplejdbcmapper.core,TableMapping,13,300,1,33,3,76,1,36,0,20
+simplejdbcmapper,io.github.simplejdbcmapper.core,TableMapping,11,300,1,33,3,76,1,36,0,20
 simplejdbcmapper,io.github.simplejdbcmapper.core,QuotedIdentifier,0,21,0,0,0,2,0,2,0,2
 simplejdbcmapper,io.github.simplejdbcmapper.core,ResultSetProcessingType,0,210,0,6,0,42,0,5,0,2
 simplejdbcmapper,io.github.simplejdbcmapper.core,UpdateOperation,7,766,4,70,1,176,4,50,0,17
@@ -37,7 +37,7 @@ simplejdbcmapper,io.github.simplejdbcmapper.core,FindOperation,0,655,1,45,0,155,
 simplejdbcmapper,io.github.simplejdbcmapper.core,SqlColumnsProvider,0,182,0,14,0,45,0,11,0,4
 simplejdbcmapper,io.github.simplejdbcmapper.exception,OptimisticLockingException,0,4,0,0,0,2,0,1,0,1
 simplejdbcmapper,io.github.simplejdbcmapper.exception,TooManyRowsAffectedException,4,0,0,0,2,0,1,0,1,0
-simplejdbcmapper,io.github.simplejdbcmapper.exception,MapperException,0,22,0,0,0,10,0,5,0,5
+simplejdbcmapper,io.github.simplejdbcmapper.exception,MapperException,0,17,0,0,0,8,0,4,0,4
 simplejdbcmapper,io.github.simplejdbcmapper.exception,AnnotationException,0,4,0,0,0,2,0,1,0,1
 simplejdbcmapper,io.github.simplejdbcmapper.query,Select,0,57,0,6,0,14,0,6,0,3
 simplejdbcmapper,io.github.simplejdbcmapper.annotation,IdType,0,15,0,0,0,3,0,1,0,1

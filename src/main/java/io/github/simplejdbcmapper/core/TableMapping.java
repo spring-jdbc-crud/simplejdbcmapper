@@ -104,7 +104,7 @@ class TableMapping {
       cnst.trySetAccessible();
       this.mappedObjConstructor = cnst;
     } catch (Exception e) {
-      throw new MapperException(e.getMessage(), e);
+      throw new MapperException(e);
     }
   }
 

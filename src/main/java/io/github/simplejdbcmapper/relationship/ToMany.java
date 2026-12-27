@@ -76,7 +76,7 @@ class ToMany extends AbstractRelationship {
         }
       }
     } catch (Exception e) {
-      throw new MapperException(e.getMessage(), e);
+      throw new MapperException(e);
     }
   }
 

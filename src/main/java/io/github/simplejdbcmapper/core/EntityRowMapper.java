@@ -91,8 +91,8 @@ public final class EntityRowMapper<T> implements RowMapper<T> {
         Object value = getResultSetValue(rs, index, propMapping);
         propMapping.getWriteMethodHandle().invoke(obj, value);
       }
-    } catch (Throwable e) {
-      throw new MapperException(e.getMessage(), e);
+    } catch (Throwable t) {
+      throw new MapperException(t);
     }
     return obj;
   }

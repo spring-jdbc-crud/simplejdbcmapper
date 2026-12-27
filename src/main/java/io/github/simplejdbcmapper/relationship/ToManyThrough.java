@@ -137,7 +137,7 @@ class ToManyThrough extends AbstractRelationship {
             mainObjPropertyToPopulateWriteMethod);
       }
     } catch (Exception e) {
-      throw new MapperException(e.getMessage(), e);
+      throw new MapperException(e);
     }
   }
 
@@ -239,7 +239,7 @@ class ToManyThrough extends AbstractRelationship {
       }
       return mainIdToManyRelatedId;
     } catch (Exception e) {
-      throw new MapperException(e.getMessage(), e);
+      throw new MapperException(e);
     }
   }
 }

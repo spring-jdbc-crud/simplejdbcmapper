@@ -58,14 +58,4 @@ public class MapperException extends RuntimeException {
   public MapperException(String message, Exception e) {
     super(message, e);
   }
-
-  /**
-   * The mapper exception
-   *
-   * @param message The message
-   * @param t the throwable
-   */
-  public MapperException(String message, Throwable t) {
-    super(message, t);
-  }
 }

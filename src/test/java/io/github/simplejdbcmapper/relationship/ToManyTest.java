@@ -264,7 +264,7 @@ class ToManyTest extends AbstractIntegrationTest {
                       .populate("customerId"));
             });
 
-    assertTrue(exception.getMessage().contains("Cannot cast"));
+    assertTrue(exception.getMessage().contains("argument type mismatch"));
   }
 
   @Test

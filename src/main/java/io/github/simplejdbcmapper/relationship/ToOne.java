@@ -14,7 +14,8 @@
 package io.github.simplejdbcmapper.relationship;
 
 import io.github.simplejdbcmapper.exception.MapperException;
-import java.lang.invoke.MethodHandle;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +30,7 @@ import org.springframework.util.CollectionUtils;
 class ToOne extends AbstractRelationship {
   private final Class<?> mainType;
   private final Class<?> relatedType;
-  private MethodHandle mainObjPropertyToPopulateWriteMh;
+  private Method mainObjPropertyToPopulateWriteMethod;
   private JoinProperties joinProperties;
 
   ToOne(Class<?> mainType, Class<?> relatedType) {
@@ -52,8 +53,8 @@ class ToOne extends AbstractRelationship {
 
   void populate(String mainObjPropertyToPopulate) {
     Assert.notNull(mainObjPropertyToPopulate, "mainObjPropertyToPopulate must not be null");
-    this.mainObjPropertyToPopulateWriteMh =
-        getWriteMethodHandle(this.mainType, mainObjPropertyToPopulate);
+    this.mainObjPropertyToPopulateWriteMethod =
+        getWriteMethod(this.mainType, mainObjPropertyToPopulate);
   }
 
   <T, U> void process(List<T> mainObjList, List<U> relatedObjList) {
@@ -77,19 +78,20 @@ class ToOne extends AbstractRelationship {
 
   private <U, T> void populateProperty(T mainObj, U relatedObj) {
     try {
-      this.mainObjPropertyToPopulateWriteMh.invoke(mainObj, relatedObj);
-    } catch (Throwable t) {
+      this.mainObjPropertyToPopulateWriteMethod.invoke(mainObj, relatedObj);
+    } catch (Exception e) {
       throw new MapperException(
-          t.getMessage()
-              + ". Invoking writeMethodHandle: "
-              + this.mainObjPropertyToPopulateWriteMh
+          e.getMessage()
+              + ". Invoking "
+              + this.mainObjPropertyToPopulateWriteMethod
               + " with value "
               + relatedObj,
-          t);
+          e);
     }
   }
 
-  private <U> Map<Object, U> mapRelatedObjByFk(List<U> relatedObjList) {
+  private <U> Map<Object, U> mapRelatedObjByFk(List<U> relatedObjList)
+      throws IllegalAccessException, InvocationTargetException {
     // using right properties of JoinProperties
     JoinKey relatedObjJoinKey =
         getJoinKey(this.relatedType, this.joinProperties.getValues().values());

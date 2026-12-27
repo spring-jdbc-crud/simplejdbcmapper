@@ -13,10 +13,8 @@
  */
 package io.github.simplejdbcmapper.relationship;
 
-import io.github.simplejdbcmapper.exception.MapperException;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -36,9 +34,8 @@ abstract class AbstractRelationship {
   private static final String IS_PREFIX = "is";
   private static final String GET_PREFIX = "get";
   private static final String SET_PREFIX = "set";
-  private static MethodHandles.Lookup lookup = MethodHandles.publicLookup();
 
-  MethodHandle getReadMethodHandle(Class<?> type, String propertyName) {
+  Method getReadMethod(Class<?> type, String propertyName) {
     Method m = ReflectionUtils.findMethod(type, GET_PREFIX + StringUtils.capitalize(propertyName));
     if (m == null) {
       m = ReflectionUtils.findMethod(type, IS_PREFIX + StringUtils.capitalize(propertyName));
@@ -48,14 +45,12 @@ abstract class AbstractRelationship {
           "Invalid argument. Could not find getter for %s.%s"
               .formatted(type.getSimpleName(), propertyName));
     }
-    try {
-      return lookup.unreflect(m);
-    } catch (Exception e) {
-      throw new MapperException(e);
-    }
+    // turn off jvm access verification for invoke()
+    m.trySetAccessible();
+    return m;
   }
 
-  MethodHandle getWriteMethodHandle(Class<?> type, String propertyName) {
+  Method getWriteMethod(Class<?> type, String propertyName) {
     Class<?> propertyType = getPropertyType(type, propertyName);
     Method m =
         ReflectionUtils.findMethod(
@@ -65,11 +60,9 @@ abstract class AbstractRelationship {
           "Invalid argument. Could not find setter for %s.%s"
               .formatted(type.getSimpleName(), propertyName));
     }
-    try {
-      return lookup.unreflect(m);
-    } catch (Exception e) {
-      throw new MapperException(e);
-    }
+    // turn off jvm access verification for invoke()
+    m.trySetAccessible();
+    return m;
   }
 
   Class<?> getPropertyType(Class<?> type, String propertyName) {
@@ -107,35 +100,32 @@ abstract class AbstractRelationship {
   JoinKey getJoinKey(Class<?> clazz, Collection<String> propertyNames) {
     List<JoinPropertyGetter> joinPropertyGetters = new ArrayList<>(propertyNames.size());
     for (String propertyName : propertyNames) {
-      MethodHandle mh = getReadMethodHandle(clazz, propertyName);
-      joinPropertyGetters.add(new JoinPropertyGetter(propertyName, mh));
+      Method m = getReadMethod(clazz, propertyName);
+      joinPropertyGetters.add(new JoinPropertyGetter(propertyName, m));
     }
     return new JoinKey(joinPropertyGetters);
   }
 
-  Object getJoinKeyValue(Object obj, JoinKey joinKey) {
-    try {
-      List<JoinPropertyGetter> joinPropertyGetters = joinKey.joinPropertyGetters();
-      boolean isCompositeKey = joinKey.joinPropertyGetters().size() > 1;
-      Object val = null;
-      if (isCompositeKey) {
-        List<Object> compositeVal = new ArrayList<>(joinPropertyGetters.size());
-        for (JoinPropertyGetter propertyGetter : joinPropertyGetters) {
-          compositeVal.add(propertyGetter.readMethodHandle().invoke(obj));
-        }
-        val = compositeVal.contains(null) ? null : compositeVal;
-      } else {
-        val = joinPropertyGetters.get(0).readMethodHandle().invoke(obj);
+  Object getJoinKeyValue(Object obj, JoinKey joinKey)
+      throws IllegalAccessException, InvocationTargetException {
+    List<JoinPropertyGetter> joinPropertyGetters = joinKey.joinPropertyGetters();
+    boolean isCompositeKey = joinKey.joinPropertyGetters().size() > 1;
+    Object val = null;
+    if (isCompositeKey) {
+      List<Object> compositeVal = new ArrayList<>(joinPropertyGetters.size());
+      for (JoinPropertyGetter propertyGetter : joinPropertyGetters) {
+        compositeVal.add(propertyGetter.readMethod().invoke(obj));
       }
-      return val;
-    } catch (Throwable t) {
-      throw new MapperException(t);
+      val = compositeVal.contains(null) ? null : compositeVal;
+    } else {
+      val = joinPropertyGetters.get(0).readMethod().invoke(obj);
     }
+    return val;
   }
 
   // This is the key whose value is matched between entities.
   // This will handle single/composite keys
   record JoinKey(List<JoinPropertyGetter> joinPropertyGetters) {}
 
-  record JoinPropertyGetter(String propertyName, MethodHandle readMethodHandle) {}
+  record JoinPropertyGetter(String propertyName, Method readMethod) {}
 }

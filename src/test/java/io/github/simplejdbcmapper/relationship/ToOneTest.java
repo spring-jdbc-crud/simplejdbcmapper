@@ -282,7 +282,7 @@ class ToOneTest extends AbstractIntegrationTest {
                       .joinOn("id", "userId")
                       .populate("name"));
             });
-    assertTrue(exception.getMessage().contains("Cannot cast"));
+    assertTrue(exception.getMessage().contains("argument type mismatch"));
   }
 
   @Test

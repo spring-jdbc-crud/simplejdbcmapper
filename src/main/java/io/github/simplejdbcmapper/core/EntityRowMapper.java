@@ -89,9 +89,9 @@ public final class EntityRowMapper<T> implements RowMapper<T> {
         // propertyMappings index starts at 0
         PropertyMapping propMapping = this.propertyMappings[index - this.startIndex];
         Object value = getResultSetValue(rs, index, propMapping);
-        propMapping.getWriteMethod().invoke(obj, value);
+        propMapping.getWriteMethodHandle().invoke(obj, value);
       }
-    } catch (Exception e) {
+    } catch (Throwable e) {
       throw new MapperException(e.getMessage(), e);
     }
     return obj;

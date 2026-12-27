@@ -15,7 +15,6 @@ package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
 import io.github.simplejdbcmapper.relationship.RelationshipMapper;
-import java.lang.reflect.InvocationTargetException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -83,8 +82,8 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
         // unique by id
         entityExtractor.result().add(obj);
       }
-    } catch (Exception e) {
-      throw new MapperException(e.getMessage(), e);
+    } catch (Throwable t) {
+      throw new MapperException(t);
     }
   }
 
@@ -114,17 +113,16 @@ class RelationshipMapperExtractor implements ResultSetExtractor<RelationshipMapp
     return rowMapper;
   }
 
-  private Object getIdValue(Object obj, IdDetail idDetail)
-      throws IllegalAccessException, InvocationTargetException {
+  private Object getIdValue(Object obj, IdDetail idDetail) throws Throwable {
     Object idVal = null;
     if (idDetail.isCompositeId()) {
       List<Object> compositeIdVal = new ArrayList<>(idDetail.getPropertyMappings().size());
       for (PropertyMapping propMapping : idDetail.getPropertyMappings()) {
-        compositeIdVal.add(propMapping.getReadMethod().invoke(obj));
+        compositeIdVal.add(propMapping.getReadMethodHandle().invoke(obj));
       }
       idVal = compositeIdVal.contains(null) ? null : compositeIdVal;
     } else {
-      idVal = idDetail.getPropertyMappings().get(0).getReadMethod().invoke(obj);
+      idVal = idDetail.getPropertyMappings().get(0).getReadMethodHandle().invoke(obj);
     }
     return idVal;
   }

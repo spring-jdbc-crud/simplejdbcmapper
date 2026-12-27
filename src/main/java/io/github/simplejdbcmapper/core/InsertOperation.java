@@ -186,7 +186,6 @@ class InsertOperation extends AbstractCrud {
               .toArray(String[]::new);
 
       simpleJdbcInsert.usingGeneratedKeyColumns(generatedIdColumns);
-
     } else {
       columns =
           tableMapping.getPropertyMappings().stream()

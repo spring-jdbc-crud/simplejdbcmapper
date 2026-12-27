@@ -20,7 +20,7 @@ import io.github.simplejdbcmapper.annotation.UpdatedBy;
 import io.github.simplejdbcmapper.annotation.UpdatedOn;
 import io.github.simplejdbcmapper.annotation.Version;
 import io.github.simplejdbcmapper.exception.MapperException;
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
 import java.sql.Types;
 
 /**
@@ -33,8 +33,8 @@ class PropertyMapping {
   private final Class<?> propertyType;
   private final String columnName;
   private final Integer columnSqlType;
-  private Method writeMethod;
-  private Method readMethod;
+  private MethodHandle writeMethodHandle;
+  private MethodHandle readMethodHandle;
   private ResultSetProcessingType resultSetProcessingType;
 
   @SuppressWarnings("rawtypes")
@@ -216,20 +216,20 @@ class PropertyMapping {
     return this.converter;
   }
 
-  public Method getReadMethod() {
-    return this.readMethod;
+  public MethodHandle getReadMethodHandle() {
+    return this.readMethodHandle;
   }
 
-  public void setReadMethod(Method readMethod) {
-    this.readMethod = readMethod;
+  public void setReadMethodHandle(MethodHandle readMethod) {
+    this.readMethodHandle = readMethod;
   }
 
-  public Method getWriteMethod() {
-    return this.writeMethod;
+  public MethodHandle getWriteMethodHandle() {
+    return this.writeMethodHandle;
   }
 
-  public void setWriteMethod(Method writeMethod) {
-    this.writeMethod = writeMethod;
+  public void setWriteMethodHandle(MethodHandle writeMethod) {
+    this.writeMethodHandle = writeMethod;
   }
 
   public ResultSetProcessingType getResultSetProcessingType() {

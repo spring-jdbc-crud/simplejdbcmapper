@@ -242,7 +242,7 @@ class ToManyThroughTest extends AbstractIntegrationTest {
                       .through(EmployeeSkill.class, "employeeId", "skillId")
                       .populate("lastName"));
             });
-    assertTrue(exception.getMessage().contains("argument type mismatch"));
+    assertTrue(exception.getMessage().contains("Cannot cast"));
   }
 
   @Test

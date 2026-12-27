@@ -16,6 +16,8 @@ package io.github.simplejdbcmapper.core;
 import io.github.simplejdbcmapper.annotation.Table;
 import io.github.simplejdbcmapper.exception.MapperException;
 import java.beans.PropertyDescriptor;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -94,7 +96,7 @@ class TableMappingProvider {
     }
     List<PropertyMapping> propertyMappings = new ArrayList<>(propNameToPropertyMapping.values());
     this.ap.validateAnnotations(propertyMappings, entityType);
-    assignReflectionReadWriteMethods(entityType, propertyMappings);
+    assignReadWriteMethodHandles(entityType, propertyMappings);
     assignResultSetProcessingType(propertyMappings);
     return propertyMappings;
   }
@@ -112,21 +114,22 @@ class TableMappingProvider {
     return fields.stream().filter(p -> set.add(p.getName())).toList();
   }
 
-  private void assignReflectionReadWriteMethods(
+  private void assignReadWriteMethodHandles(
       Class<?> entityType, List<PropertyMapping> propertyMappings) {
     try {
+      MethodHandles.Lookup lookup = MethodHandles.publicLookup();
       BeanWrapperImpl bw = new BeanWrapperImpl(entityType);
       for (PropertyMapping propMapping : propertyMappings) {
         PropertyDescriptor pd = bw.getPropertyDescriptor(propMapping.getPropertyName());
+
         Method writeMethod = pd.getWriteMethod();
         if (writeMethod == null) {
           throw new MapperException(
               "setter method was not accessible for property %s.%s  Check the method's visibility."
                   .formatted(entityType.getName(), propMapping.getPropertyName()));
         }
-        // turn off jvm access verification for invoke()
-        writeMethod.trySetAccessible();
-        propMapping.setWriteMethod(writeMethod);
+        MethodHandle writeMethodHandle = lookup.unreflect(writeMethod);
+        propMapping.setWriteMethodHandle(writeMethodHandle);
 
         Method readMethod = pd.getReadMethod();
         if (readMethod == null) {
@@ -134,12 +137,11 @@ class TableMappingProvider {
               "getter method was not accessible for property %s.%s  Check the method's visibility."
                   .formatted(entityType.getName(), propMapping.getPropertyName()));
         }
-        // turn off jvm access verification for invoke()
-        readMethod.trySetAccessible();
-        propMapping.setReadMethod(readMethod);
+        MethodHandle readMethodHandle = lookup.unreflect(readMethod);
+        propMapping.setReadMethodHandle(readMethodHandle);
       }
     } catch (Exception e) {
-      throw new MapperException(e.getMessage(), e);
+      throw new MapperException(e);
     }
   }
 

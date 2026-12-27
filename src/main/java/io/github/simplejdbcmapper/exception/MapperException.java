@@ -34,7 +34,7 @@ public class MapperException extends RuntimeException {
   /**
    * The mapper exception
    *
-   * @param e the exception being wrapped
+   * @param e the exception
    */
   public MapperException(Exception e) {
     super(e);
@@ -43,10 +43,29 @@ public class MapperException extends RuntimeException {
   /**
    * The mapper exception
    *
+   * @param t the Throwable
+   */
+  public MapperException(Throwable t) {
+    super(t);
+  }
+
+  /**
+   * The mapper exception
+   *
    * @param message The message
-   * @param e the exception being wrapped
+   * @param e the exception
    */
   public MapperException(String message, Exception e) {
     super(message, e);
+  }
+
+  /**
+   * The mapper exception
+   *
+   * @param message The message
+   * @param t the throwable
+   */
+  public MapperException(String message, Throwable t) {
+    super(message, t);
   }
 }

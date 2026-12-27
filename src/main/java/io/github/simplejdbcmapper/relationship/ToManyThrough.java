@@ -14,8 +14,7 @@
 package io.github.simplejdbcmapper.relationship;
 
 import io.github.simplejdbcmapper.exception.MapperException;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -118,8 +117,8 @@ class ToManyThrough extends AbstractRelationship {
           new JoinProperties(relatedIdPropertyNames.get(0), this.fkPropertyToRelatedObjId);
     }
     validateThrough(mainIdToThroughFkJp, relatedIdToThroughFkJp);
-    Method mainObjPropertyToPopulateWriteMethod =
-        getWriteMethod(this.mainType, this.mainObjPropertyToPopulate);
+    MethodHandle mainObjPropertyToPopulateWriteMh =
+        getWriteMethodHandle(this.mainType, this.mainObjPropertyToPopulate);
 
     @SuppressWarnings("rawtypes")
     Map<Object, List> mainIdToManyRelatedId =
@@ -134,7 +133,7 @@ class ToManyThrough extends AbstractRelationship {
             relatedObjById,
             mainIdToManyRelatedId,
             mainIdJoinKey,
-            mainObjPropertyToPopulateWriteMethod);
+            mainObjPropertyToPopulateWriteMh);
       }
     } catch (Exception e) {
       throw new MapperException(e.getMessage(), e);
@@ -153,8 +152,7 @@ class ToManyThrough extends AbstractRelationship {
       Map<Object, U> relatedObjById,
       Map<Object, List> mainIdToManyRelatedId,
       JoinKey mainIdJoinKey,
-      Method mainObjPropertyToPopulateWriteMethod)
-      throws IllegalAccessException, InvocationTargetException {
+      MethodHandle mainObjPropertyToPopulateWriteMh) {
     if (mainObj != null) {
       Object mainIdVal = getJoinKeyValue(mainObj, mainIdJoinKey);
       List relatedIdList = mainIdToManyRelatedId.get(mainIdVal);
@@ -167,22 +165,22 @@ class ToManyThrough extends AbstractRelationship {
           }
         }
       }
-      setMainObjValue(mainObj, populaterList, mainObjPropertyToPopulateWriteMethod);
+      setMainObjValue(mainObj, populaterList, mainObjPropertyToPopulateWriteMh);
     }
   }
 
   private <T, U> void setMainObjValue(
-      T mainObj, List<U> populaterList, Method mainObjPropertyToPopulateWriteMethod) {
+      T mainObj, List<U> populaterList, MethodHandle mainObjPropertyToPopulateWriteMethod) {
     try {
       mainObjPropertyToPopulateWriteMethod.invoke(mainObj, populaterList);
-    } catch (Exception e) {
+    } catch (Throwable t) {
       throw new MapperException(
-          e.getMessage()
+          t.getMessage()
               + ". Invoking "
               + mainObjPropertyToPopulateWriteMethod
               + " with value "
               + populaterList,
-          e);
+          t);
     }
   }
 

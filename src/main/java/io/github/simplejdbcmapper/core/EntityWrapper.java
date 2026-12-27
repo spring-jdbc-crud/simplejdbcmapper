@@ -29,17 +29,17 @@ class EntityWrapper {
 
   public Object getPropertyValue(PropertyMapping propMapping) {
     try {
-      return propMapping == null ? null : propMapping.getReadMethod().invoke(this.entityObj);
-    } catch (Exception e) {
-      throw new MapperException(e);
+      return propMapping == null ? null : propMapping.getReadMethodHandle().invoke(this.entityObj);
+    } catch (Throwable t) {
+      throw new MapperException(t);
     }
   }
 
   public void setPropertyValue(PropertyMapping propMapping, Object val) {
     try {
-      propMapping.getWriteMethod().invoke(this.entityObj, val);
-    } catch (Exception e) {
-      throw new MapperException(e);
+      propMapping.getWriteMethodHandle().invoke(this.entityObj, val);
+    } catch (Throwable t) {
+      throw new MapperException(t);
     }
   }
 

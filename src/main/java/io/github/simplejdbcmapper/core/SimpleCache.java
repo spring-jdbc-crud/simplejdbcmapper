@@ -22,10 +22,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author Antony Joseph
  */
 class SimpleCache<K, V> {
-  private static final int UNLIMITED = -1;
+  private static final int UNBOUNDED = -1;
 
   private final Map<K, V> cache = new ConcurrentHashMap<>();
-  private int capacity = UNLIMITED;
+  private int capacity = UNBOUNDED;
 
   public SimpleCache() {}
 
@@ -38,7 +38,7 @@ class SimpleCache<K, V> {
   }
 
   public void put(K key, V value) {
-    if (this.capacity == UNLIMITED || this.cache.size() < this.capacity) {
+    if (this.capacity == UNBOUNDED || this.cache.size() < this.capacity) {
       this.cache.putIfAbsent(key, value);
     }
   }

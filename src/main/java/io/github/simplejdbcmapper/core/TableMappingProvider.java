@@ -147,10 +147,10 @@ class TableMappingProvider {
 
   private void assignResultSetProcessingType(List<PropertyMapping> propertyMappings) {
     for (PropertyMapping propMapping : propertyMappings) {
-      ResultSetProcessingType rsType =
+      ResultSetProcessingType rspType =
           ResultSetProcessingType.getResultSetProcessingType(
               propMapping.getPropertyType(), propMapping.isWithConverterAttribute());
-      propMapping.setResultSetProcessingType(rsType);
+      propMapping.setResultSetProcessingType(rspType);
     }
   }
 

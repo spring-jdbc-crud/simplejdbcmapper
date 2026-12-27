@@ -13,10 +13,8 @@
  */
 package io.github.simplejdbcmapper.relationship;
 
-import io.github.simplejdbcmapper.exception.MapperException;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -32,111 +30,103 @@ import org.springframework.util.StringUtils;
  * @author Antony Joseph
  * @since 2.7.0
  */
-<span class="fc" id="L35">abstract class AbstractRelationship {</span>
+<span class="fc" id="L33">abstract class AbstractRelationship {</span>
   private static final String IS_PREFIX = &quot;is&quot;;
   private static final String GET_PREFIX = &quot;get&quot;;
   private static final String SET_PREFIX = &quot;set&quot;;
-<span class="fc" id="L39">  private static MethodHandles.Lookup lookup = MethodHandles.publicLookup();</span>
 
-  MethodHandle getReadMethodHandle(Class&lt;?&gt; type, String propertyName) {
-<span class="fc" id="L42">    Method m = ReflectionUtils.findMethod(type, GET_PREFIX + StringUtils.capitalize(propertyName));</span>
+  Method getReadMethod(Class&lt;?&gt; type, String propertyName) {
+<span class="fc" id="L39">    Method m = ReflectionUtils.findMethod(type, GET_PREFIX + StringUtils.capitalize(propertyName));</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">    if (m == null) {</span>
+<span class="nc" id="L41">      m = ReflectionUtils.findMethod(type, IS_PREFIX + StringUtils.capitalize(propertyName));</span>
+    }
 <span class="pc bpc" id="L43" title="1 of 2 branches missed.">    if (m == null) {</span>
-<span class="nc" id="L44">      m = ReflectionUtils.findMethod(type, IS_PREFIX + StringUtils.capitalize(propertyName));</span>
-    }
-<span class="pc bpc" id="L46" title="1 of 2 branches missed.">    if (m == null) {</span>
-<span class="nc" id="L47">      throw new IllegalArgumentException(</span>
+<span class="nc" id="L44">      throw new IllegalArgumentException(</span>
           &quot;Invalid argument. Could not find getter for %s.%s&quot;
-<span class="nc" id="L49">              .formatted(type.getSimpleName(), propertyName));</span>
+<span class="nc" id="L46">              .formatted(type.getSimpleName(), propertyName));</span>
     }
-    try {
-<span class="fc" id="L52">      return lookup.unreflect(m);</span>
-<span class="nc" id="L53">    } catch (Exception e) {</span>
-<span class="nc" id="L54">      throw new MapperException(e);</span>
-    }
+    // turn off jvm access verification for invoke()
+<span class="fc" id="L49">    m.trySetAccessible();</span>
+<span class="fc" id="L50">    return m;</span>
   }
 
-  MethodHandle getWriteMethodHandle(Class&lt;?&gt; type, String propertyName) {
-<span class="fc" id="L59">    Class&lt;?&gt; propertyType = getPropertyType(type, propertyName);</span>
-<span class="fc" id="L60">    Method m =</span>
-<span class="fc" id="L61">        ReflectionUtils.findMethod(</span>
-<span class="fc" id="L62">            type, SET_PREFIX + StringUtils.capitalize(propertyName), propertyType);</span>
-<span class="pc bpc" id="L63" title="1 of 2 branches missed.">    if (m == null) {</span>
-<span class="nc" id="L64">      throw new IllegalArgumentException(</span>
+  Method getWriteMethod(Class&lt;?&gt; type, String propertyName) {
+<span class="fc" id="L54">    Class&lt;?&gt; propertyType = getPropertyType(type, propertyName);</span>
+<span class="fc" id="L55">    Method m =</span>
+<span class="fc" id="L56">        ReflectionUtils.findMethod(</span>
+<span class="fc" id="L57">            type, SET_PREFIX + StringUtils.capitalize(propertyName), propertyType);</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">    if (m == null) {</span>
+<span class="nc" id="L59">      throw new IllegalArgumentException(</span>
           &quot;Invalid argument. Could not find setter for %s.%s&quot;
-<span class="nc" id="L66">              .formatted(type.getSimpleName(), propertyName));</span>
+<span class="nc" id="L61">              .formatted(type.getSimpleName(), propertyName));</span>
     }
-    try {
-<span class="fc" id="L69">      return lookup.unreflect(m);</span>
-<span class="nc" id="L70">    } catch (Exception e) {</span>
-<span class="nc" id="L71">      throw new MapperException(e);</span>
-    }
+    // turn off jvm access verification for invoke()
+<span class="fc" id="L64">    m.trySetAccessible();</span>
+<span class="fc" id="L65">    return m;</span>
   }
 
   Class&lt;?&gt; getPropertyType(Class&lt;?&gt; type, String propertyName) {
-<span class="fc" id="L76">    Field field = ReflectionUtils.findField(type, propertyName);</span>
-<span class="fc bfc" id="L77" title="All 2 branches covered.">    if (field != null) {</span>
-<span class="fc" id="L78">      return field.getType();</span>
+<span class="fc" id="L69">    Field field = ReflectionUtils.findField(type, propertyName);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">    if (field != null) {</span>
+<span class="fc" id="L71">      return field.getType();</span>
     } else {
-<span class="fc" id="L80">      throw new IllegalArgumentException(</span>
+<span class="fc" id="L73">      throw new IllegalArgumentException(</span>
           &quot;Invalid argument. Property name %s does not exist for %s&quot;
-<span class="fc" id="L82">              .formatted(propertyName, type.getName()));</span>
+<span class="fc" id="L75">              .formatted(propertyName, type.getName()));</span>
     }
   }
 
   void validateJoinProperties(
       Class&lt;?&gt; leftOperandType, Class&lt;?&gt; rightOperandType, JoinProperties joinProperties) {
-<span class="fc" id="L88">    Assert.notNull(joinProperties, &quot;joinProperties must not be null&quot;);</span>
-<span class="pc bpc" id="L89" title="1 of 2 branches missed.">    if (!joinProperties.hasValues()) {</span>
-<span class="nc" id="L90">      throw new IllegalArgumentException(&quot;joinProperties must not be empty&quot;);</span>
+<span class="fc" id="L81">    Assert.notNull(joinProperties, &quot;joinProperties must not be null&quot;);</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">    if (!joinProperties.hasValues()) {</span>
+<span class="nc" id="L83">      throw new IllegalArgumentException(&quot;joinProperties must not be empty&quot;);</span>
     }
-<span class="fc bfc" id="L92" title="All 2 branches covered.">    for (Map.Entry&lt;String, String&gt; entry : joinProperties.getValues().entrySet()) {</span>
-<span class="fc" id="L93">      Class&lt;?&gt; leftOperandPropertyType = getPropertyType(leftOperandType, entry.getKey());</span>
-<span class="fc" id="L94">      Class&lt;?&gt; rightOperandPropertyType = getPropertyType(rightOperandType, entry.getValue());</span>
-<span class="fc bfc" id="L95" title="All 2 branches covered.">      if (leftOperandPropertyType != rightOperandPropertyType) {</span>
-<span class="fc" id="L96">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">    for (Map.Entry&lt;String, String&gt; entry : joinProperties.getValues().entrySet()) {</span>
+<span class="fc" id="L86">      Class&lt;?&gt; leftOperandPropertyType = getPropertyType(leftOperandType, entry.getKey());</span>
+<span class="fc" id="L87">      Class&lt;?&gt; rightOperandPropertyType = getPropertyType(rightOperandType, entry.getValue());</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">      if (leftOperandPropertyType != rightOperandPropertyType) {</span>
+<span class="fc" id="L89">        throw new IllegalArgumentException(</span>
             &quot;Conflicting property types. Property type of %s.%s and %s.%s are not the same.&quot;
-<span class="fc" id="L98">                .formatted(</span>
-<span class="fc" id="L99">                    leftOperandType.getSimpleName(),</span>
-<span class="fc" id="L100">                    entry.getKey(),</span>
-<span class="fc" id="L101">                    rightOperandType.getSimpleName(),</span>
-<span class="fc" id="L102">                    entry.getValue()));</span>
+<span class="fc" id="L91">                .formatted(</span>
+<span class="fc" id="L92">                    leftOperandType.getSimpleName(),</span>
+<span class="fc" id="L93">                    entry.getKey(),</span>
+<span class="fc" id="L94">                    rightOperandType.getSimpleName(),</span>
+<span class="fc" id="L95">                    entry.getValue()));</span>
       }
-<span class="fc" id="L104">    }</span>
-<span class="fc" id="L105">  }</span>
+<span class="fc" id="L97">    }</span>
+<span class="fc" id="L98">  }</span>
 
   JoinKey getJoinKey(Class&lt;?&gt; clazz, Collection&lt;String&gt; propertyNames) {
-<span class="fc" id="L108">    List&lt;JoinPropertyGetter&gt; joinPropertyGetters = new ArrayList&lt;&gt;(propertyNames.size());</span>
-<span class="fc bfc" id="L109" title="All 2 branches covered.">    for (String propertyName : propertyNames) {</span>
-<span class="fc" id="L110">      MethodHandle mh = getReadMethodHandle(clazz, propertyName);</span>
-<span class="fc" id="L111">      joinPropertyGetters.add(new JoinPropertyGetter(propertyName, mh));</span>
-<span class="fc" id="L112">    }</span>
-<span class="fc" id="L113">    return new JoinKey(joinPropertyGetters);</span>
+<span class="fc" id="L101">    List&lt;JoinPropertyGetter&gt; joinPropertyGetters = new ArrayList&lt;&gt;(propertyNames.size());</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">    for (String propertyName : propertyNames) {</span>
+<span class="fc" id="L103">      Method m = getReadMethod(clazz, propertyName);</span>
+<span class="fc" id="L104">      joinPropertyGetters.add(new JoinPropertyGetter(propertyName, m));</span>
+<span class="fc" id="L105">    }</span>
+<span class="fc" id="L106">    return new JoinKey(joinPropertyGetters);</span>
   }
 
-  Object getJoinKeyValue(Object obj, JoinKey joinKey) {
-    try {
-<span class="fc" id="L118">      List&lt;JoinPropertyGetter&gt; joinPropertyGetters = joinKey.joinPropertyGetters();</span>
-<span class="fc bfc" id="L119" title="All 2 branches covered.">      boolean isCompositeKey = joinKey.joinPropertyGetters().size() &gt; 1;</span>
-<span class="fc" id="L120">      Object val = null;</span>
-<span class="fc bfc" id="L121" title="All 2 branches covered.">      if (isCompositeKey) {</span>
-<span class="fc" id="L122">        List&lt;Object&gt; compositeVal = new ArrayList&lt;&gt;(joinPropertyGetters.size());</span>
-<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (JoinPropertyGetter propertyGetter : joinPropertyGetters) {</span>
-<span class="fc" id="L124">          compositeVal.add(propertyGetter.readMethodHandle().invoke(obj));</span>
-<span class="fc" id="L125">        }</span>
-<span class="pc bpc" id="L126" title="1 of 2 branches missed.">        val = compositeVal.contains(null) ? null : compositeVal;</span>
-<span class="fc" id="L127">      } else {</span>
-<span class="fc" id="L128">        val = joinPropertyGetters.get(0).readMethodHandle().invoke(obj);</span>
-      }
-<span class="fc" id="L130">      return val;</span>
-<span class="nc" id="L131">    } catch (Throwable t) {</span>
-<span class="nc" id="L132">      throw new MapperException(t);</span>
+  Object getJoinKeyValue(Object obj, JoinKey joinKey)
+      throws IllegalAccessException, InvocationTargetException {
+<span class="fc" id="L111">    List&lt;JoinPropertyGetter&gt; joinPropertyGetters = joinKey.joinPropertyGetters();</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">    boolean isCompositeKey = joinKey.joinPropertyGetters().size() &gt; 1;</span>
+<span class="fc" id="L113">    Object val = null;</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">    if (isCompositeKey) {</span>
+<span class="fc" id="L115">      List&lt;Object&gt; compositeVal = new ArrayList&lt;&gt;(joinPropertyGetters.size());</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">      for (JoinPropertyGetter propertyGetter : joinPropertyGetters) {</span>
+<span class="fc" id="L117">        compositeVal.add(propertyGetter.readMethod().invoke(obj));</span>
+<span class="fc" id="L118">      }</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">      val = compositeVal.contains(null) ? null : compositeVal;</span>
+<span class="fc" id="L120">    } else {</span>
+<span class="fc" id="L121">      val = joinPropertyGetters.get(0).readMethod().invoke(obj);</span>
     }
+<span class="fc" id="L123">    return val;</span>
   }
 
   // This is the key whose value is matched between entities.
   // This will handle single/composite keys
-<span class="fc" id="L138">  record JoinKey(List&lt;JoinPropertyGetter&gt; joinPropertyGetters) {}</span>
+<span class="fc" id="L128">  record JoinKey(List&lt;JoinPropertyGetter&gt; joinPropertyGetters) {}</span>
 
-<span class="fc" id="L140">  record JoinPropertyGetter(String propertyName, MethodHandle readMethodHandle) {}</span>
+<span class="fc" id="L130">  record JoinPropertyGetter(String propertyName, Method readMethod) {}</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main f47c3ea0bf37796b0acfa0e163fe2cba01a198f3 2026-12-27T13:22:33</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 7812a956fcb0e9ac647d90eb1f4f8644b957e692 2026-12-27T14:14:03</div></body></html>

@@ -30,9 +30,9 @@ public class MethodHandleUtils {
   static MethodHandle getMethodHandle(MethodHandleKey key) {
     return CACHE.computeIfAbsent(
         key,
-        m -> {
+        k -> {
           try {
-            return LOOKUP.findVirtual(key.clazz(), key.name(), key.type());
+            return LOOKUP.findVirtual(k.clazz(), k.name(), k.type());
           } catch (Exception e) {
             throw new MapperException(e);
           }

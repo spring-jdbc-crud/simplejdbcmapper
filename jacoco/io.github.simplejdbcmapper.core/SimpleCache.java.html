@@ -22,10 +22,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author Antony Joseph
  */
 class SimpleCache&lt;K, V&gt; {
-  private static final int UNLIMITED = -1;
+  private static final int UNBOUNDED = -1;
 
 <span class="fc" id="L27">  private final Map&lt;K, V&gt; cache = new ConcurrentHashMap&lt;&gt;();</span>
-<span class="fc" id="L28">  private int capacity = UNLIMITED;</span>
+<span class="fc" id="L28">  private int capacity = UNBOUNDED;</span>
 
 <span class="fc" id="L30">  public SimpleCache() {}</span>
 
@@ -38,7 +38,7 @@ class SimpleCache&lt;K, V&gt; {
   }
 
   public void put(K key, V value) {
-<span class="fc bfc" id="L41" title="All 4 branches covered.">    if (this.capacity == UNLIMITED || this.cache.size() &lt; this.capacity) {</span>
+<span class="fc bfc" id="L41" title="All 4 branches covered.">    if (this.capacity == UNBOUNDED || this.cache.size() &lt; this.capacity) {</span>
 <span class="fc" id="L42">      this.cache.putIfAbsent(key, value);</span>
     }
 <span class="fc" id="L44">  }</span>
@@ -55,4 +55,4 @@ class SimpleCache&lt;K, V&gt; {
 <span class="fc" id="L55">    this.cache.clear();</span>
 <span class="fc" id="L56">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 0962116ef6d77cb92b8746fe771d0b139c0a4839 2026-12-27T17:57:35</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 44b1ba6f7a3d954a792aab39d67ce61e683b2781 2026-12-28T00:40:29</div></body></html>

@@ -13,9 +13,9 @@
  */
 package io.github.simplejdbcmapper.relationship;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -28,51 +28,40 @@ import org.springframework.util.StringUtils;
  * Some common methods for Relationships
  *
  * @author Antony Joseph
- * @since 2.7.0
  */
 abstract class AbstractRelationship {
   private static final String IS_PREFIX = "is";
   private static final String GET_PREFIX = "get";
   private static final String SET_PREFIX = "set";
 
-  Method getReadMethod(Class<?> type, String propertyName) {
-    Method m = ReflectionUtils.findMethod(type, GET_PREFIX + StringUtils.capitalize(propertyName));
-    if (m == null) {
-      m = ReflectionUtils.findMethod(type, IS_PREFIX + StringUtils.capitalize(propertyName));
+  MethodHandle getReadMethodHandle(Class<?> clazz, String propertyName) {
+    Class<?> propertyType = getPropertyType(clazz, propertyName);
+    String getter = GET_PREFIX + StringUtils.capitalize(propertyName);
+    MethodType methodType = MethodType.methodType(propertyType);
+    try {
+      return MethodHandleUtils.getMethodHandle(new MethodHandleKey(clazz, getter, methodType));
+    } catch (Exception e) {
+      // try with 'is' getter
+      String isGetter = IS_PREFIX + StringUtils.capitalize(propertyName);
+      return MethodHandleUtils.getMethodHandle(new MethodHandleKey(clazz, isGetter, methodType));
     }
-    if (m == null) {
-      throw new IllegalArgumentException(
-          "Invalid argument. Could not find getter for %s.%s"
-              .formatted(type.getSimpleName(), propertyName));
-    }
-    // turn off jvm access verification for invoke()
-    m.trySetAccessible();
-    return m;
   }
 
-  Method getWriteMethod(Class<?> type, String propertyName) {
-    Class<?> propertyType = getPropertyType(type, propertyName);
-    Method m =
-        ReflectionUtils.findMethod(
-            type, SET_PREFIX + StringUtils.capitalize(propertyName), propertyType);
-    if (m == null) {
-      throw new IllegalArgumentException(
-          "Invalid argument. Could not find setter for %s.%s"
-              .formatted(type.getSimpleName(), propertyName));
-    }
-    // turn off jvm access verification for invoke()
-    m.trySetAccessible();
-    return m;
+  MethodHandle getWriteMethodHandle(Class<?> clazz, String propertyName) {
+    Class<?> propertyType = getPropertyType(clazz, propertyName);
+    String setter = SET_PREFIX + StringUtils.capitalize(propertyName);
+    MethodType methodType = MethodType.methodType(void.class, propertyType);
+    return MethodHandleUtils.getMethodHandle(new MethodHandleKey(clazz, setter, methodType));
   }
 
-  Class<?> getPropertyType(Class<?> type, String propertyName) {
-    Field field = ReflectionUtils.findField(type, propertyName);
+  Class<?> getPropertyType(Class<?> clazz, String propertyName) {
+    Field field = ReflectionUtils.findField(clazz, propertyName);
     if (field != null) {
       return field.getType();
     } else {
       throw new IllegalArgumentException(
           "Invalid argument. Property name %s does not exist for %s"
-              .formatted(propertyName, type.getName()));
+              .formatted(propertyName, clazz.getName()));
     }
   }
 
@@ -100,25 +89,24 @@ abstract class AbstractRelationship {
   JoinKey getJoinKey(Class<?> clazz, Collection<String> propertyNames) {
     List<JoinPropertyGetter> joinPropertyGetters = new ArrayList<>(propertyNames.size());
     for (String propertyName : propertyNames) {
-      Method m = getReadMethod(clazz, propertyName);
-      joinPropertyGetters.add(new JoinPropertyGetter(propertyName, m));
+      MethodHandle mh = getReadMethodHandle(clazz, propertyName);
+      joinPropertyGetters.add(new JoinPropertyGetter(propertyName, mh));
     }
     return new JoinKey(joinPropertyGetters);
   }
 
-  Object getJoinKeyValue(Object obj, JoinKey joinKey)
-      throws IllegalAccessException, InvocationTargetException {
+  Object getJoinKeyValue(Object obj, JoinKey joinKey) throws Throwable {
     List<JoinPropertyGetter> joinPropertyGetters = joinKey.joinPropertyGetters();
-    boolean isCompositeKey = joinKey.joinPropertyGetters().size() > 1;
+    boolean isCompositeKey = joinPropertyGetters.size() > 1;
     Object val = null;
     if (isCompositeKey) {
       List<Object> compositeVal = new ArrayList<>(joinPropertyGetters.size());
       for (JoinPropertyGetter propertyGetter : joinPropertyGetters) {
-        compositeVal.add(propertyGetter.readMethod().invoke(obj));
+        compositeVal.add(propertyGetter.readMethodHandle().invoke(obj));
       }
       val = compositeVal.contains(null) ? null : compositeVal;
     } else {
-      val = joinPropertyGetters.get(0).readMethod().invoke(obj);
+      val = joinPropertyGetters.get(0).readMethodHandle().invoke(obj);
     }
     return val;
   }
@@ -127,5 +115,5 @@ abstract class AbstractRelationship {
   // This will handle single/composite keys
   record JoinKey(List<JoinPropertyGetter> joinPropertyGetters) {}
 
-  record JoinPropertyGetter(String propertyName, Method readMethod) {}
+  record JoinPropertyGetter(String propertyName, MethodHandle readMethodHandle) {}
 }

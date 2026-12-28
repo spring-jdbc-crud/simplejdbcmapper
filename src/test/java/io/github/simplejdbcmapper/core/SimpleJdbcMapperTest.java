@@ -9,6 +9,7 @@ import io.github.simplejdbcmapper.model.FullyQualifiedTableName;
 import io.github.simplejdbcmapper.model.FullyQualifiedTableNameQuoted;
 import io.github.simplejdbcmapper.model.NonDefaultNamingProduct;
 import io.github.simplejdbcmapper.model.Product;
+import io.github.simplejdbcmapper.relationship.MethodHandleUtils;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -372,5 +373,6 @@ class SimpleJdbcMapperTest extends AbstractIntegrationTest {
     assertNull(TestUtils.getInsertOperation(this.sjm));
     assertNull(TestUtils.getUpdateOperation(this.sjm));
     assertNull(TestUtils.getDeleteOperation(this.sjm));
+    assertTrue(MethodHandleUtils.isDestroyed());
   }
 }

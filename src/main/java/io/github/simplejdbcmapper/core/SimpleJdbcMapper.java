@@ -14,6 +14,7 @@
 package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.query.QueryFluent;
+import io.github.simplejdbcmapper.relationship.MethodHandleUtils;
 import io.github.simplejdbcmapper.relationship.RelationshipMapper;
 import java.util.Collection;
 import java.util.List;
@@ -534,6 +535,7 @@ public final class SimpleJdbcMapper {
     this.findOperation = null;
     this.updateOperation = null;
     this.deleteOperation = null;
+    MethodHandleUtils.destroy();
     logger.info("SimpleJdbcMapper shutdown completed. {}", this);
   }
 

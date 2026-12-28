@@ -14,8 +14,7 @@
 package io.github.simplejdbcmapper.relationship;
 
 import io.github.simplejdbcmapper.exception.MapperException;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,7 +30,7 @@ import org.springframework.util.CollectionUtils;
 class ToMany extends AbstractRelationship {
   private final Class<?> mainType;
   private final Class<?> relatedType;
-  private Method mainObjPropertyToPopulateWriteMethod;
+  private MethodHandle mainObjPropertyToPopulateWriteMh;
   private JoinProperties joinProperties;
 
   ToMany(Class<?> mainType, Class<?> relatedType) {
@@ -54,8 +53,8 @@ class ToMany extends AbstractRelationship {
 
   void populate(String mainObjPropertyToPopulate) {
     Assert.notNull(mainObjPropertyToPopulate, "mainObjPropertyToPopulate must not be null");
-    this.mainObjPropertyToPopulateWriteMethod =
-        getWriteMethod(this.mainType, mainObjPropertyToPopulate);
+    this.mainObjPropertyToPopulateWriteMh =
+        getWriteMethodHandle(this.mainType, mainObjPropertyToPopulate);
   }
 
   <T, U> void process(List<T> mainObjList, List<U> relatedObjList) {
@@ -72,30 +71,15 @@ class ToMany extends AbstractRelationship {
           if (populaterList == null) {
             populaterList = new ArrayList<>();
           }
-          populateProperty(mainObj, populaterList);
+          this.mainObjPropertyToPopulateWriteMh.invoke(mainObj, populaterList);
         }
       }
-    } catch (Exception e) {
-      throw new MapperException(e);
+    } catch (Throwable t) {
+      throw new MapperException(t);
     }
   }
 
-  private <T, U> void populateProperty(T mainObj, List<U> populaterList) {
-    try {
-      this.mainObjPropertyToPopulateWriteMethod.invoke(mainObj, populaterList);
-    } catch (Exception e) {
-      throw new MapperException(
-          e.getMessage()
-              + ". Invoking "
-              + this.mainObjPropertyToPopulateWriteMethod
-              + " with value "
-              + populaterList,
-          e);
-    }
-  }
-
-  private <U> Map<Object, List<U>> mapRelatedObjsToFk(List<U> relatedObjList)
-      throws IllegalAccessException, InvocationTargetException {
+  private <U> Map<Object, List<U>> mapRelatedObjsToFk(List<U> relatedObjList) throws Throwable {
     // using right properties of JoinProperties
     JoinKey relatedFkJoinKey =
         getJoinKey(this.relatedType, this.joinProperties.getValues().values());

@@ -37,6 +37,8 @@ import org.springframework.util.StringUtils;
  * @author Antony Joseph
  */
 class TableMappingProvider {
+  private static final MethodHandles.Lookup LOOKUP = MethodHandles.publicLookup();
+
   private final String schemaName;
   private final String catalogName;
   private final SimpleCache<Class<?>, TableMapping> tableMappingCache = new SimpleCache<>();
@@ -117,7 +119,6 @@ class TableMappingProvider {
   private void assignReadWriteMethodHandles(
       Class<?> entityType, List<PropertyMapping> propertyMappings) {
     try {
-      MethodHandles.Lookup lookup = MethodHandles.publicLookup();
       BeanWrapperImpl bw = new BeanWrapperImpl(entityType);
       for (PropertyMapping propMapping : propertyMappings) {
         PropertyDescriptor pd = bw.getPropertyDescriptor(propMapping.getPropertyName());
@@ -128,7 +129,7 @@ class TableMappingProvider {
               "setter method was not accessible for property %s.%s  Check the method's visibility."
                   .formatted(entityType.getName(), propMapping.getPropertyName()));
         }
-        MethodHandle writeMethodHandle = lookup.unreflect(writeMethod);
+        MethodHandle writeMethodHandle = LOOKUP.unreflect(writeMethod);
         propMapping.setWriteMethodHandle(writeMethodHandle);
 
         Method readMethod = pd.getReadMethod();
@@ -137,7 +138,7 @@ class TableMappingProvider {
               "getter method was not accessible for property %s.%s  Check the method's visibility."
                   .formatted(entityType.getName(), propMapping.getPropertyName()));
         }
-        MethodHandle readMethodHandle = lookup.unreflect(readMethod);
+        MethodHandle readMethodHandle = LOOKUP.unreflect(readMethod);
         propMapping.setReadMethodHandle(readMethodHandle);
       }
     } catch (Exception e) {

@@ -14,8 +14,7 @@
 package io.github.simplejdbcmapper.relationship;
 
 import io.github.simplejdbcmapper.exception.MapperException;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +29,7 @@ import org.springframework.util.CollectionUtils;
 class ToOne extends AbstractRelationship {
   private final Class<?> mainType;
   private final Class<?> relatedType;
-  private Method mainObjPropertyToPopulateWriteMethod;
+  private MethodHandle mainObjPropertyToPopulateWriteMh;
   private JoinProperties joinProperties;
 
   ToOne(Class<?> mainType, Class<?> relatedType) {
@@ -53,8 +52,8 @@ class ToOne extends AbstractRelationship {
 
   void populate(String mainObjPropertyToPopulate) {
     Assert.notNull(mainObjPropertyToPopulate, "mainObjPropertyToPopulate must not be null");
-    this.mainObjPropertyToPopulateWriteMethod =
-        getWriteMethod(this.mainType, mainObjPropertyToPopulate);
+    this.mainObjPropertyToPopulateWriteMh =
+        getWriteMethodHandle(this.mainType, mainObjPropertyToPopulate);
   }
 
   <T, U> void process(List<T> mainObjList, List<U> relatedObjList) {
@@ -68,30 +67,15 @@ class ToOne extends AbstractRelationship {
         if (mainObj != null) {
           Object mainObjJoinKeyVal = getJoinKeyValue(mainObj, mainObjJoinKey);
           U relatedObj = relatedObjByFk.get(mainObjJoinKeyVal);
-          populateProperty(mainObj, relatedObj);
+          this.mainObjPropertyToPopulateWriteMh.invoke(mainObj, relatedObj);
         }
       }
-    } catch (Exception e) {
-      throw new MapperException(e);
+    } catch (Throwable t) {
+      throw new MapperException(t);
     }
   }
 
-  private <U, T> void populateProperty(T mainObj, U relatedObj) {
-    try {
-      this.mainObjPropertyToPopulateWriteMethod.invoke(mainObj, relatedObj);
-    } catch (Exception e) {
-      throw new MapperException(
-          e.getMessage()
-              + ". Invoking "
-              + this.mainObjPropertyToPopulateWriteMethod
-              + " with value "
-              + relatedObj,
-          e);
-    }
-  }
-
-  private <U> Map<Object, U> mapRelatedObjByFk(List<U> relatedObjList)
-      throws IllegalAccessException, InvocationTargetException {
+  private <U> Map<Object, U> mapRelatedObjByFk(List<U> relatedObjList) throws Throwable {
     // using right properties of JoinProperties
     JoinKey relatedObjJoinKey =
         getJoinKey(this.relatedType, this.joinProperties.getValues().values());

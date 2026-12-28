@@ -240,7 +240,11 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-javadoc-plugin</artifactId>
+
 				<configuration>
+					<sourceFileExcludes>
+						<exclude>**/MethodHandleUtils.java</exclude>
+					</sourceFileExcludes>
 					<doclint>all,-missing</doclint>
 				</configuration>
 				<executions>

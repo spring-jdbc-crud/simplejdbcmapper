@@ -2,6 +2,7 @@ package io.github.simplejdbcmapper.relationship;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.simplejdbcmapper.core.AbstractIntegrationTest;
@@ -242,7 +243,7 @@ class ToManyThroughTest extends AbstractIntegrationTest {
                       .through(EmployeeSkill.class, "employeeId", "skillId")
                       .populate("lastName"));
             });
-    assertTrue(exception.getMessage().contains("argument type mismatch"));
+    assertInstanceOf(ClassCastException.class, exception.getCause());
   }
 
   @Test

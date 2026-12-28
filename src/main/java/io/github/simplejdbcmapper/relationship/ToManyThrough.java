@@ -14,8 +14,7 @@
 package io.github.simplejdbcmapper.relationship;
 
 import io.github.simplejdbcmapper.exception.MapperException;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -36,7 +35,7 @@ class ToManyThrough extends AbstractRelationship {
   private JoinProperties jpRelatedIdToThroughFk;
   private String fkPropertyToMainObjId;
   private String fkPropertyToRelatedObjId;
-  private Method mainObjPropertyToPopulateWriteMethod;
+  private MethodHandle mainObjPropertyToPopulateWriteMethod;
   private boolean joinPropertiesConfigured = false;
 
   ToManyThrough(Class<?> mainType, Class<?> relatedType) {
@@ -87,7 +86,7 @@ class ToManyThrough extends AbstractRelationship {
   void populate(String mainObjPropertyToPopulate) {
     Assert.notNull(mainObjPropertyToPopulate, "mainObjPropertyToPopulate must not be null");
     this.mainObjPropertyToPopulateWriteMethod =
-        getWriteMethod(this.mainType, mainObjPropertyToPopulate);
+        getWriteMethodHandle(this.mainType, mainObjPropertyToPopulate);
   }
 
   <T, U> void process(
@@ -121,18 +120,19 @@ class ToManyThrough extends AbstractRelationship {
     }
     validateThrough(mainIdToThroughFkJp, relatedIdToThroughFkJp);
 
-    @SuppressWarnings("rawtypes")
-    Map<Object, List> mainIdToManyRelatedId =
-        mapMainIdToManyRelatedIdFromThroughList(
-            this.throughType, throughList, mainIdToThroughFkJp, relatedIdToThroughFkJp);
-    Map<Object, U> relatedObjById = mapRelatedObjById(relatedList, relatedIdToThroughFkJp);
-    JoinKey mainIdJoinKey = getJoinKey(this.mainType, mainIdToThroughFkJp.getValues().keySet());
     try {
+      @SuppressWarnings("rawtypes")
+      Map<Object, List> mainIdToManyRelatedId =
+          mapMainIdToManyRelatedIdFromThroughList(
+              this.throughType, throughList, mainIdToThroughFkJp, relatedIdToThroughFkJp);
+      Map<Object, U> relatedObjById = mapRelatedObjById(relatedList, relatedIdToThroughFkJp);
+      JoinKey mainIdJoinKey = getJoinKey(this.mainType, mainIdToThroughFkJp.getValues().keySet());
+
       for (T mainObj : mainList) {
         processMainObj(mainObj, relatedObjById, mainIdToManyRelatedId, mainIdJoinKey);
       }
-    } catch (Exception e) {
-      throw new MapperException(e);
+    } catch (Throwable t) {
+      throw new MapperException(t);
     }
   }
 
@@ -148,7 +148,7 @@ class ToManyThrough extends AbstractRelationship {
       Map<Object, U> relatedObjById,
       Map<Object, List> mainIdToManyRelatedId,
       JoinKey mainIdJoinKey)
-      throws IllegalAccessException, InvocationTargetException {
+      throws Throwable {
     if (mainObj != null) {
       Object mainIdVal = getJoinKeyValue(mainObj, mainIdJoinKey);
       List relatedIdList = mainIdToManyRelatedId.get(mainIdVal);
@@ -161,40 +161,22 @@ class ToManyThrough extends AbstractRelationship {
           }
         }
       }
-      setMainObjValue(mainObj, populaterList);
-    }
-  }
-
-  private <T, U> void setMainObjValue(T mainObj, List<U> populaterList) {
-    try {
       this.mainObjPropertyToPopulateWriteMethod.invoke(mainObj, populaterList);
-    } catch (Exception e) {
-      throw new MapperException(
-          e.getMessage()
-              + ". Invoking "
-              + this.mainObjPropertyToPopulateWriteMethod
-              + " with value "
-              + populaterList,
-          e);
     }
   }
 
   private <U> Map<Object, U> mapRelatedObjById(
-      List<U> relatedList, JoinProperties relatedIdToThroughFkJp) {
+      List<U> relatedList, JoinProperties relatedIdToThroughFkJp) throws Throwable {
     Map<Object, U> relatedObjById = new HashMap<>();
     JoinKey relatedObjIdJoinKey =
         getJoinKey(this.relatedType, relatedIdToThroughFkJp.getValues().keySet());
-    try {
-      for (U relatedObj : relatedList) {
-        if (relatedObj != null) {
-          Object relatedIdVal = getJoinKeyValue(relatedObj, relatedObjIdJoinKey);
-          if (relatedIdVal != null) {
-            relatedObjById.put(relatedIdVal, relatedObj);
-          }
+    for (U relatedObj : relatedList) {
+      if (relatedObj != null) {
+        Object relatedIdVal = getJoinKeyValue(relatedObj, relatedObjIdJoinKey);
+        if (relatedIdVal != null) {
+          relatedObjById.put(relatedIdVal, relatedObj);
         }
       }
-    } catch (Exception e) {
-      throw new MapperException(e);
     }
     return relatedObjById;
   }
@@ -204,7 +186,8 @@ class ToManyThrough extends AbstractRelationship {
       Class<?> throughType,
       List<?> throughList,
       JoinProperties mainIdToThroughFkJp,
-      JoinProperties relatedIdToThroughFkJp) {
+      JoinProperties relatedIdToThroughFkJp)
+      throws Throwable {
     if (CollectionUtils.isEmpty(throughList)) {
       return new HashMap<>();
     }
@@ -213,26 +196,22 @@ class ToManyThrough extends AbstractRelationship {
     // using right properties of JoinProperties
     JoinKey relatedIdJoinKey = getJoinKey(throughType, relatedIdToThroughFkJp.getValues().values());
     Map<Object, List> mainIdToManyRelatedId = new HashMap<>();
-    try {
-      for (Object throughObj : throughList) {
-        if (throughObj != null) {
-          Object mainIdVal = getJoinKeyValue(throughObj, mainIdJoinKey);
-          Object relatedIdVal = getJoinKeyValue(throughObj, relatedIdJoinKey);
-          if (mainIdVal != null && relatedIdVal != null) {
-            List list = mainIdToManyRelatedId.get(mainIdVal);
-            if (list == null) {
-              list = new ArrayList();
-              list.add(relatedIdVal);
-              mainIdToManyRelatedId.put(mainIdVal, list);
-            } else {
-              list.add(relatedIdVal);
-            }
+    for (Object throughObj : throughList) {
+      if (throughObj != null) {
+        Object mainIdVal = getJoinKeyValue(throughObj, mainIdJoinKey);
+        Object relatedIdVal = getJoinKeyValue(throughObj, relatedIdJoinKey);
+        if (mainIdVal != null && relatedIdVal != null) {
+          List list = mainIdToManyRelatedId.get(mainIdVal);
+          if (list == null) {
+            list = new ArrayList();
+            list.add(relatedIdVal);
+            mainIdToManyRelatedId.put(mainIdVal, list);
+          } else {
+            list.add(relatedIdVal);
           }
         }
       }
-      return mainIdToManyRelatedId;
-    } catch (Exception e) {
-      throw new MapperException(e);
     }
+    return mainIdToManyRelatedId;
   }
 }

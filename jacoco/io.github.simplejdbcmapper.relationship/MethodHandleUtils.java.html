@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MethodHandleUtils.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">simplejdbcmapper</a> &gt; <a href="index.source.html" class="el_package">io.github.simplejdbcmapper.relationship</a> &gt; <span class="el_source">MethodHandleUtils.java</span></div><h1>MethodHandleUtils.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2025-present the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ * https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package io.github.simplejdbcmapper.relationship;
+
+import io.github.simplejdbcmapper.exception.MapperException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * MethodHandle utility.
+ *
+ * @author Antony Joseph
+ */
+public class MethodHandleUtils {
+<span class="fc" id="L27">  private static final MethodHandles.Lookup LOOKUP = MethodHandles.publicLookup();</span>
+<span class="fc" id="L28">  private static ConcurrentHashMap&lt;MethodHandleKey, MethodHandle&gt; CACHE = new ConcurrentHashMap&lt;&gt;();</span>
+
+  static MethodHandle getMethodHandle(MethodHandleKey key) {
+<span class="fc" id="L31">    return CACHE.computeIfAbsent(</span>
+        key,
+        m -&gt; {
+          try {
+<span class="fc" id="L35">            return LOOKUP.findVirtual(key.clazz(), key.name(), key.type());</span>
+<span class="fc" id="L36">          } catch (Exception e) {</span>
+<span class="fc" id="L37">            throw new MapperException(e);</span>
+          }
+        });
+  }
+
+  public static void destroy() {
+<span class="fc" id="L43">    CACHE = null;</span>
+<span class="fc" id="L44">  }</span>
+
+  public static boolean isDestroyed() {
+<span class="nc bnc" id="L47" title="All 2 branches missed.">    return CACHE == null;</span>
+  }
+
+  static int getCacheSize() {
+<span class="fc" id="L51">    return CACHE.size();</span>
+  }
+
+  static void clear() {
+<span class="fc" id="L55">    CACHE.clear();</span>
+<span class="fc" id="L56">  }</span>
+
+  private MethodHandleUtils() {}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main b37d9bc5147376e5e307007ee3499b2b57da47ef 2026-12-28T14:08:15</div></body></html>

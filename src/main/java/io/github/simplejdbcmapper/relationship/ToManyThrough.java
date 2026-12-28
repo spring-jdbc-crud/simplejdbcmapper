@@ -36,7 +36,7 @@ class ToManyThrough extends AbstractRelationship {
   private JoinProperties jpRelatedIdToThroughFk;
   private String fkPropertyToMainObjId;
   private String fkPropertyToRelatedObjId;
-  private String mainObjPropertyToPopulate;
+  private Method mainObjPropertyToPopulateWriteMethod;
   private boolean joinPropertiesConfigured = false;
 
   ToManyThrough(Class<?> mainType, Class<?> relatedType) {
@@ -46,6 +46,7 @@ class ToManyThrough extends AbstractRelationship {
     this.relatedType = relatedType;
   }
 
+  // this through method is deprecated
   void through(
       Class<?> throughType, String fkPropertyToMainObjId, String fkPropertyToRelatedObjId) {
     Assert.notNull(throughType, "throughType must not be null");
@@ -85,7 +86,8 @@ class ToManyThrough extends AbstractRelationship {
 
   void populate(String mainObjPropertyToPopulate) {
     Assert.notNull(mainObjPropertyToPopulate, "mainObjPropertyToPopulate must not be null");
-    this.mainObjPropertyToPopulate = mainObjPropertyToPopulate;
+    this.mainObjPropertyToPopulateWriteMethod =
+        getWriteMethod(this.mainType, mainObjPropertyToPopulate);
   }
 
   <T, U> void process(
@@ -118,8 +120,6 @@ class ToManyThrough extends AbstractRelationship {
           new JoinProperties(relatedIdPropertyNames.get(0), this.fkPropertyToRelatedObjId);
     }
     validateThrough(mainIdToThroughFkJp, relatedIdToThroughFkJp);
-    Method mainObjPropertyToPopulateWriteMethod =
-        getWriteMethod(this.mainType, this.mainObjPropertyToPopulate);
 
     @SuppressWarnings("rawtypes")
     Map<Object, List> mainIdToManyRelatedId =
@@ -129,12 +129,7 @@ class ToManyThrough extends AbstractRelationship {
     JoinKey mainIdJoinKey = getJoinKey(this.mainType, mainIdToThroughFkJp.getValues().keySet());
     try {
       for (T mainObj : mainList) {
-        processMainObj(
-            mainObj,
-            relatedObjById,
-            mainIdToManyRelatedId,
-            mainIdJoinKey,
-            mainObjPropertyToPopulateWriteMethod);
+        processMainObj(mainObj, relatedObjById, mainIdToManyRelatedId, mainIdJoinKey);
       }
     } catch (Exception e) {
       throw new MapperException(e);
@@ -152,8 +147,7 @@ class ToManyThrough extends AbstractRelationship {
       T mainObj,
       Map<Object, U> relatedObjById,
       Map<Object, List> mainIdToManyRelatedId,
-      JoinKey mainIdJoinKey,
-      Method mainObjPropertyToPopulateWriteMethod)
+      JoinKey mainIdJoinKey)
       throws IllegalAccessException, InvocationTargetException {
     if (mainObj != null) {
       Object mainIdVal = getJoinKeyValue(mainObj, mainIdJoinKey);
@@ -167,19 +161,18 @@ class ToManyThrough extends AbstractRelationship {
           }
         }
       }
-      setMainObjValue(mainObj, populaterList, mainObjPropertyToPopulateWriteMethod);
+      setMainObjValue(mainObj, populaterList);
     }
   }
 
-  private <T, U> void setMainObjValue(
-      T mainObj, List<U> populaterList, Method mainObjPropertyToPopulateWriteMethod) {
+  private <T, U> void setMainObjValue(T mainObj, List<U> populaterList) {
     try {
-      mainObjPropertyToPopulateWriteMethod.invoke(mainObj, populaterList);
+      this.mainObjPropertyToPopulateWriteMethod.invoke(mainObj, populaterList);
     } catch (Exception e) {
       throw new MapperException(
           e.getMessage()
               + ". Invoking "
-              + mainObjPropertyToPopulateWriteMethod
+              + this.mainObjPropertyToPopulateWriteMethod
               + " with value "
               + populaterList,
           e);

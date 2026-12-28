@@ -30,9 +30,9 @@ public class MethodHandleUtils {
   static MethodHandle getMethodHandle(MethodHandleKey key) {
 <span class="fc" id="L31">    return CACHE.computeIfAbsent(</span>
         key,
-        m -&gt; {
+        k -&gt; {
           try {
-<span class="fc" id="L35">            return LOOKUP.findVirtual(key.clazz(), key.name(), key.type());</span>
+<span class="fc" id="L35">            return LOOKUP.findVirtual(k.clazz(), k.name(), k.type());</span>
 <span class="fc" id="L36">          } catch (Exception e) {</span>
 <span class="fc" id="L37">            throw new MapperException(e);</span>
           }
@@ -57,4 +57,4 @@ public class MethodHandleUtils {
 
   private MethodHandleUtils() {}
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 618e5ec15ed7aff82e7720d8221713e989dcafd1 2026-12-28T16:26:08</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 91d5d089f66bdf71d1bd2f57c9d720add4d87997 2026-12-28T19:14:08</div></body></html>

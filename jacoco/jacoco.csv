@@ -5,7 +5,7 @@ simplejdbcmapper,io.github.simplejdbcmapper.relationship,RelationshipMapper.Extr
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,AbstractRelationship.JoinKey,0,6,0,0,0,1,0,1,0,1
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,RelationshipMapper,10,265,0,22,2,55,1,22,1,11
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,MethodHandleKey,0,12,0,0,0,1,0,1,0,1
-simplejdbcmapper,io.github.simplejdbcmapper.relationship,MethodHandleUtils,6,38,2,0,1,11,2,6,1,6
+simplejdbcmapper,io.github.simplejdbcmapper.relationship,MethodHandleUtils,6,37,2,0,1,11,2,6,1,6
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,Relationship,10,60,0,0,2,18,1,9,1,9
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,Relationship.RelationshipBuilder,0,187,2,14,0,45,2,14,0,8
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,ToManyThrough,24,371,11,43,5,101,11,25,0,9

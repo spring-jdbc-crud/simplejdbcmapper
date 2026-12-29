@@ -257,7 +257,7 @@ Required class level annotation. The schema/catalog attributes set with @Table w
 * Quoted identifiers which are needed to handle table/column names with spaces or are reserved keywords etc is available since 2.8.0. See [Quoted Identifiers](#quoted-identifiers) for more details. 
 
 ``` 
-// This will quote the table (schema/catalog if there) and all the column names in this class using the quote string of the target database.
+// This will quote the table including schema/catalog (if any) and all the column names in this class using the quote string of the target database.
 @Table(name="product", quoted=true)
 class Product {
   ...
@@ -351,7 +351,7 @@ An [AttributeConverter](https://spring-jdbc-crud.github.io/simplejdbcmapper/java
 For more details see [Custom converters](#custom-converters)  
 
 **@Column(sqlType = somesqltype)**  
-SimpleJdbcMapper tries to infer the correct SQL type from the Java types but for some rare cases it cannot; mostly byte[] and database driver specific java types. In these cases explicitly declaring the SQL type is a best practice to ensure correctness, improve performance, and correctly handle NULL values. 
+SimpleJdbcMapper tries to infer the correct SQL type from the Java types but for some **rare cases** it cannot; mostly byte[] and database driver specific java types. In these cases explicitly declaring the SQL type is a best practice to ensure correctness, improve performance, and correctly handle NULL values. 
  
 To identify which properties in the mappings the SQL type is unknown do the following:
    - Turn on sql logging. (See logging section)
@@ -443,7 +443,7 @@ class Product {
   ...
 }
 ```
-This will quote the table names including schema/catalog (if any) and all the column names of this entity using the quote string of the target database.  The quote string is retrieved using the jdbc api [DatabaseMetaData.getIdentifierQuoteString](https://docs.oracle.com/javase/8/docs/api/java/sql/DatabaseMetaData.html#getIdentifierQuoteString--). **Do not manually quote table or column names**. For most databases quoted identifiers are case sensitive so make sure the schema/table/column names exactly match that in the database when using this feature.  
+This will quote the table names including schema/catalog (if any) and all the column names of this entity using the quote string of the target database.  The quote string is retrieved using the jdbc api [DatabaseMetaData.getIdentifierQuoteString](https://docs.oracle.com/javase/8/docs/api/java/sql/DatabaseMetaData.html#getIdentifierQuoteString--). **Do not manually quote table or column names in your mappings**. For most databases quoted identifiers are case sensitive so make sure the schema/table/column names exactly match that in the database when using this feature.  
 
 The default for SimpleJdbcMapper is no quotes. 
 

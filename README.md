@@ -1,4 +1,4 @@
-[![CI simplejdbcmapper](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml)  [![coverage](https://spring-jdbc-crud.github.io/simplejdbcmapper/jacoco/jacoco.svg)](https://spring-jdbc-crud.github.io/simplejdbcmapper/jacoco/index.html)  [![maven-central](https://img.shields.io/maven-central/v/io.github.spring-jdbc-crud/simplejdbcmapper)](https://central.sonatype.com/artifact/io.github.spring-jdbc-crud/simplejdbcmapper)  [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=spring-jdbc-crud_simplejdbcmapper&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=spring-jdbc-crud_simplejdbcmapper)  [![](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fspring-jdbc-crud.github.io%2Fsimplejdbcmapper%2Fcloc%2Foutput.json&query=%24.Java.code&label=lines%20of%20code)](https://spring-jdbc-crud.github.io/simplejdbcmapper/cloc/output.txt) [![license](https://img.shields.io/:license-apache-brightgreen.svg)](https://github.com/spring-jdbc-crud/simplejdbcmapper?tab=Apache-2.0-1-ov-file#readme)
+[![CI simplejdbcmapper](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml)  [![coverage](https://spring-jdbc-crud.github.io/simplejdbcmapper/jacoco/jacoco.svg)](https://spring-jdbc-crud.github.io/simplejdbcmapper/jacoco/index.html)  [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=spring-jdbc-crud_simplejdbcmapper&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=spring-jdbc-crud_simplejdbcmapper)  [![](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fspring-jdbc-crud.github.io%2Fsimplejdbcmapper%2Fcloc%2Foutput.json&query=%24.Java.code&label=lines%20of%20code)](https://spring-jdbc-crud.github.io/simplejdbcmapper/cloc/output.txt) [![license](https://img.shields.io/:license-apache-brightgreen.svg)](https://github.com/spring-jdbc-crud/simplejdbcmapper?tab=Apache-2.0-1-ov-file#readme)
 
 A small library that simplifies Spring JdbcTemplate CRUD operations and relationship queries by making them less verbose.  
 
@@ -8,6 +8,14 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
 
 [![Javadoc](https://img.shields.io/badge/JavaDoc-Online-green)](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/index.html) [![Demo](https://img.shields.io/badge/Demo-Application-blue)](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper)  
 
+## Maven coordinates
+```
+<dependency>
+    <groupId>io.github.spring-jdbc-crud</groupId>
+    <artifactId>simplejdbcmapper</artifactId>
+    <version>2.8.2</version>
+</dependency
+```
 ## Table of contents
 [Features](#features)  
 [Maven coordinates](#maven-coordinates)  
@@ -41,8 +49,6 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
 [![CI simplejdbcmapper](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml)
 9. Only dependency is Spring JDBC libraries. No other external dependencies.
  
-## Maven coordinates
-[![maven-central](https://img.shields.io/maven-central/v/io.github.spring-jdbc-crud/simplejdbcmapper)](https://central.sonatype.com/artifact/io.github.spring-jdbc-crud/simplejdbcmapper) 
 
 ## Example code
   ```java 

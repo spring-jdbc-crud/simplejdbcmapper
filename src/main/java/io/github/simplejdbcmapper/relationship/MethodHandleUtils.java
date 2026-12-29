@@ -39,19 +39,11 @@ public class MethodHandleUtils {
         });
   }
 
-  public static void destroy() {
-    CACHE = null;
-  }
-
-  public static boolean isDestroyed() {
-    return CACHE == null;
-  }
-
-  static int getCacheSize() {
+  public static int getCacheSize() {
     return CACHE.size();
   }
 
-  static void clear() {
+  public static void clearCache() {
     CACHE.clear();
   }
 

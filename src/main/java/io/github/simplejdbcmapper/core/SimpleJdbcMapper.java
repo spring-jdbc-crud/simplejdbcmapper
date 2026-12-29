@@ -535,7 +535,7 @@ public final class SimpleJdbcMapper {
     this.findOperation = null;
     this.updateOperation = null;
     this.deleteOperation = null;
-    MethodHandleUtils.destroy();
+    MethodHandleUtils.clearCache();
     logger.info("SimpleJdbcMapper shutdown completed. {}", this);
   }
 

@@ -25,23 +25,23 @@ class CachingTest extends AbstractIntegrationTest {
 
   @Test
   void givenFindByIdCache_whenFindByIdWithSameAndDifferentClasses_thenCacheCountIsAccurate() {
-    FindOperation fo = TestUtils.getFindOperation(sjm);
+    FindOperation fo = TestUtils.getFindOperation(this.sjm);
     SimpleCache<Class<?>, String> cache = TestUtils.getFindByIdSqlCache(fo);
     cache.clear();
 
-    sjm.findById(Order.class, 1l);
+    this.sjm.findById(Order.class, 1l);
     assertEquals(1, cache.size());
 
-    sjm.findById(Order.class, 2l);
+    this.sjm.findById(Order.class, 2l);
     assertEquals(1, cache.size());
 
-    sjm.findById(Customer.class, 1);
+    this.sjm.findById(Customer.class, 1);
     assertEquals(2, cache.size());
   }
 
   @Test
   void givenInsertCache_whenInsertWithSameAndDifferentClasses_thenCacheCountIsAccurate() {
-    InsertOperation io = TestUtils.getInsertOperation(sjm);
+    InsertOperation io = TestUtils.getInsertOperation(this.sjm);
     SimpleCache<Class<?>, SimpleJdbcInsert> cache = TestUtils.getInsertSqlCache(io);
     cache.clear();
 
@@ -49,68 +49,68 @@ class CachingTest extends AbstractIntegrationTest {
     order.setOrderDate(LocalDateTime.now());
     order.setCustomerId(2);
 
-    sjm.insert(order);
+    this.sjm.insert(order);
     assertEquals(1, cache.size());
 
-    sjm.delete(order);
+    this.sjm.delete(order);
 
     order = new Order();
     order.setOrderDate(LocalDateTime.now());
     order.setCustomerId(2);
-    sjm.insert(order);
+    this.sjm.insert(order);
     assertEquals(1, cache.size());
 
-    sjm.delete(order);
+    this.sjm.delete(order);
 
     Customer customer = new Customer();
     customer.setLastName("xyz");
     customer.setFirstName("abc");
-    sjm.insert(customer);
+    this.sjm.insert(customer);
     assertEquals(2, cache.size());
-    sjm.delete(customer);
+    this.sjm.delete(customer);
   }
 
   @Test
   void givenUpdateCache_whenUpdateWithSameAndDifferentClasses_thenCacheCountIsAccurate() {
-    UpdateOperation uo = TestUtils.getUpdateOperation(sjm);
+    UpdateOperation uo = TestUtils.getUpdateOperation(this.sjm);
     SimpleCache<Class<?>, SqlAndParams> cache = TestUtils.getUpdateSqlCache(uo);
     cache.clear();
 
     Customer customer = new Customer();
     customer.setLastName("xyz");
     customer.setFirstName("abc");
-    sjm.insert(customer);
+    this.sjm.insert(customer);
 
     customer.setLastName("a");
-    sjm.update(customer);
+    this.sjm.update(customer);
     assertEquals(1, cache.size());
 
     customer.setLastName("b");
-    sjm.update(customer);
+    this.sjm.update(customer);
     assertEquals(1, cache.size());
 
     Product product = new Product();
     product.setId(10022);
     product.setName("xyz");
-    sjm.insert(product);
+    this.sjm.insert(product);
 
     product.setName("abc");
-    sjm.update(product);
+    this.sjm.update(product);
     assertEquals(2, cache.size());
 
     product.setName("aaa");
-    sjm.update(product);
+    this.sjm.update(product);
     assertEquals(2, cache.size());
 
-    sjm.delete(customer);
+    this.sjm.delete(customer);
 
-    sjm.delete(product);
+    this.sjm.delete(product);
   }
 
   @Test
   void
       givenUpdateSpecificPropertiesCache_whenUpdateWithSameAndDifferentProperties_TheCacheCountIsAccurate() {
-    UpdateOperation uo = TestUtils.getUpdateOperation(sjm);
+    UpdateOperation uo = TestUtils.getUpdateOperation(this.sjm);
     SimpleCache<String, SqlAndParams> cache = TestUtils.getUpdateSpecificPropertiesSqlCache(uo);
     cache.clear();
 
@@ -118,45 +118,45 @@ class CachingTest extends AbstractIntegrationTest {
     product.setId(811);
     product.setName("p-811");
     product.setCost(4.75);
-    sjm.insert(product);
+    this.sjm.insert(product);
 
-    sjm.updateSpecificProperties(product, "cost");
+    this.sjm.updateSpecificProperties(product, "cost");
     assertEquals(1, cache.size());
 
-    sjm.updateSpecificProperties(product, "cost");
+    this.sjm.updateSpecificProperties(product, "cost");
     assertEquals(1, cache.size());
 
-    sjm.updateSpecificProperties(product, "name");
+    this.sjm.updateSpecificProperties(product, "name");
     assertEquals(2, cache.size());
 
-    sjm.updateSpecificProperties(product, "cost", "name");
+    this.sjm.updateSpecificProperties(product, "cost", "name");
     assertEquals(3, cache.size());
 
-    sjm.updateSpecificProperties(product, "cost", "name");
+    this.sjm.updateSpecificProperties(product, "cost", "name");
     assertEquals(3, cache.size());
 
     // same properties but order is reversed should still successful from cache
-    sjm.updateSpecificProperties(product, "name", "cost");
+    this.sjm.updateSpecificProperties(product, "name", "cost");
     assertEquals(3, cache.size());
 
     product.setVersion(1);
-    sjm.updateSpecificProperties(product, "cost", "name", "version");
+    this.sjm.updateSpecificProperties(product, "cost", "name", "version");
     assertEquals(4, cache.size());
 
-    sjm.updateSpecificProperties(
+    this.sjm.updateSpecificProperties(
         product, "cost", "name", "version", "createdOn", "createdBy", "updatedOn");
     assertEquals(5, cache.size());
 
-    sjm.delete(product);
+    this.sjm.delete(product);
   }
 
   @Test
   void
       givenColumnsCache_whenGettingSqlColumnsWithSameAndDifferentClasses_thenCacheCountIsAccurate() {
-    SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(sjm);
+    SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(this.sjm);
     SqlColumnsProvider scp = TestUtils.getSqlColumnsProvider(sjms);
 
-    SimpleCache<Class<?>, String> cache = TestUtils.getSqlColumnsCache(scp);
+    SimpleCache<Class<?>, String> cache = TestUtils.getColumnsCache(scp);
     cache.clear();
 
     sjms.getSqlColumns(Customer.class);
@@ -175,9 +175,9 @@ class CachingTest extends AbstractIntegrationTest {
   @Test
   void
       givenSqlColumnsAliasCache_whenGettingSqlColumnsWithSameAndDiffentClassesWithSameAndDifferentAliases_thenCacheCountIsAccurate() {
-    SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(sjm);
+    SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(this.sjm);
     SqlColumnsProvider scp = TestUtils.getSqlColumnsProvider(sjms);
-    SimpleCache<String, String> cache = TestUtils.getSqlColumnsAliasCache(scp);
+    SimpleCache<String, String> cache = TestUtils.getColumnsWithAliasCache(scp);
     cache.clear();
 
     sjms.getSqlColumns(Customer.class, "t1");
@@ -199,66 +199,66 @@ class CachingTest extends AbstractIntegrationTest {
   @Test
   void
       givenDeleteCache_whenDeletingWithClassOrIdWithSameAndDifferentClasses_thenCacheCountIsAccurate() {
-    DeleteOperation dop = TestUtils.getDeleteOperation(sjm);
+    DeleteOperation dop = TestUtils.getDeleteOperation(this.sjm);
     SimpleCache<Class<?>, String> cache = TestUtils.getDeleteSqlCache(dop);
     cache.clear();
 
     Order ord = new Order();
     ord.setId(801l);
-    sjm.delete(ord);
+    this.sjm.delete(ord);
     assertEquals(1, cache.size());
 
-    sjm.deleteById(Order.class, 802l);
+    this.sjm.deleteById(Order.class, 802l);
     assertEquals(1, cache.size());
 
     Product prod = new Product();
     prod.setId(901);
-    sjm.delete(prod);
+    this.sjm.delete(prod);
     assertEquals(2, cache.size());
 
-    sjm.deleteById(Product.class, 902);
+    this.sjm.deleteById(Product.class, 902);
     assertEquals(2, cache.size());
   }
 
   @Test
   void
       givenTableMappingCache_whenCrudOperationsWithSameAndDifferentClasses_thenCacheCountIsAccurate() {
-    SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(sjm);
+    SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(this.sjm);
     TableMappingProvider tmpr = TestUtils.getTableMappingProvider(sjms);
     SimpleCache<Class<?>, TableMapping> cache = TestUtils.getTableMappingCache(tmpr);
     cache.clear();
 
-    sjm.findById(Customer.class, 1);
+    this.sjm.findById(Customer.class, 1);
     assertEquals(1, cache.size());
 
     Product prod = new Product();
     prod.setId(3121);
     prod.setName("xyz");
-    sjm.insert(prod);
+    this.sjm.insert(prod);
     assertEquals(2, cache.size());
 
     prod.setCost(10.25);
-    sjm.update(prod);
+    this.sjm.update(prod);
     assertEquals(2, cache.size());
 
     prod.setCost(20.22);
-    sjm.updateSpecificProperties(prod, "cost");
+    this.sjm.updateSpecificProperties(prod, "cost");
     assertEquals(2, cache.size());
 
-    sjm.delete(prod);
+    this.sjm.delete(prod);
     assertEquals(2, cache.size());
 
     Employee emp = new Employee();
     emp.setId(Integer.valueOf(1));
     emp.setFirstName("abc");
     emp.setLastName("xyz");
-    sjm.update(emp);
+    this.sjm.update(emp);
     assertEquals(3, cache.size());
 
     Person person = new Person();
     person.setPersonId("person101");
     person.setFirstName("mike");
-    sjm.updateSpecificProperties(person, "firstName");
+    this.sjm.updateSpecificProperties(person, "firstName");
     assertEquals(4, cache.size());
   }
 

@@ -79,9 +79,9 @@ public class TestUtils {
   }
 
   @SuppressWarnings("unchecked")
-  public static SimpleCache<Class<?>, String> getSqlColumnsCache(SqlColumnsProvider scp) {
+  public static SimpleCache<Class<?>, String> getColumnsCache(SqlColumnsProvider scp) {
     try {
-      Field field = scp.getClass().getDeclaredField("sqlColumnsCache");
+      Field field = scp.getClass().getDeclaredField("columnsCache");
       field.setAccessible(true);
       return (SimpleCache<Class<?>, String>) field.get(scp);
     } catch (Exception e) {
@@ -90,9 +90,9 @@ public class TestUtils {
   }
 
   @SuppressWarnings("unchecked")
-  public static SimpleCache<String, String> getSqlColumnsAliasCache(SqlColumnsProvider scp) {
+  public static SimpleCache<String, String> getColumnsWithAliasCache(SqlColumnsProvider scp) {
     try {
-      Field field = scp.getClass().getDeclaredField("sqlColumnsAliasCache");
+      Field field = scp.getClass().getDeclaredField("columnsWithAliasCache");
       field.setAccessible(true);
       return (SimpleCache<String, String>) field.get(scp);
     } catch (Exception e) {

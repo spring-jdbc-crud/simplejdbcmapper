@@ -37,9 +37,7 @@ class UpdateOperation extends AbstractCrud {
 
   private final SimpleJdbcMapperSupport sjmSupport;
   private final SimpleCache<Class<?>, SqlAndParams> updateSqlCache = new SimpleCache<>();
-  // Map key - class name and properties concatenated by hyphens
-  // value - the update sql and params
-  private final SimpleCache<String, SqlAndParams> updateSpecificPropertiesSqlCache =
+  private final SimpleCache<UpdateSpecificCacheKey, SqlAndParams> updateSpecificPropertiesSqlCache =
       new SimpleCache<>(5000);
 
   public UpdateOperation(SimpleJdbcMapperSupport sjmSupport) {
@@ -70,7 +68,7 @@ class UpdateOperation extends AbstractCrud {
       }
     }
     TableMapping tableMapping = this.sjmSupport.getTableMapping(object.getClass());
-    String cacheKey = getUpdateSpecificPropertiesCacheKey(object, propertyNames);
+    UpdateSpecificCacheKey cacheKey = getUpdateSpecificCacheKey(object, propertyNames);
     SqlAndParams sqlAndParams = this.updateSpecificPropertiesSqlCache.get(cacheKey);
     if (sqlAndParams == null) {
       sqlAndParams = buildSqlAndParamsForUpdateSpecificProperties(tableMapping, propertyNames);
@@ -303,9 +301,12 @@ class UpdateOperation extends AbstractCrud {
     }
   }
 
-  private String getUpdateSpecificPropertiesCacheKey(Object object, String[] propertyNames) {
-    return object.getClass().getName()
-        + "-"
-        + String.join("-", Arrays.stream(propertyNames).sorted().toArray(String[]::new));
+  private UpdateSpecificCacheKey getUpdateSpecificCacheKey(Object object, String[] propertyNames) {
+    // property names sorted for List equals
+    List<String> names =
+        Arrays.stream(propertyNames).sorted().toList();
+    return new UpdateSpecificCacheKey(object.getClass(), names);
   }
+
+  record UpdateSpecificCacheKey(Class<?> clazz, List<String> propertyNames) {}
 }

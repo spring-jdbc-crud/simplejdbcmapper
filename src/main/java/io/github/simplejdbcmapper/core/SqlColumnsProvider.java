@@ -23,12 +23,9 @@ import org.springframework.util.Assert;
  * @author Antony Joseph
  */
 class SqlColumnsProvider {
-  // Map key - classname
-  // value - the column sql string
-  private final SimpleCache<Class<?>, String> sqlColumnsCache = new SimpleCache<>();
-  // Map key - classname-tableAlias
-  // value - the column sql string with columns prefixed with table alias
-  private final SimpleCache<String, String> sqlColumnsAliasCache = new SimpleCache<>(5000);
+  private final SimpleCache<Class<?>, String> columnsCache = new SimpleCache<>();
+  private final SimpleCache<ColumnsWithAliasCacheKey, String> columnsWithAliasCache =
+      new SimpleCache<>(5000);
   private final TableMappingProvider tableMappingProvider;
 
   public SqlColumnsProvider(TableMappingProvider tableMappingProvider) {
@@ -37,7 +34,7 @@ class SqlColumnsProvider {
 
   public String getSqlColumns(Class<?> entityType) {
     Assert.notNull(entityType, "entityType must not be null");
-    String columnsSql = this.sqlColumnsCache.get(entityType);
+    String columnsSql = this.columnsCache.get(entityType);
     if (columnsSql == null) {
       TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);
       StringJoiner sj = new StringJoiner(", ");
@@ -45,7 +42,7 @@ class SqlColumnsProvider {
         sj.add(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));
       }
       columnsSql = sj.toString();
-      this.sqlColumnsCache.put(entityType, columnsSql);
+      this.columnsCache.put(entityType, columnsSql);
     }
     return columnsSql;
   }
@@ -53,8 +50,8 @@ class SqlColumnsProvider {
   public String getSqlColumns(Class<?> entityType, String tableAlias) {
     Assert.notNull(entityType, "entityType must not be null");
     InternalUtils.validateTableAlias(tableAlias);
-    String cacheKey = entityType.getName() + "-" + tableAlias;
-    String columnsSql = this.sqlColumnsAliasCache.get(cacheKey);
+    ColumnsWithAliasCacheKey cacheKey = new ColumnsWithAliasCacheKey(entityType, tableAlias);
+    String columnsSql = this.columnsWithAliasCache.get(cacheKey);
     if (columnsSql == null) {
       String tablePrefix = tableAlias + ".";
       TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);
@@ -69,7 +66,7 @@ class SqlColumnsProvider {
         cnt++;
       }
       columnsSql = sb.toString();
-      this.sqlColumnsAliasCache.put(cacheKey, columnsSql);
+      this.columnsWithAliasCache.put(cacheKey, columnsSql);
     }
     return columnsSql;
   }
@@ -87,4 +84,6 @@ class SqlColumnsProvider {
     }
     return sb.toString();
   }
+
+  record ColumnsWithAliasCacheKey(Class<?> clazz, String alias) {}
 }

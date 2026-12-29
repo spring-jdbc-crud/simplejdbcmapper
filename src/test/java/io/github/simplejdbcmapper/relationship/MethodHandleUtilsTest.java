@@ -38,7 +38,7 @@ public class MethodHandleUtilsTest extends AbstractIntegrationTest {
 
   @Test
   void givenKeys_whenGetMethodHandle_thenCacheCountIsAccurate() {
-    MethodHandleUtils.clear();
+    MethodHandleUtils.clearCache();
 
     MethodHandleUtils.getMethodHandle(
         new MethodHandleKey(Order.class, "getId", MethodType.methodType(Long.class)));

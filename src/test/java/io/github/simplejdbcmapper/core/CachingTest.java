@@ -174,7 +174,7 @@ class CachingTest extends AbstractIntegrationTest {
 
   @Test
   void
-      givenSqlColumnsAliasCache_whenGettingSqlColumnsWithSameAndDiffentClassesWithSameAndDifferentAliases_thenCacheCountIsAccurate() {
+      givenColumnsAliasCache_whenGettingSqlColumnsWithSameAndDiffentClassesWithSameAndDifferentAliases_thenCacheCountIsAccurate() {
     SimpleJdbcMapperSupport sjms = TestUtils.getSimpleJdbcMapperSupport(this.sjm);
     SqlColumnsProvider scp = TestUtils.getSqlColumnsProvider(sjms);
     SimpleCache<String, String> cache = TestUtils.getColumnsWithAliasCache(scp);

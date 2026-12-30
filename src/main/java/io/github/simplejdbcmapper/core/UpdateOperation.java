@@ -303,8 +303,7 @@ class UpdateOperation extends AbstractCrud {
 
   private UpdateSpecificCacheKey getUpdateSpecificCacheKey(Object object, String[] propertyNames) {
     // property names sorted for List equals
-    List<String> names =
-        Arrays.stream(propertyNames).sorted().toList();
+    List<String> names = Arrays.stream(propertyNames).sorted().toList();
     return new UpdateSpecificCacheKey(object.getClass(), names);
   }
 

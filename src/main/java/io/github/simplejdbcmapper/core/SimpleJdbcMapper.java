@@ -316,9 +316,10 @@ public final class SimpleJdbcMapper {
    * ResultSet. <b>Do not modify the generated sql columns from the select()/getSqlColumns()
    * methods.</b>.
    *
-   * <p><b>ResultSetExtractor ALWAYS de-duplicates</b>. When the query ResultSet is processed, a
-   * result list is created for each entity that is unique by Id so that RelationshipMapper can
-   * create the object relationship graph without duplicates.
+   * <p>ResultSetExtractor <b>de-duplicates</b> entities by their id (similar to what an ORM does),
+   * so that there are no repeating row objects. When the query ResultSet is processed, a result
+   * list is created for each entity that is unique by Id so that RelationshipMapper can create the
+   * object relationship graph without duplicates.
    *
    * <pre>
    * For example:

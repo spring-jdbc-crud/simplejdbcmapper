@@ -37,276 +37,276 @@ class UpdateOperation extends AbstractCrud {
 
   private final SimpleJdbcMapperSupport sjmSupport;
 <span class="fc" id="L39">  private final SimpleCache&lt;Class&lt;?&gt;, SqlAndParams&gt; updateSqlCache = new SimpleCache&lt;&gt;();</span>
-  // Map key - class name and properties concatenated by hyphens
-  // value - the update sql and params
-<span class="fc" id="L42">  private final SimpleCache&lt;String, SqlAndParams&gt; updateSpecificPropertiesSqlCache =</span>
+<span class="fc" id="L40">  private final SimpleCache&lt;UpdateSpecificCacheKey, SqlAndParams&gt; updateSpecificPropertiesSqlCache =</span>
       new SimpleCache&lt;&gt;(5000);
 
-<span class="fc" id="L45">  public UpdateOperation(SimpleJdbcMapperSupport sjmSupport) {</span>
-<span class="fc" id="L46">    this.sjmSupport = sjmSupport;</span>
-<span class="fc" id="L47">  }</span>
+<span class="fc" id="L43">  public UpdateOperation(SimpleJdbcMapperSupport sjmSupport) {</span>
+<span class="fc" id="L44">    this.sjmSupport = sjmSupport;</span>
+<span class="fc" id="L45">  }</span>
 
   public Integer update(Object object) {
-<span class="fc" id="L50">    Assert.notNull(object, &quot;object must not be null&quot;);</span>
-<span class="fc" id="L51">    TableMapping tableMapping = this.sjmSupport.getTableMapping(object.getClass());</span>
-<span class="fc" id="L52">    SqlAndParams sqlAndParams = this.updateSqlCache.get(object.getClass());</span>
-<span class="fc bfc" id="L53" title="All 2 branches covered.">    if (sqlAndParams == null) {</span>
-<span class="fc" id="L54">      sqlAndParams = buildSqlAndParamsForUpdate(tableMapping);</span>
-<span class="fc" id="L55">      this.updateSqlCache.put(object.getClass(), sqlAndParams);</span>
+<span class="fc" id="L48">    Assert.notNull(object, &quot;object must not be null&quot;);</span>
+<span class="fc" id="L49">    TableMapping tableMapping = this.sjmSupport.getTableMapping(object.getClass());</span>
+<span class="fc" id="L50">    SqlAndParams sqlAndParams = this.updateSqlCache.get(object.getClass());</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">    if (sqlAndParams == null) {</span>
+<span class="fc" id="L52">      sqlAndParams = buildSqlAndParamsForUpdate(tableMapping);</span>
+<span class="fc" id="L53">      this.updateSqlCache.put(object.getClass(), sqlAndParams);</span>
     }
-<span class="fc" id="L57">    EntityWrapper ew = new EntityWrapper(object);</span>
-<span class="fc" id="L58">    return updateInternal(ew, sqlAndParams, tableMapping);</span>
+<span class="fc" id="L55">    EntityWrapper ew = new EntityWrapper(object);</span>
+<span class="fc" id="L56">    return updateInternal(ew, sqlAndParams, tableMapping);</span>
   }
 
   public Integer updateSpecificProperties(Object object, String... propertyNames) {
-<span class="fc" id="L62">    Assert.notNull(object, &quot;object must not be null&quot;);</span>
-<span class="fc bfc" id="L63" title="All 2 branches covered.">    if (propertyNames.length == 0) {</span>
-<span class="fc" id="L64">      throw new IllegalArgumentException(&quot;propertyNames array must not be empty.&quot;);</span>
+<span class="fc" id="L60">    Assert.notNull(object, &quot;object must not be null&quot;);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">    if (propertyNames.length == 0) {</span>
+<span class="fc" id="L62">      throw new IllegalArgumentException(&quot;propertyNames array must not be empty.&quot;);</span>
     }
-<span class="fc bfc" id="L66" title="All 2 branches covered.">    for (String propName : propertyNames) {</span>
-<span class="fc bfc" id="L67" title="All 2 branches covered.">      if (propName == null) {</span>
-<span class="fc" id="L68">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">    for (String propName : propertyNames) {</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">      if (propName == null) {</span>
+<span class="fc" id="L66">        throw new IllegalArgumentException(</span>
             &quot;property name must not be null in argument array. &quot; + propertyNames);
       }
     }
-<span class="fc" id="L72">    TableMapping tableMapping = this.sjmSupport.getTableMapping(object.getClass());</span>
-<span class="fc" id="L73">    String cacheKey = getUpdateSpecificPropertiesCacheKey(object, propertyNames);</span>
-<span class="fc" id="L74">    SqlAndParams sqlAndParams = this.updateSpecificPropertiesSqlCache.get(cacheKey);</span>
-<span class="fc bfc" id="L75" title="All 2 branches covered.">    if (sqlAndParams == null) {</span>
-<span class="fc" id="L76">      sqlAndParams = buildSqlAndParamsForUpdateSpecificProperties(tableMapping, propertyNames);</span>
-<span class="fc" id="L77">      this.updateSpecificPropertiesSqlCache.put(cacheKey, sqlAndParams);</span>
+<span class="fc" id="L70">    TableMapping tableMapping = this.sjmSupport.getTableMapping(object.getClass());</span>
+<span class="fc" id="L71">    UpdateSpecificCacheKey cacheKey = getUpdateSpecificCacheKey(object, propertyNames);</span>
+<span class="fc" id="L72">    SqlAndParams sqlAndParams = this.updateSpecificPropertiesSqlCache.get(cacheKey);</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">    if (sqlAndParams == null) {</span>
+<span class="fc" id="L74">      sqlAndParams = buildSqlAndParamsForUpdateSpecificProperties(tableMapping, propertyNames);</span>
+<span class="fc" id="L75">      this.updateSpecificPropertiesSqlCache.put(cacheKey, sqlAndParams);</span>
     }
-<span class="fc" id="L79">    EntityWrapper ew = new EntityWrapper(object);</span>
-<span class="fc" id="L80">    return updateInternal(ew, sqlAndParams, tableMapping);</span>
+<span class="fc" id="L77">    EntityWrapper ew = new EntityWrapper(object);</span>
+<span class="fc" id="L78">    return updateInternal(ew, sqlAndParams, tableMapping);</span>
   }
 
   private Integer updateInternal(
       EntityWrapper ew, SqlAndParams sqlAndParams, TableMapping tableMapping) {
-<span class="fc" id="L85">    Assert.notNull(sqlAndParams, &quot;sqlAndParams must not be null&quot;);</span>
-<span class="fc" id="L86">    validateUpdateId(ew, tableMapping);</span>
-<span class="fc" id="L87">    Set&lt;String&gt; parameters = sqlAndParams.getParams();</span>
-<span class="fc" id="L88">    populateAuditProperties(ew, tableMapping);</span>
-<span class="fc" id="L89">    MapSqlParameterSource mapSqlParameterSource =</span>
-<span class="fc" id="L90">        createMapSqlParameterSource(ew, tableMapping, parameters);</span>
-<span class="fc" id="L91">    int cnt = -1;</span>
+<span class="fc" id="L83">    Assert.notNull(sqlAndParams, &quot;sqlAndParams must not be null&quot;);</span>
+<span class="fc" id="L84">    validateUpdateId(ew, tableMapping);</span>
+<span class="fc" id="L85">    Set&lt;String&gt; parameters = sqlAndParams.getParams();</span>
+<span class="fc" id="L86">    populateAuditProperties(ew, tableMapping);</span>
+<span class="fc" id="L87">    MapSqlParameterSource mapSqlParameterSource =</span>
+<span class="fc" id="L88">        createMapSqlParameterSource(ew, tableMapping, parameters);</span>
+<span class="fc" id="L89">    int cnt = -1;</span>
     // if object has property version the version gets incremented on update.
     // throws OptimisticLockingException when update fails.
-<span class="fc bfc" id="L94" title="All 2 branches covered.">    if (sqlAndParams.getParams().contains(INCREMENTED_VERSION)) {</span>
-<span class="fc" id="L95">      cnt =</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">    if (sqlAndParams.getParams().contains(INCREMENTED_VERSION)) {</span>
+<span class="fc" id="L93">      cnt =</span>
           this.sjmSupport
-<span class="fc" id="L97">              .getNamedParameterJdbcTemplate()</span>
-<span class="fc" id="L98">              .update(sqlAndParams.getSql(), mapSqlParameterSource);</span>
-<span class="fc bfc" id="L99" title="All 2 branches covered.">      if (cnt == 0) {</span>
-<span class="fc" id="L100">        throw new OptimisticLockingException(</span>
+<span class="fc" id="L95">              .getNamedParameterJdbcTemplate()</span>
+<span class="fc" id="L96">              .update(sqlAndParams.getSql(), mapSqlParameterSource);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">      if (cnt == 0) {</span>
+<span class="fc" id="L98">        throw new OptimisticLockingException(</span>
             &quot;%s update failed due to stale data. Failed for %s = %s&quot;
-<span class="fc" id="L102">                .formatted(</span>
-<span class="fc" id="L103">                    ew.getWrappedClass().getSimpleName(),</span>
-<span class="fc" id="L104">                    tableMapping.getVersionPropertyMapping().getColumnName(),</span>
-<span class="fc" id="L105">                    ew.getPropertyValue(tableMapping.getVersionPropertyMapping())));</span>
+<span class="fc" id="L100">                .formatted(</span>
+<span class="fc" id="L101">                    ew.getWrappedClass().getSimpleName(),</span>
+<span class="fc" id="L102">                    tableMapping.getVersionPropertyMapping().getColumnName(),</span>
+<span class="fc" id="L103">                    ew.getPropertyValue(tableMapping.getVersionPropertyMapping())));</span>
       }
       // update the version in object with new version
-<span class="fc" id="L108">      ew.setPropertyValue(</span>
-<span class="fc" id="L109">          tableMapping.getVersionPropertyMapping(),</span>
-<span class="fc" id="L110">          mapSqlParameterSource.getValue(INCREMENTED_VERSION));</span>
+<span class="fc" id="L106">      ew.setPropertyValue(</span>
+<span class="fc" id="L107">          tableMapping.getVersionPropertyMapping(),</span>
+<span class="fc" id="L108">          mapSqlParameterSource.getValue(INCREMENTED_VERSION));</span>
     } else {
-<span class="fc" id="L112">      cnt =</span>
+<span class="fc" id="L110">      cnt =</span>
           this.sjmSupport
-<span class="fc" id="L114">              .getNamedParameterJdbcTemplate()</span>
-<span class="fc" id="L115">              .update(sqlAndParams.getSql(), mapSqlParameterSource);</span>
+<span class="fc" id="L112">              .getNamedParameterJdbcTemplate()</span>
+<span class="fc" id="L113">              .update(sqlAndParams.getSql(), mapSqlParameterSource);</span>
     }
-<span class="pc bpc" id="L117" title="1 of 2 branches missed.">    if (cnt &gt; 1) {</span>
-<span class="nc" id="L118">      throw new TooManyRowsAffectedException(</span>
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">    if (cnt &gt; 1) {</span>
+<span class="nc" id="L116">      throw new TooManyRowsAffectedException(</span>
           cnt
               + &quot; rows affected. Could be the primary key @Id configuration is wrong corresponding to the database primary key.&quot;
               + &quot; If this occured outside a transaction then the records may have already updated and committed.&quot;);
     }
-<span class="fc" id="L123">    return cnt;</span>
+<span class="fc" id="L121">    return cnt;</span>
   }
 
   private void validateUpdateId(EntityWrapper ew, TableMapping tableMapping) {
-<span class="fc bfc" id="L127" title="All 2 branches covered.">    for (PropertyMapping propMapping : tableMapping.getIdDetail().getPropertyMappings()) {</span>
-<span class="fc bfc" id="L128" title="All 2 branches covered.">      if (ew.getPropertyValue(propMapping) == null) {</span>
-<span class="fc" id="L129">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">    for (PropertyMapping propMapping : tableMapping.getIdDetail().getPropertyMappings()) {</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">      if (ew.getPropertyValue(propMapping) == null) {</span>
+<span class="fc" id="L127">        throw new IllegalArgumentException(</span>
             &quot;Id must not have a null value:  %s.%s&quot;
-<span class="fc" id="L131">                .formatted(</span>
-<span class="fc" id="L132">                    tableMapping.getMappedObjType().getName(), propMapping.getPropertyName()));</span>
+<span class="fc" id="L129">                .formatted(</span>
+<span class="fc" id="L130">                    tableMapping.getMappedObjType().getName(), propMapping.getPropertyName()));</span>
       }
-<span class="fc" id="L134">    }</span>
-<span class="fc" id="L135">  }</span>
+<span class="fc" id="L132">    }</span>
+<span class="fc" id="L133">  }</span>
 
   private void populateAuditProperties(EntityWrapper ew, TableMapping tableMapping) {
-<span class="fc bfc" id="L138" title="All 2 branches covered.">    if (tableMapping.hasAutoAssignProperties()) {</span>
-<span class="fc" id="L139">      PropertyMapping updatedByPropMapping = tableMapping.getUpdatedByPropertyMapping();</span>
-<span class="pc bpc" id="L140" title="1 of 4 branches missed.">      if (updatedByPropMapping != null &amp;&amp; this.sjmSupport.getRecordAuditedBySupplier() != null) {</span>
-<span class="fc" id="L141">        ew.setPropertyValue(</span>
-<span class="fc" id="L142">            updatedByPropMapping, this.sjmSupport.getRecordAuditedBySupplier().get());</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">    if (tableMapping.hasAutoAssignProperties()) {</span>
+<span class="fc" id="L137">      PropertyMapping updatedByPropMapping = tableMapping.getUpdatedByPropertyMapping();</span>
+<span class="pc bpc" id="L138" title="1 of 4 branches missed.">      if (updatedByPropMapping != null &amp;&amp; this.sjmSupport.getRecordAuditedBySupplier() != null) {</span>
+<span class="fc" id="L139">        ew.setPropertyValue(</span>
+<span class="fc" id="L140">            updatedByPropMapping, this.sjmSupport.getRecordAuditedBySupplier().get());</span>
       }
-<span class="fc" id="L144">      PropertyMapping updatedOnPropMapping = tableMapping.getUpdatedOnPropertyMapping();</span>
-<span class="pc bpc" id="L145" title="1 of 4 branches missed.">      if (updatedOnPropMapping != null &amp;&amp; this.sjmSupport.getRecordAuditedOnSupplier() != null) {</span>
-<span class="fc" id="L146">        ew.setPropertyValue(</span>
-<span class="fc" id="L147">            updatedOnPropMapping, this.sjmSupport.getRecordAuditedOnSupplier().get());</span>
+<span class="fc" id="L142">      PropertyMapping updatedOnPropMapping = tableMapping.getUpdatedOnPropertyMapping();</span>
+<span class="pc bpc" id="L143" title="1 of 4 branches missed.">      if (updatedOnPropMapping != null &amp;&amp; this.sjmSupport.getRecordAuditedOnSupplier() != null) {</span>
+<span class="fc" id="L144">        ew.setPropertyValue(</span>
+<span class="fc" id="L145">            updatedOnPropMapping, this.sjmSupport.getRecordAuditedOnSupplier().get());</span>
       }
     }
-<span class="fc" id="L150">  }</span>
+<span class="fc" id="L148">  }</span>
 
   private MapSqlParameterSource createMapSqlParameterSource(
       EntityWrapper ew, TableMapping tableMapping, Set&lt;String&gt; parameters) {
-<span class="fc" id="L154">    MapSqlParameterSource mapSqlParameterSource = new MapSqlParameterSource();</span>
-<span class="fc bfc" id="L155" title="All 2 branches covered.">    for (String propertyName : parameters) {</span>
-<span class="fc bfc" id="L156" title="All 2 branches covered.">      if (propertyName.equals(INCREMENTED_VERSION)) {</span>
-<span class="fc" id="L157">        Integer incrementedVersionVal = getIncrementedVersionValue(ew, tableMapping);</span>
-<span class="fc" id="L158">        mapSqlParameterSource.addValue(INCREMENTED_VERSION, incrementedVersionVal, Types.INTEGER);</span>
-<span class="fc" id="L159">      } else {</span>
-<span class="fc" id="L160">        PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
-<span class="fc" id="L161">        Object val = ew.getPropertyValue(propMapping);</span>
-<span class="fc" id="L162">        addMapSqlParameterSource(mapSqlParameterSource, val, propertyName, propMapping);</span>
+<span class="fc" id="L152">    MapSqlParameterSource mapSqlParameterSource = new MapSqlParameterSource();</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">    for (String propertyName : parameters) {</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">      if (propertyName.equals(INCREMENTED_VERSION)) {</span>
+<span class="fc" id="L155">        Integer incrementedVersionVal = getIncrementedVersionValue(ew, tableMapping);</span>
+<span class="fc" id="L156">        mapSqlParameterSource.addValue(INCREMENTED_VERSION, incrementedVersionVal, Types.INTEGER);</span>
+<span class="fc" id="L157">      } else {</span>
+<span class="fc" id="L158">        PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
+<span class="fc" id="L159">        Object val = ew.getPropertyValue(propMapping);</span>
+<span class="fc" id="L160">        addMapSqlParameterSource(mapSqlParameterSource, val, propertyName, propMapping);</span>
       }
-<span class="fc" id="L164">    }</span>
-<span class="fc" id="L165">    return mapSqlParameterSource;</span>
+<span class="fc" id="L162">    }</span>
+<span class="fc" id="L163">    return mapSqlParameterSource;</span>
   }
 
   private Integer getIncrementedVersionValue(EntityWrapper ew, TableMapping tableMapping) {
-<span class="fc" id="L169">    Object versionVal = ew.getPropertyValue(tableMapping.getVersionPropertyMapping());</span>
-<span class="fc bfc" id="L170" title="All 2 branches covered.">    if (versionVal == null) {</span>
+<span class="fc" id="L167">    Object versionVal = ew.getPropertyValue(tableMapping.getVersionPropertyMapping());</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">    if (versionVal == null) {</span>
       String propertyName =
-<span class="pc bpc" id="L172" title="1 of 2 branches missed.">          tableMapping.getVersionPropertyMapping() != null</span>
-<span class="fc" id="L173">              ? tableMapping.getVersionPropertyMapping().getPropertyName()</span>
-<span class="pc" id="L174">              : null;</span>
-<span class="fc" id="L175">      throw new MapperException(</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">          tableMapping.getVersionPropertyMapping() != null</span>
+<span class="fc" id="L171">              ? tableMapping.getVersionPropertyMapping().getPropertyName()</span>
+<span class="pc" id="L172">              : null;</span>
+<span class="fc" id="L173">      throw new MapperException(</span>
           &quot;%s.%s is configured with annotation @Version. Property %s must not be null when updating.&quot;
-<span class="fc" id="L177">              .formatted(ew.getWrappedClass().getSimpleName(), propertyName, propertyName));</span>
+<span class="fc" id="L175">              .formatted(ew.getWrappedClass().getSimpleName(), propertyName, propertyName));</span>
     }
-<span class="fc" id="L179">    return (Integer) versionVal + 1;</span>
+<span class="fc" id="L177">    return (Integer) versionVal + 1;</span>
   }
 
   private List&lt;String&gt; getIgnoreProperties(TableMapping tableMapping) {
-<span class="fc" id="L183">    List&lt;String&gt; ignoreProps = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L184">    ignoreProps.addAll(tableMapping.getIdDetail().getPropertyNames());</span>
-<span class="fc" id="L185">    PropertyMapping createdOnPropMapping = tableMapping.getCreatedOnPropertyMapping();</span>
-<span class="fc bfc" id="L186" title="All 2 branches covered.">    if (createdOnPropMapping != null) {</span>
-<span class="fc" id="L187">      ignoreProps.add(createdOnPropMapping.getPropertyName());</span>
+<span class="fc" id="L181">    List&lt;String&gt; ignoreProps = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L182">    ignoreProps.addAll(tableMapping.getIdDetail().getPropertyNames());</span>
+<span class="fc" id="L183">    PropertyMapping createdOnPropMapping = tableMapping.getCreatedOnPropertyMapping();</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">    if (createdOnPropMapping != null) {</span>
+<span class="fc" id="L185">      ignoreProps.add(createdOnPropMapping.getPropertyName());</span>
     }
-<span class="fc" id="L189">    PropertyMapping createdByPropMapping = tableMapping.getCreatedByPropertyMapping();</span>
-<span class="fc bfc" id="L190" title="All 2 branches covered.">    if (createdByPropMapping != null) {</span>
-<span class="fc" id="L191">      ignoreProps.add(createdByPropMapping.getPropertyName());</span>
+<span class="fc" id="L187">    PropertyMapping createdByPropMapping = tableMapping.getCreatedByPropertyMapping();</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">    if (createdByPropMapping != null) {</span>
+<span class="fc" id="L189">      ignoreProps.add(createdByPropMapping.getPropertyName());</span>
     }
-<span class="fc" id="L193">    return ignoreProps;</span>
+<span class="fc" id="L191">    return ignoreProps;</span>
   }
 
   private List&lt;String&gt; getAutoAssignProperties(TableMapping tableMapping) {
-<span class="fc" id="L197">    List&lt;String&gt; list = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L198">    PropertyMapping updatedOnPropMapping = tableMapping.getUpdatedOnPropertyMapping();</span>
-<span class="fc bfc" id="L199" title="All 2 branches covered.">    if (updatedOnPropMapping != null) {</span>
-<span class="fc" id="L200">      list.add(updatedOnPropMapping.getPropertyName());</span>
+<span class="fc" id="L195">    List&lt;String&gt; list = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L196">    PropertyMapping updatedOnPropMapping = tableMapping.getUpdatedOnPropertyMapping();</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">    if (updatedOnPropMapping != null) {</span>
+<span class="fc" id="L198">      list.add(updatedOnPropMapping.getPropertyName());</span>
     }
-<span class="fc" id="L202">    PropertyMapping updatedByPropMapping = tableMapping.getUpdatedByPropertyMapping();</span>
-<span class="fc bfc" id="L203" title="All 2 branches covered.">    if (updatedByPropMapping != null) {</span>
-<span class="fc" id="L204">      list.add(updatedByPropMapping.getPropertyName());</span>
+<span class="fc" id="L200">    PropertyMapping updatedByPropMapping = tableMapping.getUpdatedByPropertyMapping();</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">    if (updatedByPropMapping != null) {</span>
+<span class="fc" id="L202">      list.add(updatedByPropMapping.getPropertyName());</span>
     }
-<span class="fc" id="L206">    PropertyMapping versionPropMapping = tableMapping.getVersionPropertyMapping();</span>
-<span class="fc bfc" id="L207" title="All 2 branches covered.">    if (versionPropMapping != null) {</span>
-<span class="fc" id="L208">      list.add(versionPropMapping.getPropertyName());</span>
+<span class="fc" id="L204">    PropertyMapping versionPropMapping = tableMapping.getVersionPropertyMapping();</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">    if (versionPropMapping != null) {</span>
+<span class="fc" id="L206">      list.add(versionPropMapping.getPropertyName());</span>
     }
-<span class="fc" id="L210">    return list;</span>
+<span class="fc" id="L208">    return list;</span>
   }
 
   private SqlAndParams buildSqlAndParamsForUpdate(TableMapping tableMapping) {
-<span class="fc" id="L214">    Assert.notNull(tableMapping, TABLE_MAPPING_MUST_NOT_BE_NULL);</span>
-<span class="fc" id="L215">    List&lt;String&gt; propertyList =</span>
-<span class="fc" id="L216">        tableMapping.getPropertyMappings().stream()</span>
-<span class="fc" id="L217">            .map(pm -&gt; pm.getPropertyName())</span>
-<span class="fc" id="L218">            .collect(Collectors.toCollection(ArrayList::new));</span>
-<span class="fc" id="L219">    List&lt;String&gt; ignoreProps = getIgnoreProperties(tableMapping);</span>
-<span class="fc" id="L220">    propertyList.removeAll(ignoreProps);</span>
-<span class="fc" id="L221">    return buildSqlAndParams(tableMapping, propertyList);</span>
+<span class="fc" id="L212">    Assert.notNull(tableMapping, TABLE_MAPPING_MUST_NOT_BE_NULL);</span>
+<span class="fc" id="L213">    List&lt;String&gt; propertyList =</span>
+<span class="fc" id="L214">        tableMapping.getPropertyMappings().stream()</span>
+<span class="fc" id="L215">            .map(pm -&gt; pm.getPropertyName())</span>
+<span class="fc" id="L216">            .collect(Collectors.toCollection(ArrayList::new));</span>
+<span class="fc" id="L217">    List&lt;String&gt; ignoreProps = getIgnoreProperties(tableMapping);</span>
+<span class="fc" id="L218">    propertyList.removeAll(ignoreProps);</span>
+<span class="fc" id="L219">    return buildSqlAndParams(tableMapping, propertyList);</span>
   }
 
   private SqlAndParams buildSqlAndParamsForUpdateSpecificProperties(
       TableMapping tableMapping, String... propertyNames) {
-<span class="fc" id="L226">    Assert.notNull(tableMapping, TABLE_MAPPING_MUST_NOT_BE_NULL);</span>
-<span class="fc" id="L227">    Assert.notNull(propertyNames, &quot;propertyNames must not be null&quot;);</span>
-<span class="fc" id="L228">    validateUpdateSpecificProperties(tableMapping, propertyNames);</span>
-<span class="fc" id="L229">    List&lt;String&gt; propertyList = new ArrayList&lt;&gt;(Arrays.asList(propertyNames));</span>
-<span class="fc" id="L230">    propertyList.addAll(getAutoAssignProperties(tableMapping));</span>
-<span class="fc" id="L231">    return buildSqlAndParams(tableMapping, propertyList);</span>
+<span class="fc" id="L224">    Assert.notNull(tableMapping, TABLE_MAPPING_MUST_NOT_BE_NULL);</span>
+<span class="fc" id="L225">    Assert.notNull(propertyNames, &quot;propertyNames must not be null&quot;);</span>
+<span class="fc" id="L226">    validateUpdateSpecificProperties(tableMapping, propertyNames);</span>
+<span class="fc" id="L227">    List&lt;String&gt; propertyList = new ArrayList&lt;&gt;(Arrays.asList(propertyNames));</span>
+<span class="fc" id="L228">    propertyList.addAll(getAutoAssignProperties(tableMapping));</span>
+<span class="fc" id="L229">    return buildSqlAndParams(tableMapping, propertyList);</span>
   }
 
   private SqlAndParams buildSqlAndParams(TableMapping tableMapping, List&lt;String&gt; propertyList) {
-<span class="fc" id="L235">    Assert.notNull(tableMapping, TABLE_MAPPING_MUST_NOT_BE_NULL);</span>
-<span class="fc" id="L236">    Assert.notNull(propertyList, &quot;propertyList must not be null&quot;);</span>
-<span class="fc" id="L237">    Set&lt;String&gt; params = new HashSet&lt;&gt;();</span>
-<span class="fc" id="L238">    StringBuilder sql = new StringBuilder(256);</span>
-<span class="fc" id="L239">    sql.append(&quot;UPDATE &quot;).append(tableMapping.fullyQualifiedTableName()).append(&quot; SET &quot;);</span>
-<span class="fc" id="L240">    PropertyMapping versionPropMapping = null;</span>
-<span class="fc" id="L241">    int cnt = 0;</span>
-<span class="fc bfc" id="L242" title="All 2 branches covered.">    for (String propertyName : propertyList) {</span>
-<span class="fc" id="L243">      PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
-<span class="fc bfc" id="L244" title="All 2 branches covered.">      if (cnt &gt; 0) {</span>
-<span class="fc" id="L245">        sql.append(&quot;, &quot;);</span>
+<span class="fc" id="L233">    Assert.notNull(tableMapping, TABLE_MAPPING_MUST_NOT_BE_NULL);</span>
+<span class="fc" id="L234">    Assert.notNull(propertyList, &quot;propertyList must not be null&quot;);</span>
+<span class="fc" id="L235">    Set&lt;String&gt; params = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L236">    StringBuilder sql = new StringBuilder(256);</span>
+<span class="fc" id="L237">    sql.append(&quot;UPDATE &quot;).append(tableMapping.fullyQualifiedTableName()).append(&quot; SET &quot;);</span>
+<span class="fc" id="L238">    PropertyMapping versionPropMapping = null;</span>
+<span class="fc" id="L239">    int cnt = 0;</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">    for (String propertyName : propertyList) {</span>
+<span class="fc" id="L241">      PropertyMapping propMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">      if (cnt &gt; 0) {</span>
+<span class="fc" id="L243">        sql.append(&quot;, &quot;);</span>
       }
-<span class="fc" id="L247">      sql.append(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));</span>
-<span class="fc" id="L248">      sql.append(&quot; = :&quot;);</span>
-<span class="fc bfc" id="L249" title="All 2 branches covered.">      if (propMapping.isVersionAnnotation()) {</span>
-<span class="fc" id="L250">        sql.append(INCREMENTED_VERSION);</span>
-<span class="fc" id="L251">        params.add(INCREMENTED_VERSION);</span>
-<span class="fc" id="L252">        versionPropMapping = propMapping;</span>
+<span class="fc" id="L245">      sql.append(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));</span>
+<span class="fc" id="L246">      sql.append(&quot; = :&quot;);</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">      if (propMapping.isVersionAnnotation()) {</span>
+<span class="fc" id="L248">        sql.append(INCREMENTED_VERSION);</span>
+<span class="fc" id="L249">        params.add(INCREMENTED_VERSION);</span>
+<span class="fc" id="L250">        versionPropMapping = propMapping;</span>
       } else {
-<span class="fc" id="L254">        sql.append(propMapping.getPropertyName());</span>
-<span class="fc" id="L255">        params.add(propMapping.getPropertyName());</span>
+<span class="fc" id="L252">        sql.append(propMapping.getPropertyName());</span>
+<span class="fc" id="L253">        params.add(propMapping.getPropertyName());</span>
       }
-<span class="fc" id="L257">      cnt++;</span>
-<span class="fc" id="L258">    }</span>
-<span class="fc" id="L259">    sql.append(&quot; WHERE &quot;);</span>
-<span class="fc" id="L260">    String whereClause =</span>
-<span class="fc" id="L261">        whereClauseForId(tableMapping.getIdDetail(), tableMapping.getQuotedIdentifier());</span>
-<span class="fc" id="L262">    sql.append(whereClause);</span>
-<span class="fc" id="L263">    params.addAll(tableMapping.getIdDetail().getPropertyNames());</span>
+<span class="fc" id="L255">      cnt++;</span>
+<span class="fc" id="L256">    }</span>
+<span class="fc" id="L257">    sql.append(&quot; WHERE &quot;);</span>
+<span class="fc" id="L258">    String whereClause =</span>
+<span class="fc" id="L259">        whereClauseForId(tableMapping.getIdDetail(), tableMapping.getQuotedIdentifier());</span>
+<span class="fc" id="L260">    sql.append(whereClause);</span>
+<span class="fc" id="L261">    params.addAll(tableMapping.getIdDetail().getPropertyNames());</span>
 
-<span class="fc bfc" id="L265" title="All 2 branches covered.">    if (versionPropMapping != null) {</span>
-<span class="fc" id="L266">      sql.append(&quot; AND &quot;)</span>
-<span class="fc" id="L267">          .append(versionPropMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()))</span>
-<span class="fc" id="L268">          .append(&quot; = :&quot;)</span>
-<span class="fc" id="L269">          .append(versionPropMapping.getPropertyName());</span>
-<span class="fc" id="L270">      params.add(versionPropMapping.getPropertyName());</span>
+<span class="fc bfc" id="L263" title="All 2 branches covered.">    if (versionPropMapping != null) {</span>
+<span class="fc" id="L264">      sql.append(&quot; AND &quot;)</span>
+<span class="fc" id="L265">          .append(versionPropMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()))</span>
+<span class="fc" id="L266">          .append(&quot; = :&quot;)</span>
+<span class="fc" id="L267">          .append(versionPropMapping.getPropertyName());</span>
+<span class="fc" id="L268">      params.add(versionPropMapping.getPropertyName());</span>
     }
-<span class="fc" id="L272">    return new SqlAndParams(sql.toString(), params);</span>
+<span class="fc" id="L270">    return new SqlAndParams(sql.toString(), params);</span>
   }
 
   private void validateUpdateSpecificProperties(
       TableMapping tableMapping, String... propertyNames) {
-<span class="fc" id="L277">    Set&lt;String&gt; set = new HashSet&lt;&gt;();</span>
-<span class="fc bfc" id="L278" title="All 2 branches covered.">    for (String propertyName : propertyNames) {</span>
-<span class="fc" id="L279">      PropertyMapping propertyMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
-<span class="fc bfc" id="L280" title="All 2 branches covered.">      if (propertyMapping == null) {</span>
-<span class="fc" id="L281">        throw new IllegalArgumentException(</span>
+<span class="fc" id="L275">    Set&lt;String&gt; set = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">    for (String propertyName : propertyNames) {</span>
+<span class="fc" id="L277">      PropertyMapping propertyMapping = tableMapping.getPropertyMappingByPropertyName(propertyName);</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">      if (propertyMapping == null) {</span>
+<span class="fc" id="L279">        throw new IllegalArgumentException(</span>
             &quot;No mapping found for property '%s' in class %s&quot;
-<span class="fc" id="L283">                .formatted(propertyName, tableMapping.getMappedObjType().getName()));</span>
+<span class="fc" id="L281">                .formatted(propertyName, tableMapping.getMappedObjType().getName()));</span>
       }
-<span class="fc bfc" id="L285" title="All 2 branches covered.">      if (propertyMapping.isIdAnnotation()) {</span>
-<span class="fc" id="L286">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">      if (propertyMapping.isIdAnnotation()) {</span>
+<span class="fc" id="L284">        throw new IllegalArgumentException(</span>
             &quot;Id property %s.%s cannot be updated using updateSpecificProperties() method.&quot;
-<span class="fc" id="L288">                .formatted(tableMapping.getMappedObjType().getSimpleName(), propertyName));</span>
+<span class="fc" id="L286">                .formatted(tableMapping.getMappedObjType().getSimpleName(), propertyName));</span>
       }
-<span class="fc bfc" id="L290" title="All 2 branches covered.">      if (propertyMapping.isCreatedByAnnotation()</span>
-<span class="fc bfc" id="L291" title="All 2 branches covered.">          || propertyMapping.isCreatedOnAnnotation()</span>
-<span class="fc bfc" id="L292" title="All 2 branches covered.">          || propertyMapping.isUpdatedByAnnotation()</span>
-<span class="fc bfc" id="L293" title="All 2 branches covered.">          || propertyMapping.isUpdatedOnAnnotation()</span>
-<span class="fc bfc" id="L294" title="All 2 branches covered.">          || propertyMapping.isVersionAnnotation()) {</span>
-<span class="fc" id="L295">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">      if (propertyMapping.isCreatedByAnnotation()</span>
+<span class="fc bfc" id="L289" title="All 2 branches covered.">          || propertyMapping.isCreatedOnAnnotation()</span>
+<span class="fc bfc" id="L290" title="All 2 branches covered.">          || propertyMapping.isUpdatedByAnnotation()</span>
+<span class="fc bfc" id="L291" title="All 2 branches covered.">          || propertyMapping.isUpdatedOnAnnotation()</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">          || propertyMapping.isVersionAnnotation()) {</span>
+<span class="fc" id="L293">        throw new IllegalArgumentException(</span>
             &quot;Auto assign property %s.%s  cannot be updated using updateSpecificProperties() method.&quot;
-<span class="fc" id="L297">                .formatted(tableMapping.getMappedObjType().getSimpleName(), propertyName));</span>
+<span class="fc" id="L295">                .formatted(tableMapping.getMappedObjType().getSimpleName(), propertyName));</span>
       }
-<span class="fc bfc" id="L299" title="All 2 branches covered.">      if (!set.add(propertyName)) {</span>
-<span class="fc" id="L300">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L297" title="All 2 branches covered.">      if (!set.add(propertyName)) {</span>
+<span class="fc" id="L298">        throw new IllegalArgumentException(</span>
             &quot;duplicate property name in argument array: &quot; + propertyNames);
       }
     }
-<span class="fc" id="L304">  }</span>
+<span class="fc" id="L302">  }</span>
 
-  private String getUpdateSpecificPropertiesCacheKey(Object object, String[] propertyNames) {
-<span class="fc" id="L307">    return object.getClass().getName()</span>
-        + &quot;-&quot;
-<span class="fc" id="L309">        + String.join(&quot;-&quot;, Arrays.stream(propertyNames).sorted().toArray(String[]::new));</span>
+  private UpdateSpecificCacheKey getUpdateSpecificCacheKey(Object object, String[] propertyNames) {
+    // property names sorted for List equals
+<span class="fc" id="L306">    List&lt;String&gt; names = Arrays.stream(propertyNames).sorted().toList();</span>
+<span class="fc" id="L307">    return new UpdateSpecificCacheKey(object.getClass(), names);</span>
   }
+
+<span class="fc" id="L310">  record UpdateSpecificCacheKey(Class&lt;?&gt; clazz, List&lt;String&gt; propertyNames) {}</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main da061b59135bce0fc354f6387bd0d4b1c278fd05 2026-12-29T13:50:56</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main edb838fb60738b9f83af6706a32879e971d87274 2026-12-30T01:26:00</div></body></html>

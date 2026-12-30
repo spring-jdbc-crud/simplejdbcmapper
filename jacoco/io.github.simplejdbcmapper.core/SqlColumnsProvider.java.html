@@ -23,69 +23,68 @@ import org.springframework.util.Assert;
  * @author Antony Joseph
  */
 class SqlColumnsProvider {
-  // Map key - classname
-  // value - the column sql string
-<span class="fc" id="L28">  private final SimpleCache&lt;Class&lt;?&gt;, String&gt; sqlColumnsCache = new SimpleCache&lt;&gt;();</span>
-  // Map key - classname-tableAlias
-  // value - the column sql string with columns prefixed with table alias
-<span class="fc" id="L31">  private final SimpleCache&lt;String, String&gt; sqlColumnsAliasCache = new SimpleCache&lt;&gt;(5000);</span>
+<span class="fc" id="L26">  private final SimpleCache&lt;Class&lt;?&gt;, String&gt; columnsCache = new SimpleCache&lt;&gt;();</span>
+<span class="fc" id="L27">  private final SimpleCache&lt;ColumnsWithAliasCacheKey, String&gt; columnsWithAliasCache =</span>
+      new SimpleCache&lt;&gt;(5000);
   private final TableMappingProvider tableMappingProvider;
 
-<span class="fc" id="L34">  public SqlColumnsProvider(TableMappingProvider tableMappingProvider) {</span>
-<span class="fc" id="L35">    this.tableMappingProvider = tableMappingProvider;</span>
-<span class="fc" id="L36">  }</span>
+<span class="fc" id="L31">  public SqlColumnsProvider(TableMappingProvider tableMappingProvider) {</span>
+<span class="fc" id="L32">    this.tableMappingProvider = tableMappingProvider;</span>
+<span class="fc" id="L33">  }</span>
 
   public String getSqlColumns(Class&lt;?&gt; entityType) {
-<span class="fc" id="L39">    Assert.notNull(entityType, &quot;entityType must not be null&quot;);</span>
-<span class="fc" id="L40">    String columnsSql = this.sqlColumnsCache.get(entityType);</span>
-<span class="fc bfc" id="L41" title="All 2 branches covered.">    if (columnsSql == null) {</span>
-<span class="fc" id="L42">      TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);</span>
-<span class="fc" id="L43">      StringJoiner sj = new StringJoiner(&quot;, &quot;);</span>
-<span class="fc bfc" id="L44" title="All 2 branches covered.">      for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
-<span class="fc" id="L45">        sj.add(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));</span>
-<span class="fc" id="L46">      }</span>
-<span class="fc" id="L47">      columnsSql = sj.toString();</span>
-<span class="fc" id="L48">      this.sqlColumnsCache.put(entityType, columnsSql);</span>
+<span class="fc" id="L36">    Assert.notNull(entityType, &quot;entityType must not be null&quot;);</span>
+<span class="fc" id="L37">    String columnsSql = this.columnsCache.get(entityType);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">    if (columnsSql == null) {</span>
+<span class="fc" id="L39">      TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);</span>
+<span class="fc" id="L40">      StringJoiner sj = new StringJoiner(&quot;, &quot;);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">      for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
+<span class="fc" id="L42">        sj.add(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));</span>
+<span class="fc" id="L43">      }</span>
+<span class="fc" id="L44">      columnsSql = sj.toString();</span>
+<span class="fc" id="L45">      this.columnsCache.put(entityType, columnsSql);</span>
     }
-<span class="fc" id="L50">    return columnsSql;</span>
+<span class="fc" id="L47">    return columnsSql;</span>
   }
 
   public String getSqlColumns(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="fc" id="L54">    Assert.notNull(entityType, &quot;entityType must not be null&quot;);</span>
-<span class="fc" id="L55">    InternalUtils.validateTableAlias(tableAlias);</span>
-<span class="fc" id="L56">    String cacheKey = entityType.getName() + &quot;-&quot; + tableAlias;</span>
-<span class="fc" id="L57">    String columnsSql = this.sqlColumnsAliasCache.get(cacheKey);</span>
-<span class="fc bfc" id="L58" title="All 2 branches covered.">    if (columnsSql == null) {</span>
-<span class="fc" id="L59">      String tablePrefix = tableAlias + &quot;.&quot;;</span>
-<span class="fc" id="L60">      TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);</span>
-<span class="fc" id="L61">      StringBuilder sb = new StringBuilder(256);</span>
-<span class="fc" id="L62">      int cnt = 0;</span>
-<span class="fc bfc" id="L63" title="All 2 branches covered.">      for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
-<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (cnt &gt; 0) {</span>
-<span class="fc" id="L65">          sb.append(&quot;, &quot;);</span>
+<span class="fc" id="L51">    Assert.notNull(entityType, &quot;entityType must not be null&quot;);</span>
+<span class="fc" id="L52">    InternalUtils.validateTableAlias(tableAlias);</span>
+<span class="fc" id="L53">    ColumnsWithAliasCacheKey cacheKey = new ColumnsWithAliasCacheKey(entityType, tableAlias);</span>
+<span class="fc" id="L54">    String columnsSql = this.columnsWithAliasCache.get(cacheKey);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">    if (columnsSql == null) {</span>
+<span class="fc" id="L56">      String tablePrefix = tableAlias + &quot;.&quot;;</span>
+<span class="fc" id="L57">      TableMapping tableMapping = this.tableMappingProvider.getTableMapping(entityType);</span>
+<span class="fc" id="L58">      StringBuilder sb = new StringBuilder(256);</span>
+<span class="fc" id="L59">      int cnt = 0;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">      for (PropertyMapping propMapping : tableMapping.getPropertyMappings()) {</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (cnt &gt; 0) {</span>
+<span class="fc" id="L62">          sb.append(&quot;, &quot;);</span>
         }
-<span class="fc" id="L67">        sb.append(tablePrefix)</span>
-<span class="fc" id="L68">            .append(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));</span>
-<span class="fc" id="L69">        cnt++;</span>
-<span class="fc" id="L70">      }</span>
-<span class="fc" id="L71">      columnsSql = sb.toString();</span>
-<span class="fc" id="L72">      this.sqlColumnsAliasCache.put(cacheKey, columnsSql);</span>
+<span class="fc" id="L64">        sb.append(tablePrefix)</span>
+<span class="fc" id="L65">            .append(propMapping.getQuotedColumnName(tableMapping.getQuotedIdentifier()));</span>
+<span class="fc" id="L66">        cnt++;</span>
+<span class="fc" id="L67">      }</span>
+<span class="fc" id="L68">      columnsSql = sb.toString();</span>
+<span class="fc" id="L69">      this.columnsWithAliasCache.put(cacheKey, columnsSql);</span>
     }
-<span class="fc" id="L74">    return columnsSql;</span>
+<span class="fc" id="L71">    return columnsSql;</span>
   }
 
   public String getSqlColumns(MultiEntity multiEntity) {
-<span class="fc" id="L78">    Assert.notNull(multiEntity, &quot;multiEntity must not be null&quot;);</span>
-<span class="fc" id="L79">    StringBuilder sb = new StringBuilder(256);</span>
-<span class="fc" id="L80">    int cnt = 0;</span>
-<span class="fc bfc" id="L81" title="All 2 branches covered.">    for (Map.Entry&lt;Class&lt;?&gt;, String&gt; entry : multiEntity.getValues().entrySet()) {</span>
-<span class="fc bfc" id="L82" title="All 2 branches covered.">      if (cnt &gt; 0) {</span>
-<span class="fc" id="L83">        sb.append(&quot;, &quot;);</span>
+<span class="fc" id="L75">    Assert.notNull(multiEntity, &quot;multiEntity must not be null&quot;);</span>
+<span class="fc" id="L76">    StringBuilder sb = new StringBuilder(256);</span>
+<span class="fc" id="L77">    int cnt = 0;</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">    for (Map.Entry&lt;Class&lt;?&gt;, String&gt; entry : multiEntity.getValues().entrySet()) {</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">      if (cnt &gt; 0) {</span>
+<span class="fc" id="L80">        sb.append(&quot;, &quot;);</span>
       }
-<span class="fc" id="L85">      sb.append(getSqlColumns(entry.getKey(), entry.getValue()));</span>
-<span class="fc" id="L86">      cnt++;</span>
-<span class="fc" id="L87">    }</span>
-<span class="fc" id="L88">    return sb.toString();</span>
+<span class="fc" id="L82">      sb.append(getSqlColumns(entry.getKey(), entry.getValue()));</span>
+<span class="fc" id="L83">      cnt++;</span>
+<span class="fc" id="L84">    }</span>
+<span class="fc" id="L85">    return sb.toString();</span>
   }
+
+<span class="fc" id="L88">  record ColumnsWithAliasCacheKey(Class&lt;?&gt; clazz, String alias) {}</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main da061b59135bce0fc354f6387bd0d4b1c278fd05 2026-12-29T13:50:56</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main edb838fb60738b9f83af6706a32879e971d87274 2026-12-30T01:26:00</div></body></html>

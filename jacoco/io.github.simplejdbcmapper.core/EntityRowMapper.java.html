@@ -14,7 +14,7 @@
 package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
-import java.lang.reflect.Constructor;
+import java.lang.invoke.MethodHandle;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
@@ -64,25 +64,25 @@ public final class EntityRowMapper&lt;T&gt; implements RowMapper&lt;T&gt; {
 
   private final ConversionService conversionService;
   private final PropertyMapping[] propertyMappings;
-  private final Constructor&lt;T&gt; mappedObjConstructor;
+  private final MethodHandle mappedObjConstructorMh;
   private final int startIndex;
   private final int endIndex;
 
-  @SuppressWarnings(&quot;unchecked&quot;)
-<span class="fc" id="L72">  EntityRowMapper(TableMapping tableMapping, ConversionService conversionService, int offset) {</span>
-<span class="fc" id="L73">    this.conversionService = conversionService;</span>
-<span class="fc" id="L74">    this.propertyMappings = tableMapping.getPropertyMappingArray();</span>
-<span class="fc" id="L75">    this.mappedObjConstructor = tableMapping.getMappedObjConstructor();</span>
+<span class="fc" id="L71">  EntityRowMapper(TableMapping tableMapping, ConversionService conversionService, int offset) {</span>
+<span class="fc" id="L72">    this.conversionService = conversionService;</span>
+<span class="fc" id="L73">    this.propertyMappings = tableMapping.getPropertyMappingArray();</span>
+<span class="fc" id="L74">    this.mappedObjConstructorMh = tableMapping.getMappedObjConstructorMh();</span>
     // offset is used for multi entity query resultSet
-<span class="fc" id="L77">    this.startIndex = offset;</span>
-<span class="fc" id="L78">    this.endIndex = this.propertyMappings.length + offset - 1;</span>
-<span class="fc" id="L79">  }</span>
+<span class="fc" id="L76">    this.startIndex = offset;</span>
+<span class="fc" id="L77">    this.endIndex = this.propertyMappings.length + offset - 1;</span>
+<span class="fc" id="L78">  }</span>
 
+  @SuppressWarnings(&quot;unchecked&quot;)
   @Override
   public T mapRow(ResultSet rs, int rowNumber) throws SQLException {
 <span class="fc" id="L83">    T obj = null;</span>
     try {
-<span class="fc" id="L85">      obj = this.mappedObjConstructor.newInstance();</span>
+<span class="fc" id="L85">      obj = (T) this.mappedObjConstructorMh.invoke();</span>
       // since the sql columns were generated using the property mappings the
       // resultset columns will be in same order.
 <span class="fc bfc" id="L88" title="All 2 branches covered.">      for (int index = this.startIndex; index &lt;= this.endIndex; index++) {</span>
@@ -98,14 +98,14 @@ public final class EntityRowMapper&lt;T&gt; implements RowMapper&lt;T&gt; {
   }
 
   /*
-   * Same logic as Spring's JdbcUtil.getResultSetValue().
+   * Similar logic as Spring's JdbcUtil.getResultSetValue().
    * JdbcUtil.getResultSetValue() logic has been proven over the years, retaining
    * its logic but changed the structure to use 'switch' statement with enums
    * instead of the bunch of if/else's for performance reasons. As was the goal,
    * java compiled the switch statement into a 'tableswitch', which means the
    * program will jump directly to the correct 'case' block in one step.
    *
-   * Also this method is eligible for jit 'inline (hot)' by making its size less
+   * Also this method is eligible for JIT 'inline (hot)' by making its size less
    * than 325 bytes
    */
   private Object getResultSetValue(ResultSet rs, int index, PropertyMapping propMapping)
@@ -227,7 +227,10 @@ public final class EntityRowMapper&lt;T&gt; implements RowMapper&lt;T&gt; {
   @Override
   public String toString() {
 <span class="fc" id="L229">    return &quot;%s startIndex: %d endIndex: %d&quot;</span>
-<span class="fc" id="L230">        .formatted(this.mappedObjConstructor.getName(), this.startIndex, this.endIndex);</span>
+<span class="fc" id="L230">        .formatted(</span>
+<span class="fc" id="L231">            this.mappedObjConstructorMh.type().returnType().getName(),</span>
+<span class="fc" id="L232">            this.startIndex,</span>
+<span class="fc" id="L233">            this.endIndex);</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 5107c5a9d7af57245cfed571993aa472010f3661 2026-12-30T10:59:55</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 67cd9877bd27aef7491bef79e2929432febda9f5 2026-12-31T05:40:11</div></body></html>

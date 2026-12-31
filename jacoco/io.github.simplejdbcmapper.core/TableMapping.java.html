@@ -14,6 +14,8 @@
 package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Constructor;
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +30,8 @@ import org.springframework.util.StringUtils;
  * @author Antony Joseph
  */
 class TableMapping {
+<span class="fc" id="L33">  private static final MethodHandles.Lookup LOOKUP = MethodHandles.publicLookup();</span>
+
   private final Class&lt;?&gt; mappedObjType;
   private final List&lt;PropertyMapping&gt; propertyMappings;
   private final PropertyMapping[] propertyMappingArray;
@@ -41,14 +45,13 @@ class TableMapping {
   private String createdByPropertyName;
   private String updatedOnPropertyName;
   private String updatedByPropertyName;
-<span class="fc" id="L44">  private boolean autoAssignProperties = false;</span>
+<span class="fc" id="L48">  private boolean autoAssignProperties = false;</span>
   // key: column name, value: property mapping
   private final Map&lt;String, PropertyMapping&gt; columnNameMap;
   // key: property name, value: property mapping
   private final Map&lt;String, PropertyMapping&gt; propertyNameMap;
 
-  @SuppressWarnings(&quot;rawtypes&quot;)
-  private Constructor mappedObjConstructor;
+  private MethodHandle mappedObjConstructorMh;
 
   public TableMapping(
       Class&lt;?&gt; mappedObjType,
@@ -57,150 +60,148 @@ class TableMapping {
       String catalogName,
       IdDetail idDetail,
       QuotedIdentifier quotedIdentifier,
-<span class="fc" id="L60">      List&lt;PropertyMapping&gt; propertyMappings) {</span>
-<span class="fc" id="L61">    Assert.notNull(mappedObjType, &quot;mappedObjType must not be null&quot;);</span>
-<span class="fc" id="L62">    Assert.notNull(tableName, &quot;tableName must not be null&quot;);</span>
-<span class="fc" id="L63">    Assert.notNull(idDetail, &quot;idDetail must not be null&quot;);</span>
-<span class="pc bpc" id="L64" title="1 of 2 branches missed.">    if (ObjectUtils.isEmpty(propertyMappings)) {</span>
-<span class="nc" id="L65">      throw new IllegalArgumentException(&quot;propertyMappings cannot be null or empty&quot;);</span>
+<span class="fc" id="L63">      List&lt;PropertyMapping&gt; propertyMappings) {</span>
+<span class="fc" id="L64">    Assert.notNull(mappedObjType, &quot;mappedObjType must not be null&quot;);</span>
+<span class="fc" id="L65">    Assert.notNull(tableName, &quot;tableName must not be null&quot;);</span>
+<span class="fc" id="L66">    Assert.notNull(idDetail, &quot;idDetail must not be null&quot;);</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">    if (ObjectUtils.isEmpty(propertyMappings)) {</span>
+<span class="nc" id="L68">      throw new IllegalArgumentException(&quot;propertyMappings cannot be null or empty&quot;);</span>
     }
-<span class="fc" id="L67">    this.mappedObjType = mappedObjType;</span>
-<span class="fc" id="L68">    this.tableName = tableName;</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">    this.schemaName = StringUtils.hasText(schemaName) ? schemaName : null;</span>
-<span class="fc bfc" id="L70" title="All 2 branches covered.">    this.catalogName = StringUtils.hasText(catalogName) ? catalogName : null;</span>
-<span class="fc" id="L71">    this.idDetail = idDetail;</span>
-<span class="fc" id="L72">    this.quotedIdentifier = quotedIdentifier;</span>
+<span class="fc" id="L70">    this.mappedObjType = mappedObjType;</span>
+<span class="fc" id="L71">    this.tableName = tableName;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">    this.schemaName = StringUtils.hasText(schemaName) ? schemaName : null;</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">    this.catalogName = StringUtils.hasText(catalogName) ? catalogName : null;</span>
+<span class="fc" id="L74">    this.idDetail = idDetail;</span>
+<span class="fc" id="L75">    this.quotedIdentifier = quotedIdentifier;</span>
 
-<span class="fc" id="L74">    this.columnNameMap = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L75">    this.propertyNameMap = new HashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L76" title="All 2 branches covered.">    for (PropertyMapping propMapping : propertyMappings) {</span>
-<span class="fc bfc" id="L77" title="All 2 branches covered.">      if (propMapping.isVersionAnnotation()) {</span>
-<span class="fc" id="L78">        this.versionPropertyName = propMapping.getPropertyName();</span>
-<span class="fc" id="L79">        this.autoAssignProperties = true;</span>
+<span class="fc" id="L77">    this.columnNameMap = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L78">    this.propertyNameMap = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">    for (PropertyMapping propMapping : propertyMappings) {</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">      if (propMapping.isVersionAnnotation()) {</span>
+<span class="fc" id="L81">        this.versionPropertyName = propMapping.getPropertyName();</span>
+<span class="fc" id="L82">        this.autoAssignProperties = true;</span>
       }
-<span class="fc bfc" id="L81" title="All 2 branches covered.">      if (propMapping.isCreatedOnAnnotation()) {</span>
-<span class="fc" id="L82">        this.createdOnPropertyName = propMapping.getPropertyName();</span>
-<span class="fc" id="L83">        this.autoAssignProperties = true;</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">      if (propMapping.isCreatedOnAnnotation()) {</span>
+<span class="fc" id="L85">        this.createdOnPropertyName = propMapping.getPropertyName();</span>
+<span class="fc" id="L86">        this.autoAssignProperties = true;</span>
       }
-<span class="fc bfc" id="L85" title="All 2 branches covered.">      if (propMapping.isCreatedByAnnotation()) {</span>
-<span class="fc" id="L86">        this.createdByPropertyName = propMapping.getPropertyName();</span>
-<span class="fc" id="L87">        this.autoAssignProperties = true;</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">      if (propMapping.isCreatedByAnnotation()) {</span>
+<span class="fc" id="L89">        this.createdByPropertyName = propMapping.getPropertyName();</span>
+<span class="fc" id="L90">        this.autoAssignProperties = true;</span>
       }
-<span class="fc bfc" id="L89" title="All 2 branches covered.">      if (propMapping.isUpdatedOnAnnotation()) {</span>
-<span class="fc" id="L90">        this.updatedOnPropertyName = propMapping.getPropertyName();</span>
-<span class="fc" id="L91">        this.autoAssignProperties = true;</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">      if (propMapping.isUpdatedOnAnnotation()) {</span>
+<span class="fc" id="L93">        this.updatedOnPropertyName = propMapping.getPropertyName();</span>
+<span class="fc" id="L94">        this.autoAssignProperties = true;</span>
       }
-<span class="fc bfc" id="L93" title="All 2 branches covered.">      if (propMapping.isUpdatedByAnnotation()) {</span>
-<span class="fc" id="L94">        this.updatedByPropertyName = propMapping.getPropertyName();</span>
-<span class="fc" id="L95">        this.autoAssignProperties = true;</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">      if (propMapping.isUpdatedByAnnotation()) {</span>
+<span class="fc" id="L97">        this.updatedByPropertyName = propMapping.getPropertyName();</span>
+<span class="fc" id="L98">        this.autoAssignProperties = true;</span>
       }
-<span class="fc" id="L97">      this.columnNameMap.put(propMapping.getColumnName(), propMapping);</span>
-<span class="fc" id="L98">      this.propertyNameMap.put(propMapping.getPropertyName(), propMapping);</span>
-<span class="fc" id="L99">    }</span>
-<span class="fc" id="L100">    this.propertyMappings = propertyMappings;</span>
-<span class="fc" id="L101">    this.propertyMappingArray = this.propertyMappings.toArray(PropertyMapping[]::new);</span>
+<span class="fc" id="L100">      this.columnNameMap.put(propMapping.getColumnName(), propMapping);</span>
+<span class="fc" id="L101">      this.propertyNameMap.put(propMapping.getPropertyName(), propMapping);</span>
+<span class="fc" id="L102">    }</span>
+<span class="fc" id="L103">    this.propertyMappings = propertyMappings;</span>
+<span class="fc" id="L104">    this.propertyMappingArray = this.propertyMappings.toArray(PropertyMapping[]::new);</span>
     try {
-<span class="fc" id="L103">      Constructor&lt;?&gt; cnst = mappedObjType.getDeclaredConstructor();</span>
-<span class="fc" id="L104">      cnst.trySetAccessible();</span>
-<span class="fc" id="L105">      this.mappedObjConstructor = cnst;</span>
-<span class="nc" id="L106">    } catch (Exception e) {</span>
-<span class="nc" id="L107">      throw new MapperException(e);</span>
-<span class="fc" id="L108">    }</span>
-<span class="fc" id="L109">  }</span>
+<span class="fc" id="L106">      Constructor&lt;?&gt; constructor = mappedObjType.getDeclaredConstructor();</span>
+<span class="fc" id="L107">      this.mappedObjConstructorMh = LOOKUP.unreflectConstructor(constructor);</span>
+<span class="nc" id="L108">    } catch (Exception e) {</span>
+<span class="nc" id="L109">      throw new MapperException(e);</span>
+<span class="fc" id="L110">    }</span>
+<span class="fc" id="L111">  }</span>
 
   public Class&lt;?&gt; getMappedObjType() {
-<span class="fc" id="L112">    return this.mappedObjType;</span>
+<span class="fc" id="L114">    return this.mappedObjType;</span>
   }
 
   public String getTableName() {
-<span class="fc" id="L116">    return this.tableName;</span>
+<span class="fc" id="L118">    return this.tableName;</span>
   }
 
   public String getCatalogName() {
-<span class="fc" id="L120">    return this.catalogName;</span>
+<span class="fc" id="L122">    return this.catalogName;</span>
   }
 
   public String getSchemaName() {
-<span class="fc" id="L124">    return this.schemaName;</span>
+<span class="fc" id="L126">    return this.schemaName;</span>
   }
 
   public IdDetail getIdDetail() {
-<span class="fc" id="L128">    return this.idDetail;</span>
+<span class="fc" id="L130">    return this.idDetail;</span>
   }
 
   public List&lt;PropertyMapping&gt; getPropertyMappings() {
-<span class="fc" id="L132">    return this.propertyMappings;</span>
+<span class="fc" id="L134">    return this.propertyMappings;</span>
   }
 
   public PropertyMapping[] getPropertyMappingArray() {
-<span class="fc" id="L136">    return this.propertyMappingArray;</span>
+<span class="fc" id="L138">    return this.propertyMappingArray;</span>
   }
 
   public PropertyMapping getPropertyMappingByPropertyName(String propertyName) {
-<span class="fc" id="L140">    return this.propertyNameMap.get(propertyName);</span>
+<span class="fc" id="L142">    return this.propertyNameMap.get(propertyName);</span>
   }
 
   public QuotedIdentifier getQuotedIdentifier() {
-<span class="fc" id="L144">    return this.quotedIdentifier;</span>
+<span class="fc" id="L146">    return this.quotedIdentifier;</span>
   }
 
   public String fullyQualifiedTableName() {
-<span class="fc" id="L148">    String fqTableName = &quot;&quot;;</span>
-<span class="fc bfc" id="L149" title="All 2 branches covered.">    if (StringUtils.hasText(this.catalogName)) {</span>
-<span class="fc" id="L150">      fqTableName += getQuotedName(this.catalogName) + &quot;.&quot;;</span>
+<span class="fc" id="L150">    String fqTableName = &quot;&quot;;</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">    if (StringUtils.hasText(this.catalogName)) {</span>
+<span class="fc" id="L152">      fqTableName += getQuotedName(this.catalogName) + &quot;.&quot;;</span>
     }
-<span class="fc bfc" id="L152" title="All 2 branches covered.">    if (StringUtils.hasText(this.schemaName)) {</span>
-<span class="fc" id="L153">      fqTableName += getQuotedName(this.schemaName) + &quot;.&quot;;</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">    if (StringUtils.hasText(this.schemaName)) {</span>
+<span class="fc" id="L155">      fqTableName += getQuotedName(this.schemaName) + &quot;.&quot;;</span>
     }
-<span class="fc" id="L155">    fqTableName += getQuotedName(this.tableName);</span>
-<span class="fc" id="L156">    return fqTableName;</span>
+<span class="fc" id="L157">    fqTableName += getQuotedName(this.tableName);</span>
+<span class="fc" id="L158">    return fqTableName;</span>
   }
 
   public PropertyMapping getVersionPropertyMapping() {
-<span class="fc bfc" id="L160" title="All 2 branches covered.">    return this.versionPropertyName != null</span>
-<span class="fc" id="L161">        ? this.propertyNameMap.get(this.versionPropertyName)</span>
-<span class="fc" id="L162">        : null;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">    return this.versionPropertyName != null</span>
+<span class="fc" id="L163">        ? this.propertyNameMap.get(this.versionPropertyName)</span>
+<span class="fc" id="L164">        : null;</span>
   }
 
   public PropertyMapping getCreatedOnPropertyMapping() {
-<span class="fc bfc" id="L166" title="All 2 branches covered.">    return this.createdOnPropertyName != null</span>
-<span class="fc" id="L167">        ? this.propertyNameMap.get(this.createdOnPropertyName)</span>
-<span class="fc" id="L168">        : null;</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">    return this.createdOnPropertyName != null</span>
+<span class="fc" id="L169">        ? this.propertyNameMap.get(this.createdOnPropertyName)</span>
+<span class="fc" id="L170">        : null;</span>
   }
 
   public PropertyMapping getCreatedByPropertyMapping() {
-<span class="fc bfc" id="L172" title="All 2 branches covered.">    return this.createdByPropertyName != null</span>
-<span class="fc" id="L173">        ? this.propertyNameMap.get(this.createdByPropertyName)</span>
-<span class="fc" id="L174">        : null;</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">    return this.createdByPropertyName != null</span>
+<span class="fc" id="L175">        ? this.propertyNameMap.get(this.createdByPropertyName)</span>
+<span class="fc" id="L176">        : null;</span>
   }
 
   public PropertyMapping getUpdatedOnPropertyMapping() {
-<span class="fc bfc" id="L178" title="All 2 branches covered.">    return this.updatedOnPropertyName != null</span>
-<span class="fc" id="L179">        ? this.propertyNameMap.get(this.updatedOnPropertyName)</span>
-<span class="fc" id="L180">        : null;</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">    return this.updatedOnPropertyName != null</span>
+<span class="fc" id="L181">        ? this.propertyNameMap.get(this.updatedOnPropertyName)</span>
+<span class="fc" id="L182">        : null;</span>
   }
 
   public PropertyMapping getUpdatedByPropertyMapping() {
-<span class="fc bfc" id="L184" title="All 2 branches covered.">    return this.updatedByPropertyName != null</span>
-<span class="fc" id="L185">        ? this.propertyNameMap.get(this.updatedByPropertyName)</span>
-<span class="fc" id="L186">        : null;</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">    return this.updatedByPropertyName != null</span>
+<span class="fc" id="L187">        ? this.propertyNameMap.get(this.updatedByPropertyName)</span>
+<span class="fc" id="L188">        : null;</span>
   }
 
   public boolean hasAutoAssignProperties() {
-<span class="fc" id="L190">    return this.autoAssignProperties;</span>
+<span class="fc" id="L192">    return this.autoAssignProperties;</span>
   }
 
-  @SuppressWarnings(&quot;rawtypes&quot;)
-  public Constructor getMappedObjConstructor() {
-<span class="fc" id="L195">    return this.mappedObjConstructor;</span>
+  public MethodHandle getMappedObjConstructorMh() {
+<span class="fc" id="L196">    return this.mappedObjConstructorMh;</span>
   }
 
   private String getQuotedName(String name) {
-<span class="fc bfc" id="L199" title="All 2 branches covered.">    if (this.quotedIdentifier.quoted()) {</span>
-<span class="fc" id="L200">      return this.quotedIdentifier.quoteString() + name + this.quotedIdentifier.quoteString();</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">    if (this.quotedIdentifier.quoted()) {</span>
+<span class="fc" id="L201">      return this.quotedIdentifier.quoteString() + name + this.quotedIdentifier.quoteString();</span>
     } else {
-<span class="fc" id="L202">      return name;</span>
+<span class="fc" id="L203">      return name;</span>
     }
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 5107c5a9d7af57245cfed571993aa472010f3661 2026-12-30T10:59:55</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 67cd9877bd27aef7491bef79e2929432febda9f5 2026-12-31T05:40:11</div></body></html>

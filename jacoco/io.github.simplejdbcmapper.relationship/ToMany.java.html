@@ -31,76 +31,75 @@ class ToMany extends AbstractRelationship {
   private final Class&lt;?&gt; mainType;
   private final Class&lt;?&gt; relatedType;
   private MethodHandle mainObjPropertyToPopulateWriteMh;
-  private JoinProperties joinProperties;
+  private JoinKey mainIdJoinKey;
+  private JoinKey relatedFkJoinKey;
 
-<span class="fc" id="L36">  ToMany(Class&lt;?&gt; mainType, Class&lt;?&gt; relatedType) {</span>
-<span class="fc" id="L37">    Assert.notNull(mainType, &quot;mainType must not be null&quot;);</span>
-<span class="fc" id="L38">    Assert.notNull(relatedType, &quot;relatedType must not be null&quot;);</span>
-<span class="fc" id="L39">    this.mainType = mainType;</span>
-<span class="fc" id="L40">    this.relatedType = relatedType;</span>
-<span class="fc" id="L41">  }</span>
+<span class="fc" id="L37">  ToMany(Class&lt;?&gt; mainType, Class&lt;?&gt; relatedType) {</span>
+<span class="fc" id="L38">    Assert.notNull(mainType, &quot;mainType must not be null&quot;);</span>
+<span class="fc" id="L39">    Assert.notNull(relatedType, &quot;relatedType must not be null&quot;);</span>
+<span class="fc" id="L40">    this.mainType = mainType;</span>
+<span class="fc" id="L41">    this.relatedType = relatedType;</span>
+<span class="fc" id="L42">  }</span>
 
   void joinOn(String mainObjIdProperty, String relatedObjFkProperty) {
-<span class="fc" id="L44">    Assert.notNull(mainObjIdProperty, &quot;mainObjIdProperty must not be null&quot;);</span>
-<span class="fc" id="L45">    Assert.notNull(relatedObjFkProperty, &quot;relatedObjFkProperty must not be null&quot;);</span>
-<span class="fc" id="L46">    joinOn(new JoinProperties(mainObjIdProperty, relatedObjFkProperty));</span>
-<span class="fc" id="L47">  }</span>
+<span class="fc" id="L45">    Assert.notNull(mainObjIdProperty, &quot;mainObjIdProperty must not be null&quot;);</span>
+<span class="fc" id="L46">    Assert.notNull(relatedObjFkProperty, &quot;relatedObjFkProperty must not be null&quot;);</span>
+<span class="fc" id="L47">    joinOn(new JoinProperties(mainObjIdProperty, relatedObjFkProperty));</span>
+<span class="fc" id="L48">  }</span>
 
   void joinOn(JoinProperties joinProperties) {
-<span class="fc" id="L50">    validateJoinProperties(this.mainType, this.relatedType, joinProperties);</span>
-<span class="fc" id="L51">    this.joinProperties = joinProperties;</span>
-<span class="fc" id="L52">  }</span>
+<span class="fc" id="L51">    validateJoinProperties(this.mainType, this.relatedType, joinProperties);</span>
+<span class="fc" id="L52">    this.mainIdJoinKey = getJoinKey(this.mainType, joinProperties.getValues().keySet());</span>
+    // using right properties of JoinProperties
+<span class="fc" id="L54">    this.relatedFkJoinKey = getJoinKey(this.relatedType, joinProperties.getValues().values());</span>
+<span class="fc" id="L55">  }</span>
 
   void populate(String mainObjPropertyToPopulate) {
-<span class="fc" id="L55">    Assert.notNull(mainObjPropertyToPopulate, &quot;mainObjPropertyToPopulate must not be null&quot;);</span>
-<span class="fc" id="L56">    this.mainObjPropertyToPopulateWriteMh =</span>
-<span class="fc" id="L57">        getWriteMethodHandle(this.mainType, mainObjPropertyToPopulate);</span>
-<span class="fc" id="L58">  }</span>
+<span class="fc" id="L58">    Assert.notNull(mainObjPropertyToPopulate, &quot;mainObjPropertyToPopulate must not be null&quot;);</span>
+<span class="fc" id="L59">    this.mainObjPropertyToPopulateWriteMh =</span>
+<span class="fc" id="L60">        getWriteMethodHandle(this.mainType, mainObjPropertyToPopulate);</span>
+<span class="fc" id="L61">  }</span>
 
   &lt;T, U&gt; void process(List&lt;T&gt; mainObjList, List&lt;U&gt; relatedObjList) {
-<span class="pc bpc" id="L61" title="1 of 4 branches missed.">    if (CollectionUtils.isEmpty(mainObjList) || CollectionUtils.isEmpty(relatedObjList)) {</span>
-<span class="fc" id="L62">      return;</span>
+<span class="pc bpc" id="L64" title="1 of 4 branches missed.">    if (CollectionUtils.isEmpty(mainObjList) || CollectionUtils.isEmpty(relatedObjList)) {</span>
+<span class="fc" id="L65">      return;</span>
     }
     try {
-<span class="fc" id="L65">      Map&lt;Object, List&lt;U&gt;&gt; relatedObjsToFk = mapRelatedObjsToFk(relatedObjList);</span>
-<span class="fc" id="L66">      JoinKey mainIdJoinKey = getJoinKey(this.mainType, this.joinProperties.getValues().keySet());</span>
-<span class="fc bfc" id="L67" title="All 2 branches covered.">      for (T mainObj : mainObjList) {</span>
-<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (mainObj != null) {</span>
-<span class="fc" id="L69">          Object mainIdVal = getJoinKeyValue(mainObj, mainIdJoinKey);</span>
-<span class="fc" id="L70">          List&lt;U&gt; populaterList = relatedObjsToFk.get(mainIdVal);</span>
-<span class="fc bfc" id="L71" title="All 2 branches covered.">          if (populaterList == null) {</span>
-<span class="fc" id="L72">            populaterList = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L68">      Map&lt;Object, List&lt;U&gt;&gt; relatedObjsToFk = mapRelatedObjsToFk(relatedObjList);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">      for (T mainObj : mainObjList) {</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (mainObj != null) {</span>
+<span class="fc" id="L71">          Object mainIdVal = getJoinKeyValue(mainObj, this.mainIdJoinKey);</span>
+<span class="fc" id="L72">          List&lt;U&gt; populaterList = relatedObjsToFk.get(mainIdVal);</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">          if (populaterList == null) {</span>
+<span class="fc" id="L74">            populaterList = new ArrayList&lt;&gt;();</span>
           }
-<span class="fc" id="L74">          this.mainObjPropertyToPopulateWriteMh.invoke(mainObj, populaterList);</span>
+<span class="fc" id="L76">          this.mainObjPropertyToPopulateWriteMh.invoke(mainObj, populaterList);</span>
         }
-<span class="fc" id="L76">      }</span>
-<span class="fc" id="L77">    } catch (Throwable t) {</span>
-<span class="fc" id="L78">      throw new MapperException(t);</span>
-<span class="fc" id="L79">    }</span>
-<span class="fc" id="L80">  }</span>
+<span class="fc" id="L78">      }</span>
+<span class="fc" id="L79">    } catch (Throwable t) {</span>
+<span class="fc" id="L80">      throw new MapperException(t);</span>
+<span class="fc" id="L81">    }</span>
+<span class="fc" id="L82">  }</span>
 
   private &lt;U&gt; Map&lt;Object, List&lt;U&gt;&gt; mapRelatedObjsToFk(List&lt;U&gt; relatedObjList) throws Throwable {
-    // using right properties of JoinProperties
-<span class="fc" id="L84">    JoinKey relatedFkJoinKey =</span>
-<span class="fc" id="L85">        getJoinKey(this.relatedType, this.joinProperties.getValues().values());</span>
     // relatedObjFk - List of relatedObj
-<span class="fc" id="L87">    Map&lt;Object, List&lt;U&gt;&gt; relatedObjsByFk = new HashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L88" title="All 2 branches covered.">    for (U relatedObj : relatedObjList) {</span>
-<span class="fc bfc" id="L89" title="All 2 branches covered.">      if (relatedObj != null) {</span>
-<span class="fc" id="L90">        Object relatedFkVal = getJoinKeyValue(relatedObj, relatedFkJoinKey);</span>
-<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (relatedFkVal != null) {</span>
-<span class="fc" id="L92">          List&lt;U&gt; list = relatedObjsByFk.get(relatedFkVal);</span>
-<span class="fc bfc" id="L93" title="All 2 branches covered.">          if (list == null) {</span>
-<span class="fc" id="L94">            list = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L95">            list.add(relatedObj);</span>
-<span class="fc" id="L96">            relatedObjsByFk.put(relatedFkVal, list);</span>
+<span class="fc" id="L86">    Map&lt;Object, List&lt;U&gt;&gt; relatedObjsByFk = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">    for (U relatedObj : relatedObjList) {</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">      if (relatedObj != null) {</span>
+<span class="fc" id="L89">        Object relatedFkVal = getJoinKeyValue(relatedObj, this.relatedFkJoinKey);</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (relatedFkVal != null) {</span>
+<span class="fc" id="L91">          List&lt;U&gt; list = relatedObjsByFk.get(relatedFkVal);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">          if (list == null) {</span>
+<span class="fc" id="L93">            list = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L94">            list.add(relatedObj);</span>
+<span class="fc" id="L95">            relatedObjsByFk.put(relatedFkVal, list);</span>
           } else {
-<span class="fc" id="L98">            list.add(relatedObj);</span>
+<span class="fc" id="L97">            list.add(relatedObj);</span>
           }
         }
       }
-<span class="fc" id="L102">    }</span>
-<span class="fc" id="L103">    return relatedObjsByFk;</span>
+<span class="fc" id="L101">    }</span>
+<span class="fc" id="L102">    return relatedObjsByFk;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 5107c5a9d7af57245cfed571993aa472010f3661 2026-12-30T10:59:55</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 67cd9877bd27aef7491bef79e2929432febda9f5 2026-12-31T05:40:11</div></body></html>

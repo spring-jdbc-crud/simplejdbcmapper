@@ -14,6 +14,8 @@
 package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Constructor;
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +30,8 @@ import org.springframework.util.StringUtils;
  * @author Antony Joseph
  */
 class TableMapping {
+  private static final MethodHandles.Lookup LOOKUP = MethodHandles.publicLookup();
+
   private final Class<?> mappedObjType;
   private final List<PropertyMapping> propertyMappings;
   private final PropertyMapping[] propertyMappingArray;
@@ -47,8 +51,7 @@ class TableMapping {
   // key: property name, value: property mapping
   private final Map<String, PropertyMapping> propertyNameMap;
 
-  @SuppressWarnings("rawtypes")
-  private Constructor mappedObjConstructor;
+  private MethodHandle mappedObjConstructorMh;
 
   public TableMapping(
       Class<?> mappedObjType,
@@ -100,9 +103,8 @@ class TableMapping {
     this.propertyMappings = propertyMappings;
     this.propertyMappingArray = this.propertyMappings.toArray(PropertyMapping[]::new);
     try {
-      Constructor<?> cnst = mappedObjType.getDeclaredConstructor();
-      cnst.trySetAccessible();
-      this.mappedObjConstructor = cnst;
+      Constructor<?> constructor = mappedObjType.getDeclaredConstructor();
+      this.mappedObjConstructorMh = LOOKUP.unreflectConstructor(constructor);
     } catch (Exception e) {
       throw new MapperException(e);
     }
@@ -190,9 +192,8 @@ class TableMapping {
     return this.autoAssignProperties;
   }
 
-  @SuppressWarnings("rawtypes")
-  public Constructor getMappedObjConstructor() {
-    return this.mappedObjConstructor;
+  public MethodHandle getMappedObjConstructorMh() {
+    return this.mappedObjConstructorMh;
   }
 
   private String getQuotedName(String name) {

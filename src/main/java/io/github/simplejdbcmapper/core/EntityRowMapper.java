@@ -14,7 +14,7 @@
 package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.exception.MapperException;
-import java.lang.reflect.Constructor;
+import java.lang.invoke.MethodHandle;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
@@ -64,25 +64,25 @@ public final class EntityRowMapper<T> implements RowMapper<T> {
 
   private final ConversionService conversionService;
   private final PropertyMapping[] propertyMappings;
-  private final Constructor<T> mappedObjConstructor;
+  private final MethodHandle mappedObjConstructorMh;
   private final int startIndex;
   private final int endIndex;
 
-  @SuppressWarnings("unchecked")
   EntityRowMapper(TableMapping tableMapping, ConversionService conversionService, int offset) {
     this.conversionService = conversionService;
     this.propertyMappings = tableMapping.getPropertyMappingArray();
-    this.mappedObjConstructor = tableMapping.getMappedObjConstructor();
+    this.mappedObjConstructorMh = tableMapping.getMappedObjConstructorMh();
     // offset is used for multi entity query resultSet
     this.startIndex = offset;
     this.endIndex = this.propertyMappings.length + offset - 1;
   }
 
+  @SuppressWarnings("unchecked")
   @Override
   public T mapRow(ResultSet rs, int rowNumber) throws SQLException {
     T obj = null;
     try {
-      obj = this.mappedObjConstructor.newInstance();
+      obj = (T) this.mappedObjConstructorMh.invoke();
       // since the sql columns were generated using the property mappings the
       // resultset columns will be in same order.
       for (int index = this.startIndex; index <= this.endIndex; index++) {
@@ -98,14 +98,14 @@ public final class EntityRowMapper<T> implements RowMapper<T> {
   }
 
   /*
-   * Same logic as Spring's JdbcUtil.getResultSetValue().
+   * Similar logic as Spring's JdbcUtil.getResultSetValue().
    * JdbcUtil.getResultSetValue() logic has been proven over the years, retaining
    * its logic but changed the structure to use 'switch' statement with enums
    * instead of the bunch of if/else's for performance reasons. As was the goal,
    * java compiled the switch statement into a 'tableswitch', which means the
    * program will jump directly to the correct 'case' block in one step.
    *
-   * Also this method is eligible for jit 'inline (hot)' by making its size less
+   * Also this method is eligible for JIT 'inline (hot)' by making its size less
    * than 325 bytes
    */
   private Object getResultSetValue(ResultSet rs, int index, PropertyMapping propMapping)
@@ -227,6 +227,9 @@ public final class EntityRowMapper<T> implements RowMapper<T> {
   @Override
   public String toString() {
     return "%s startIndex: %d endIndex: %d"
-        .formatted(this.mappedObjConstructor.getName(), this.startIndex, this.endIndex);
+        .formatted(
+            this.mappedObjConstructorMh.type().returnType().getName(),
+            this.startIndex,
+            this.endIndex);
   }
 }

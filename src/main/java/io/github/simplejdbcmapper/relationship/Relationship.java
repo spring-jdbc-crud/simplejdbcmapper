@@ -97,11 +97,9 @@ public class Relationship {
 
   @Override
   public String toString() {
-    return this.mainType.getSimpleName()
-        + " "
-        + this.relationshipType
-        + " "
-        + this.relatedType.getSimpleName();
+    return "%s %s %s"
+        .formatted(
+            this.mainType.getSimpleName(), this.relationshipType, this.relatedType.getSimpleName());
   }
 
   private static class RelationshipBuilder

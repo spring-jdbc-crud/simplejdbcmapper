@@ -30,7 +30,8 @@ class ToOne extends AbstractRelationship {
   private final Class<?> mainType;
   private final Class<?> relatedType;
   private MethodHandle mainObjPropertyToPopulateWriteMh;
-  private JoinProperties joinProperties;
+  private JoinKey mainObjJoinKey;
+  private JoinKey relatedObjJoinKey;
 
   ToOne(Class<?> mainType, Class<?> relatedType) {
     Assert.notNull(mainType, "mainType must not be null");
@@ -47,7 +48,9 @@ class ToOne extends AbstractRelationship {
 
   void joinOn(JoinProperties joinProperties) {
     validateJoinProperties(this.mainType, this.relatedType, joinProperties);
-    this.joinProperties = joinProperties;
+    this.mainObjJoinKey = getJoinKey(this.mainType, joinProperties.getValues().keySet());
+    // using right properties of JoinProperties
+    this.relatedObjJoinKey = getJoinKey(this.relatedType, joinProperties.getValues().values());
   }
 
   void populate(String mainObjPropertyToPopulate) {
@@ -62,10 +65,9 @@ class ToOne extends AbstractRelationship {
     }
     try {
       Map<Object, U> relatedObjByFk = mapRelatedObjByFk(relatedObjList);
-      JoinKey mainObjJoinKey = getJoinKey(this.mainType, this.joinProperties.getValues().keySet());
       for (T mainObj : mainObjList) {
         if (mainObj != null) {
-          Object mainObjJoinKeyVal = getJoinKeyValue(mainObj, mainObjJoinKey);
+          Object mainObjJoinKeyVal = getJoinKeyValue(mainObj, this.mainObjJoinKey);
           U relatedObj = relatedObjByFk.get(mainObjJoinKeyVal);
           this.mainObjPropertyToPopulateWriteMh.invoke(mainObj, relatedObj);
         }
@@ -76,13 +78,10 @@ class ToOne extends AbstractRelationship {
   }
 
   private <U> Map<Object, U> mapRelatedObjByFk(List<U> relatedObjList) throws Throwable {
-    // using right properties of JoinProperties
-    JoinKey relatedObjJoinKey =
-        getJoinKey(this.relatedType, this.joinProperties.getValues().values());
     Map<Object, U> relatedObjByFk = new HashMap<>();
     for (U relatedObj : relatedObjList) {
       if (relatedObj != null) {
-        Object relatedFkVal = getJoinKeyValue(relatedObj, relatedObjJoinKey);
+        Object relatedFkVal = getJoinKeyValue(relatedObj, this.relatedObjJoinKey);
         if (relatedFkVal != null) {
           relatedObjByFk.put(relatedFkVal, relatedObj);
         }

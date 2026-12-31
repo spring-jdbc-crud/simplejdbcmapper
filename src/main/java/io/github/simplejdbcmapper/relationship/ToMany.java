@@ -31,7 +31,8 @@ class ToMany extends AbstractRelationship {
   private final Class<?> mainType;
   private final Class<?> relatedType;
   private MethodHandle mainObjPropertyToPopulateWriteMh;
-  private JoinProperties joinProperties;
+  private JoinKey mainIdJoinKey;
+  private JoinKey relatedFkJoinKey;
 
   ToMany(Class<?> mainType, Class<?> relatedType) {
     Assert.notNull(mainType, "mainType must not be null");
@@ -48,7 +49,9 @@ class ToMany extends AbstractRelationship {
 
   void joinOn(JoinProperties joinProperties) {
     validateJoinProperties(this.mainType, this.relatedType, joinProperties);
-    this.joinProperties = joinProperties;
+    this.mainIdJoinKey = getJoinKey(this.mainType, joinProperties.getValues().keySet());
+    // using right properties of JoinProperties
+    this.relatedFkJoinKey = getJoinKey(this.relatedType, joinProperties.getValues().values());
   }
 
   void populate(String mainObjPropertyToPopulate) {
@@ -63,10 +66,9 @@ class ToMany extends AbstractRelationship {
     }
     try {
       Map<Object, List<U>> relatedObjsToFk = mapRelatedObjsToFk(relatedObjList);
-      JoinKey mainIdJoinKey = getJoinKey(this.mainType, this.joinProperties.getValues().keySet());
       for (T mainObj : mainObjList) {
         if (mainObj != null) {
-          Object mainIdVal = getJoinKeyValue(mainObj, mainIdJoinKey);
+          Object mainIdVal = getJoinKeyValue(mainObj, this.mainIdJoinKey);
           List<U> populaterList = relatedObjsToFk.get(mainIdVal);
           if (populaterList == null) {
             populaterList = new ArrayList<>();
@@ -80,14 +82,11 @@ class ToMany extends AbstractRelationship {
   }
 
   private <U> Map<Object, List<U>> mapRelatedObjsToFk(List<U> relatedObjList) throws Throwable {
-    // using right properties of JoinProperties
-    JoinKey relatedFkJoinKey =
-        getJoinKey(this.relatedType, this.joinProperties.getValues().values());
     // relatedObjFk - List of relatedObj
     Map<Object, List<U>> relatedObjsByFk = new HashMap<>();
     for (U relatedObj : relatedObjList) {
       if (relatedObj != null) {
-        Object relatedFkVal = getJoinKeyValue(relatedObj, relatedFkJoinKey);
+        Object relatedFkVal = getJoinKeyValue(relatedObj, this.relatedFkJoinKey);
         if (relatedFkVal != null) {
           List<U> list = relatedObjsByFk.get(relatedFkVal);
           if (list == null) {

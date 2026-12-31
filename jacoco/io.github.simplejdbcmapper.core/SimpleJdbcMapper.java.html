@@ -14,6 +14,7 @@
 package io.github.simplejdbcmapper.core;
 
 import io.github.simplejdbcmapper.query.QueryFluent;
+import io.github.simplejdbcmapper.relationship.MethodHandleUtils;
 import io.github.simplejdbcmapper.relationship.RelationshipMapper;
 import java.util.Collection;
 import java.util.List;
@@ -43,7 +44,7 @@ import org.springframework.util.Assert;
  * @author Antony Joseph
  */
 public final class SimpleJdbcMapper {
-<span class="fc" id="L46">  private static final Logger logger = LoggerFactory.getLogger(SimpleJdbcMapper.class);</span>
+<span class="fc" id="L47">  private static final Logger logger = LoggerFactory.getLogger(SimpleJdbcMapper.class);</span>
 
   private SimpleJdbcMapperSupport simpleJdbcMapperSupport;
   private InsertOperation insertOperation;
@@ -57,8 +58,8 @@ public final class SimpleJdbcMapper {
    * @param dataSource the dataSource.
    */
   public SimpleJdbcMapper(DataSource dataSource) {
-<span class="fc" id="L60">    this(dataSource, null, null);</span>
-<span class="fc" id="L61">  }</span>
+<span class="fc" id="L61">    this(dataSource, null, null);</span>
+<span class="fc" id="L62">  }</span>
 
   /**
    * Constructor.
@@ -67,8 +68,8 @@ public final class SimpleJdbcMapper {
    * @param schemaName the schema name.
    */
   public SimpleJdbcMapper(DataSource dataSource, String schemaName) {
-<span class="fc" id="L70">    this(dataSource, schemaName, null);</span>
-<span class="fc" id="L71">  }</span>
+<span class="fc" id="L71">    this(dataSource, schemaName, null);</span>
+<span class="fc" id="L72">  }</span>
 
   /**
    * Constructor.
@@ -77,14 +78,14 @@ public final class SimpleJdbcMapper {
    * @param schemaName the schema name.
    * @param catalogName the catalog name.
    */
-<span class="fc" id="L80">  public SimpleJdbcMapper(DataSource dataSource, String schemaName, String catalogName) {</span>
-<span class="fc" id="L81">    Assert.notNull(dataSource, &quot;dataSource must not be null&quot;);</span>
-<span class="fc" id="L82">    this.simpleJdbcMapperSupport = new SimpleJdbcMapperSupport(dataSource, schemaName, catalogName);</span>
-<span class="fc" id="L83">    this.insertOperation = new InsertOperation(this.simpleJdbcMapperSupport);</span>
-<span class="fc" id="L84">    this.findOperation = new FindOperation(this.simpleJdbcMapperSupport);</span>
-<span class="fc" id="L85">    this.updateOperation = new UpdateOperation(this.simpleJdbcMapperSupport);</span>
-<span class="fc" id="L86">    this.deleteOperation = new DeleteOperation(this.simpleJdbcMapperSupport);</span>
-<span class="fc" id="L87">  }</span>
+<span class="fc" id="L81">  public SimpleJdbcMapper(DataSource dataSource, String schemaName, String catalogName) {</span>
+<span class="fc" id="L82">    Assert.notNull(dataSource, &quot;dataSource must not be null&quot;);</span>
+<span class="fc" id="L83">    this.simpleJdbcMapperSupport = new SimpleJdbcMapperSupport(dataSource, schemaName, catalogName);</span>
+<span class="fc" id="L84">    this.insertOperation = new InsertOperation(this.simpleJdbcMapperSupport);</span>
+<span class="fc" id="L85">    this.findOperation = new FindOperation(this.simpleJdbcMapperSupport);</span>
+<span class="fc" id="L86">    this.updateOperation = new UpdateOperation(this.simpleJdbcMapperSupport);</span>
+<span class="fc" id="L87">    this.deleteOperation = new DeleteOperation(this.simpleJdbcMapperSupport);</span>
+<span class="fc" id="L88">  }</span>
 
   /**
    * finds the object by Id. Returns null if not found
@@ -105,7 +106,7 @@ public final class SimpleJdbcMapper {
    * @return the object of type T
    */
   public &lt;T&gt; T findById(Class&lt;T&gt; entityType, Object id) {
-<span class="fc" id="L108">    return this.findOperation.findById(entityType, id);</span>
+<span class="fc" id="L109">    return this.findOperation.findById(entityType, id);</span>
   }
 
   /**
@@ -128,8 +129,8 @@ public final class SimpleJdbcMapper {
    * @param object The object to be saved
    */
   public void insert(Object object) {
-<span class="fc" id="L131">    this.insertOperation.insert(object);</span>
-<span class="fc" id="L132">  }</span>
+<span class="fc" id="L132">    this.insertOperation.insert(object);</span>
+<span class="fc" id="L133">  }</span>
 
   /**
    * Update the object.
@@ -148,7 +149,7 @@ public final class SimpleJdbcMapper {
    * @return number of records updated
    */
   public Integer update(Object object) {
-<span class="fc" id="L151">    return this.updateOperation.update(object);</span>
+<span class="fc" id="L152">    return this.updateOperation.update(object);</span>
   }
 
   /**
@@ -171,7 +172,7 @@ public final class SimpleJdbcMapper {
    * @return number of records updated
    */
   public Integer updateSpecificProperties(Object object, String... propertyNames) {
-<span class="fc" id="L174">    return this.updateOperation.updateSpecificProperties(object, propertyNames);</span>
+<span class="fc" id="L175">    return this.updateOperation.updateSpecificProperties(object, propertyNames);</span>
   }
 
   /**
@@ -181,7 +182,7 @@ public final class SimpleJdbcMapper {
    * @return number of records were deleted (1 or 0)
    */
   public Integer delete(Object object) {
-<span class="fc" id="L184">    return this.deleteOperation.delete(object);</span>
+<span class="fc" id="L185">    return this.deleteOperation.delete(object);</span>
   }
 
   /**
@@ -202,7 +203,7 @@ public final class SimpleJdbcMapper {
    * @return number records were deleted (1 or 0)
    */
   public Integer deleteById(Class&lt;?&gt; entityType, Object id) {
-<span class="fc" id="L205">    return this.deleteOperation.deleteById(entityType, id);</span>
+<span class="fc" id="L206">    return this.deleteOperation.deleteById(entityType, id);</span>
   }
 
   /**
@@ -238,7 +239,7 @@ public final class SimpleJdbcMapper {
    * @return EntityRowMapper for the type
    */
   public &lt;T&gt; EntityRowMapper&lt;T&gt; entityRowMapper(Class&lt;T&gt; entityType) {
-<span class="fc" id="L241">    return this.simpleJdbcMapperSupport.entityRowMapper(entityType);</span>
+<span class="fc" id="L242">    return this.simpleJdbcMapperSupport.entityRowMapper(entityType);</span>
   }
 
   /**
@@ -254,7 +255,7 @@ public final class SimpleJdbcMapper {
    * @return comma separated select column string
    */
   public String getSqlColumns(Class&lt;?&gt; entityType) {
-<span class="fc" id="L257">    return this.simpleJdbcMapperSupport.getSqlColumns(entityType);</span>
+<span class="fc" id="L258">    return this.simpleJdbcMapperSupport.getSqlColumns(entityType);</span>
   }
 
   /**
@@ -278,7 +279,7 @@ public final class SimpleJdbcMapper {
    * @return comma separated select column string
    */
   public String getSqlColumns(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="fc" id="L281">    return this.simpleJdbcMapperSupport.getSqlColumns(entityType, tableAlias);</span>
+<span class="fc" id="L282">    return this.simpleJdbcMapperSupport.getSqlColumns(entityType, tableAlias);</span>
   }
 
   /**
@@ -304,7 +305,7 @@ public final class SimpleJdbcMapper {
    * @return sql columns string
    */
   public String getSqlColumns(MultiEntity multiEntity) {
-<span class="fc" id="L307">    return this.simpleJdbcMapperSupport.getSqlColumns(multiEntity);</span>
+<span class="fc" id="L308">    return this.simpleJdbcMapperSupport.getSqlColumns(multiEntity);</span>
   }
 
   /**
@@ -359,7 +360,7 @@ public final class SimpleJdbcMapper {
    *     JdbcTemplate/NamedParameterJdbcTemplate and the results are returned in RelationshipMapper
    */
   public ResultSetExtractor&lt;RelationshipMapper&gt; resultSetExtractor(MultiEntity multiEntity) {
-<span class="fc" id="L362">    return this.simpleJdbcMapperSupport.resultSetExtractor(multiEntity);</span>
+<span class="fc" id="L363">    return this.simpleJdbcMapperSupport.resultSetExtractor(multiEntity);</span>
   }
 
   /**
@@ -369,7 +370,7 @@ public final class SimpleJdbcMapper {
    * @return map of property and their corresponding columns
    */
   public Map&lt;String, String&gt; getPropertyToColumnMappings(Class&lt;?&gt; entityType) {
-<span class="fc" id="L372">    return this.findOperation.getPropertyToColumnMappings(entityType);</span>
+<span class="fc" id="L373">    return this.findOperation.getPropertyToColumnMappings(entityType);</span>
   }
 
   /**
@@ -378,7 +379,7 @@ public final class SimpleJdbcMapper {
    * @return the JdbcClient
    */
   public JdbcClient getJdbcClient() {
-<span class="fc" id="L381">    return this.simpleJdbcMapperSupport.getJdbcClient();</span>
+<span class="fc" id="L382">    return this.simpleJdbcMapperSupport.getJdbcClient();</span>
   }
 
   /**
@@ -387,7 +388,7 @@ public final class SimpleJdbcMapper {
    * @return the JdbcTemplate
    */
   public JdbcTemplate getJdbcTemplate() {
-<span class="fc" id="L390">    return this.simpleJdbcMapperSupport.getJdbcTemplate();</span>
+<span class="fc" id="L391">    return this.simpleJdbcMapperSupport.getJdbcTemplate();</span>
   }
 
   /**
@@ -396,7 +397,7 @@ public final class SimpleJdbcMapper {
    * @return the NamedParameterJdbcTemplate
    */
   public NamedParameterJdbcTemplate getNamedParameterJdbcTemplate() {
-<span class="fc" id="L399">    return this.simpleJdbcMapperSupport.getNamedParameterJdbcTemplate();</span>
+<span class="fc" id="L400">    return this.simpleJdbcMapperSupport.getNamedParameterJdbcTemplate();</span>
   }
 
   /**
@@ -407,8 +408,8 @@ public final class SimpleJdbcMapper {
    * @param supplier the Supplier for audited by.
    */
   public &lt;T&gt; void setRecordAuditedBySupplier(Supplier&lt;T&gt; supplier) {
-<span class="fc" id="L410">    this.simpleJdbcMapperSupport.setRecordAuditedBySupplier(supplier);</span>
-<span class="fc" id="L411">  }</span>
+<span class="fc" id="L411">    this.simpleJdbcMapperSupport.setRecordAuditedBySupplier(supplier);</span>
+<span class="fc" id="L412">  }</span>
 
   /**
    * Set the Supplier that is used to populate the &amp;#64;CreatedOn and &amp;#64;UpdatedOn annotated
@@ -418,8 +419,8 @@ public final class SimpleJdbcMapper {
    * @param supplier the Supplier for audited on.
    */
   public &lt;T&gt; void setRecordAuditedOnSupplier(Supplier&lt;T&gt; supplier) {
-<span class="fc" id="L421">    this.simpleJdbcMapperSupport.setRecordAuditedOnSupplier(supplier);</span>
-<span class="fc" id="L422">  }</span>
+<span class="fc" id="L422">    this.simpleJdbcMapperSupport.setRecordAuditedOnSupplier(supplier);</span>
+<span class="fc" id="L423">  }</span>
 
   /**
    * Get the schema name.
@@ -427,7 +428,7 @@ public final class SimpleJdbcMapper {
    * @return the schema name.
    */
   public String getSchemaName() {
-<span class="fc" id="L430">    return this.simpleJdbcMapperSupport.getSchemaName();</span>
+<span class="fc" id="L431">    return this.simpleJdbcMapperSupport.getSchemaName();</span>
   }
 
   /**
@@ -436,7 +437,7 @@ public final class SimpleJdbcMapper {
    * @return the catalog name.
    */
   public String getCatalogName() {
-<span class="fc" id="L439">    return this.simpleJdbcMapperSupport.getCatalogName();</span>
+<span class="fc" id="L440">    return this.simpleJdbcMapperSupport.getCatalogName();</span>
   }
 
   /**
@@ -446,7 +447,7 @@ public final class SimpleJdbcMapper {
    * @return fully qualified table name
    */
   public String getFullyQualifiedTableName(Class&lt;?&gt; entityType) {
-<span class="fc" id="L449">    return this.simpleJdbcMapperSupport.getFullyQualifiedTableName(entityType);</span>
+<span class="fc" id="L450">    return this.simpleJdbcMapperSupport.getFullyQualifiedTableName(entityType);</span>
   }
 
   /**
@@ -477,7 +478,7 @@ public final class SimpleJdbcMapper {
    * @since 2.6.0
    */
   public QueryFluent.Query select(MultiEntity multiEntity) {
-<span class="fc" id="L480">    return this.simpleJdbcMapperSupport.select(multiEntity);</span>
+<span class="fc" id="L481">    return this.simpleJdbcMapperSupport.select(multiEntity);</span>
   }
 
   /**
@@ -498,7 +499,7 @@ public final class SimpleJdbcMapper {
    * @since 2.6.0
    */
   public QueryFluent.Query select(Class&lt;?&gt; entityType) {
-<span class="fc" id="L501">    return this.simpleJdbcMapperSupport.select(entityType);</span>
+<span class="fc" id="L502">    return this.simpleJdbcMapperSupport.select(entityType);</span>
   }
 
   /**
@@ -520,7 +521,7 @@ public final class SimpleJdbcMapper {
    * @since 2.6.0
    */
   public QueryFluent.Query select(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="fc" id="L523">    return this.simpleJdbcMapperSupport.select(entityType, tableAlias);</span>
+<span class="fc" id="L524">    return this.simpleJdbcMapperSupport.select(entityType, tableAlias);</span>
   }
 
   /**
@@ -530,13 +531,14 @@ public final class SimpleJdbcMapper {
    * is invoked automatically.
    */
   public void close() {
-<span class="fc" id="L533">    this.simpleJdbcMapperSupport = null;</span>
-<span class="fc" id="L534">    this.insertOperation = null;</span>
-<span class="fc" id="L535">    this.findOperation = null;</span>
-<span class="fc" id="L536">    this.updateOperation = null;</span>
-<span class="fc" id="L537">    this.deleteOperation = null;</span>
-<span class="fc" id="L538">    logger.info(&quot;SimpleJdbcMapper shutdown completed. {}&quot;, this);</span>
-<span class="fc" id="L539">  }</span>
+<span class="fc" id="L534">    this.simpleJdbcMapperSupport = null;</span>
+<span class="fc" id="L535">    this.insertOperation = null;</span>
+<span class="fc" id="L536">    this.findOperation = null;</span>
+<span class="fc" id="L537">    this.updateOperation = null;</span>
+<span class="fc" id="L538">    this.deleteOperation = null;</span>
+<span class="fc" id="L539">    MethodHandleUtils.clearCache();</span>
+<span class="fc" id="L540">    logger.info(&quot;SimpleJdbcMapper shutdown completed. {}&quot;, this);</span>
+<span class="fc" id="L541">  }</span>
 
   /**
    * @deprecated Instead use getSqlColumns() with EntityRowMapper to retrieve data
@@ -569,7 +571,7 @@ public final class SimpleJdbcMapper {
    */
   @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   public String getBeanFriendlySqlColumns(Class&lt;?&gt; entityType) {
-<span class="fc" id="L572">    return this.findOperation.getBeanFriendlySqlColumns(entityType);</span>
+<span class="fc" id="L574">    return this.findOperation.getBeanFriendlySqlColumns(entityType);</span>
   }
 
   /**
@@ -608,7 +610,7 @@ public final class SimpleJdbcMapper {
    */
   @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   public String getBeanFriendlySqlColumns(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="fc" id="L611">    return this.findOperation.getBeanFriendlySqlColumns(entityType, tableAlias);</span>
+<span class="fc" id="L613">    return this.findOperation.getBeanFriendlySqlColumns(entityType, tableAlias);</span>
   }
 
   /**
@@ -621,7 +623,7 @@ public final class SimpleJdbcMapper {
    */
   @Deprecated(since = &quot;2.5.0&quot;, forRemoval = true)
   public ConversionService getConversionService() {
-<span class="fc" id="L624">    return this.simpleJdbcMapperSupport.getConversionService();</span>
+<span class="fc" id="L626">    return this.simpleJdbcMapperSupport.getConversionService();</span>
   }
 
   /**
@@ -632,8 +634,8 @@ public final class SimpleJdbcMapper {
    */
   @Deprecated(since = &quot;2.5.0&quot;, forRemoval = true)
   public void setConversionService(ConversionService conversionService) {
-<span class="fc" id="L635">    this.simpleJdbcMapperSupport.setConversionService(conversionService);</span>
-<span class="fc" id="L636">  }</span>
+<span class="fc" id="L637">    this.simpleJdbcMapperSupport.setConversionService(conversionService);</span>
+<span class="fc" id="L638">  }</span>
 
   /**
    * @deprecated Use {@link #getSqlColumns(Class&lt;?&gt; entityType, String tableAlias)} instead.
@@ -659,7 +661,7 @@ public final class SimpleJdbcMapper {
    */
   @Deprecated(since = &quot;2.4.4&quot;, forRemoval = true)
   public String getEntitySqlColumns(Class&lt;?&gt; entityType, String tableAlias) {
-<span class="nc" id="L662">    return this.simpleJdbcMapperSupport.getSqlColumns(entityType, tableAlias);</span>
+<span class="nc" id="L664">    return this.simpleJdbcMapperSupport.getSqlColumns(entityType, tableAlias);</span>
   }
 
   /**
@@ -678,7 +680,7 @@ public final class SimpleJdbcMapper {
   @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   public &lt;T&gt; List&lt;T&gt; findByPropertyValue(
       Class&lt;T&gt; entityType, String propertyName, Object propertyValue, SortBy... sortByArray) {
-<span class="fc" id="L681">    return this.findOperation.findByPropertyValue(</span>
+<span class="fc" id="L683">    return this.findOperation.findByPropertyValue(</span>
         entityType, propertyName, propertyValue, sortByArray);
   }
 
@@ -708,7 +710,7 @@ public final class SimpleJdbcMapper {
       String propertyName,
       Collection&lt;U&gt; propertyValues,
       SortBy... sortByArray) {
-<span class="fc" id="L711">    return this.findOperation.findByPropertyValues(</span>
+<span class="fc" id="L713">    return this.findOperation.findByPropertyValues(</span>
         entityType, propertyName, propertyValues, sortByArray);
   }
 
@@ -724,7 +726,7 @@ public final class SimpleJdbcMapper {
    */
   @Deprecated(since = &quot;2.5.1&quot;, forRemoval = true)
   public &lt;T&gt; List&lt;T&gt; findAll(Class&lt;T&gt; entityType, SortBy... sortByArray) {
-<span class="fc" id="L727">    return this.findOperation.findAll(entityType, sortByArray);</span>
+<span class="fc" id="L729">    return this.findOperation.findAll(entityType, sortByArray);</span>
   }
 
   /**
@@ -765,7 +767,7 @@ public final class SimpleJdbcMapper {
    */
   @Deprecated(since = &quot;2.4.4&quot;, forRemoval = true)
   public &lt;T&gt; EntityRowMapper&lt;T&gt; newEntityRowMapper(Class&lt;T&gt; entityType) {
-<span class="nc" id="L768">    return this.simpleJdbcMapperSupport.entityRowMapper(entityType);</span>
+<span class="nc" id="L770">    return this.simpleJdbcMapperSupport.entityRowMapper(entityType);</span>
   }
 
   /**
@@ -786,7 +788,7 @@ public final class SimpleJdbcMapper {
    */
   @Deprecated(since = &quot;2.4.4&quot;, forRemoval = true)
   public String getEntitySqlColumns(Class&lt;?&gt; entityType) {
-<span class="nc" id="L789">    return this.simpleJdbcMapperSupport.getSqlColumns(entityType);</span>
+<span class="nc" id="L791">    return this.simpleJdbcMapperSupport.getSqlColumns(entityType);</span>
   }
 
   /**
@@ -809,7 +811,7 @@ public final class SimpleJdbcMapper {
    */
   @Deprecated(since = &quot;2.4.4&quot;, forRemoval = true)
   public String getMultiEntitySqlColumns(MultiEntity multiEntity) {
-<span class="nc" id="L812">    return this.simpleJdbcMapperSupport.getSqlColumns(multiEntity);</span>
+<span class="nc" id="L814">    return this.simpleJdbcMapperSupport.getSqlColumns(multiEntity);</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 67cd9877bd27aef7491bef79e2929432febda9f5 2026-12-31T05:40:11</div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span>SimpleJdbcMapper main 93bc96cb8350e5c1e3a4d71d602cd6267e7d9dc5 2026-12-31T11:45:35</div></body></html>

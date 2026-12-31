@@ -1,9 +1,11 @@
 GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,ToOne,0,143,1,13,0,39,1,12,0,6
-simplejdbcmapper,io.github.simplejdbcmapper.relationship,AbstractRelationship,10,273,2,20,3,59,2,17,0,8
+simplejdbcmapper,io.github.simplejdbcmapper.relationship,AbstractRelationship,20,226,2,16,4,46,2,14,0,7
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,RelationshipMapper.ExtractorEntityResult,0,12,0,0,0,1,0,1,0,1
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,AbstractRelationship.JoinKey,0,6,0,0,0,1,0,1,0,1
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,RelationshipMapper,10,265,0,22,2,55,1,22,1,11
+simplejdbcmapper,io.github.simplejdbcmapper.relationship,MethodHandleKey,0,12,0,0,0,1,0,1,0,1
+simplejdbcmapper,io.github.simplejdbcmapper.relationship,MethodHandleUtils,0,34,0,0,0,9,0,5,0,5
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,Relationship,10,60,0,0,2,18,1,9,1,9
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,Relationship.RelationshipBuilder,0,187,2,14,0,45,2,14,0,8
 simplejdbcmapper,io.github.simplejdbcmapper.relationship,ToManyThrough,24,371,11,43,5,101,11,25,0,9
@@ -23,7 +25,7 @@ simplejdbcmapper,io.github.simplejdbcmapper.core,UpdateOperation.UpdateSpecificC
 simplejdbcmapper,io.github.simplejdbcmapper.core,SqlAndParams,5,21,2,2,1,7,2,3,0,3
 simplejdbcmapper,io.github.simplejdbcmapper.core,InternalUtils.new DatabaseMetaDataCallback() {...},0,5,0,0,0,2,0,2,0,2
 simplejdbcmapper,io.github.simplejdbcmapper.core,SimpleJdbcMapperSupport,12,256,1,11,4,62,1,30,0,25
-simplejdbcmapper,io.github.simplejdbcmapper.core,SimpleJdbcMapper,21,235,0,0,4,54,4,35,4,35
+simplejdbcmapper,io.github.simplejdbcmapper.core,SimpleJdbcMapper,21,236,0,0,4,55,4,35,4,35
 simplejdbcmapper,io.github.simplejdbcmapper.core,AbstractCrud,29,441,4,42,5,88,4,30,0,11
 simplejdbcmapper,io.github.simplejdbcmapper.core,RelationshipMapperExtractor,8,226,2,18,2,54,2,15,0,7
 simplejdbcmapper,io.github.simplejdbcmapper.core,AnnotationProcessor,13,546,1,65,2,128,1,49,0,17

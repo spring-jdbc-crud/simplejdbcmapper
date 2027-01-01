@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
+
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -63,14 +64,11 @@
       <div class="span9 main"><h1>SimpleJdbcMapper</h1><p><a href="https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml"><img src="https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI simplejdbcmapper"></a>  <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/jacoco/index.html"><img src="https://spring-jdbc-crud.github.io/simplejdbcmapper/jacoco/jacoco.svg" alt="coverage"></a>  <a href="https://central.sonatype.com/artifact/io.github.spring-jdbc-crud/simplejdbcmapper"><img src="https://img.shields.io/maven-central/v/io.github.spring-jdbc-crud/simplejdbcmapper" alt="maven-central"></a>  <a href="https://sonarcloud.io/summary/new_code?id=spring-jdbc-crud_simplejdbcmapper"><img src="https://sonarcloud.io/api/project_badges/measure?project=spring-jdbc-crud_simplejdbcmapper&metric=alert_status" alt="Quality gate status"></a>  <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/cloc/output.txt"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fspring-jdbc-crud.github.io%2Fsimplejdbcmapper%2Fcloc%2Foutput.json&query=%24.Java.code&label=lines%20of%20code" alt=""></a> <a href="https://github.com/spring-jdbc-crud/simplejdbcmapper?tab=Apache-2.0-1-ov-file#readme"><img src="https://img.shields.io/:license-apache-brightgreen.svg" alt="license"></a></p>
 <p>A small library that simplifies Spring JdbcTemplate CRUD operations and relationship queries by making them less verbose.  </p>
 <p>Just by using three annotations @Table, @Id and @Column on the models used with JdbcTemplate, you get single line CRUD and an API to assemble relationships from your SQL queries. Since you have access to JdbcTemplate all its features are also available to you.</p>
-<p><strong>New Feature Alert:</strong> <a href="#assembling-relationships-from-sql-queries">Relationships can be assembled from your  SQL queries.</a> </p>
 <p>
 	<a href="https://github.com/spring-jdbc-crud/simplejdbcmapper">Github</a> |
 	<a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/index.html">Javadoc</a> |
 	<a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper">Demo Application</a>
 </p>
-
-
 <h2 id="features"><a class="header-link" href="#features"></a>Features</h2>
 <ol class="list">
 <li>One liners for CRUD. All it takes is to use the 3 annotations @Table, @Id and @Column.</li>
@@ -78,15 +76,19 @@
 <li>Simple configuration similar to JdbcTemplate/JdbClient configuration.</li>
 <li>No need to write custom row mappers for your queries by using the library&#39;s EntityRowMapper.</li>
 <li>Manage your transactions using Spring as the library uses JdbcTemplate for all database interactions.</li>
-<li>The library has a specific feature set; CRUD and assembling relationships. For everything else for example aggregation/projection queries, stored procedure calls, batch processing etc use JdbcTemplate/JdbcClient.</li>
+<li>The library has a specific feature set; CRUD and assembling relationships. For everything else, for example, aggregation/projection queries, stored procedure calls, batch processing, etc, use JdbcTemplate/JdbcClient.</li>
 <li>To view the SQL use Spring logging (See <a href="#logging">logging</a>).</li>
-<li>Tests are run against PostgreSQL, MySQL, Oracle, SQLServer. Should work with other databases.
+<li>Tests are run against PostgreSQL, MySQL, Oracle and SQLServer. Should work with other databases since library has no conditional logic by database type.
 <a href="https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml"><img src="https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI simplejdbcmapper"></a></li>
 <li>Only dependency is Spring JDBC libraries. No other external dependencies.</li>
 </ol>
 <h2 id="maven-coordinates"><a class="header-link" href="#maven-coordinates"></a>Maven coordinates</h2>
 <p><a href="https://central.sonatype.com/artifact/io.github.spring-jdbc-crud/simplejdbcmapper"><img src="https://img.shields.io/maven-central/v/io.github.spring-jdbc-crud/simplejdbcmapper" alt="maven-central"></a> </p>
-<h2 id="example-code"><a class="header-link" href="#example-code"></a>Example code</h2>
+<pre class="hljs"><code><span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>io.github.spring-jdbc-crud<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>simplejdbcmapper<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>2.8.5<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+&lt;/dependency</code></pre><h2 id="example-code"><a class="header-link" href="#example-code"></a>Example code</h2>
 <pre class="hljs"><code> <span class="hljs-comment">//@Table annotation is required</span>
  <span class="hljs-meta">@Table(name=&quot;product&quot;)</span>
  <span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Product</span> </span>{
@@ -169,10 +171,10 @@
 <p>JDK <strong>21+</strong></p>
 <p>SpringBoot <strong>3.2.3+</strong> or Spring framework <strong>6.1.4+</strong></p>
 <h2 id="spring-bean-configuration-for-simplejdbcmapper"><a class="header-link" href="#spring-bean-configuration-for-simplejdbcmapper"></a>Spring bean configuration for SimpleJdbcMapper</h2>
-<p>SimpleJdbcMapper should always be prepared in a Spring application context and given to services as a bean reference. It maintains state for example it caches insert/update SQL etc.</p>
+<p>SimpleJdbcMapper should <strong>always</strong> be prepared in a Spring application context and given to services as a bean reference. It maintains state for example it caches insert/update SQL etc.</p>
 <p><strong>Note: An instance of SimpleJdbcMapper is thread safe once configured.</strong></p>
-<p>Examples for different databases below. Depending on the versions of springboot/database/driver, there could be some differences to the properties and url. The datasource configuration is exactly the same as for Spring JdbcTemplate.</p>
 <p>You can configure multiple SimpleJdbMappers. See Spring documentation for configuring multiple datasources and use those datasources to configure multiple SimpleJdbcMappers.</p>
+<p>Examples for different databases below. Depending on the versions of springboot/database/driver, there could be some differences to the properties and url. The datasource configuration is exactly the same as for Spring JdbcTemplate.</p>
 <p><strong>PostgreSQL</strong></p>
 <pre class="hljs"><code># application.properties
 spring.datasource.jdbc-url=jdbc:postgresql:<span class="hljs-comment">//HOST:PORT/SCHEMA_NAME</span>
@@ -259,18 +261,25 @@ spring.datasource.driver-<span class="hljs-class"><span class="hljs-keyword">cla
     <span class="hljs-comment">//return new SimpleJdbcMapper(dataSource, CATALOG_NAME, SCHEMA_NAME);</span>
   }
   </code></pre><h2 id="annotations"><a class="header-link" href="#annotations"></a>Annotations</h2>
-<p>Using the 3 annotations @Table, @Id and @Column you get single line CRUD and also will be able to assemble relationships from SQL queries. Other annotations are for audit fields and optimistic locking.</p>
+<p>Using the 3 annotations, @Table, @Id and @Column, you get a single line CRUD and will also be able to assemble relationships from SQL queries. Other annotations are for audit fields and optimistic locking. Java <strong>primitives are not allowed</strong> in mappings. Use their corresponding wrappers classes.</p>
 <p>1.<strong>@Table</strong></p>
 <p>Required class level annotation. The schema/catalog attributes set with @Table will override corresponding values on the SimpleJdbcMapper() constructor (if any).   </p>
-<p>Quoted identifiers which are needed to handle table/column names with spaces or are reserved keywords etc is available since 2.8.0. See <a href="#quoted-identifiers">Quoted Identifiers</a> for more details. </p>
-<pre class="hljs"><code><span class="hljs-comment">// This will quote the table (schema/catalog if there) and all the column names in this class using the quote string of the target database.</span>
+<ul class="list">
+<li>Quoted identifiers which are needed to handle table/column names with spaces or are reserved keywords etc is available since 2.8.0. See <a href="#quoted-identifiers">Quoted Identifiers</a> for more details. </li>
+</ul>
+<pre class="hljs"><code><span class="hljs-comment">// This will quote the table including schema/catalog (if any) and all the column names in this class using the quote string of the target database.</span>
 @<span class="hljs-constructor">Table(<span class="hljs-params">name</span>=<span class="hljs-string1">&quot;product&quot;</span>, <span class="hljs-params">quoted</span>=<span class="hljs-params">true</span>)</span>
 <span class="hljs-keyword">class</span> Product {<span class="hljs-operator">
   ...
-</span>}</code></pre><p>Multiple classes can be mapped to the same table. For example if you have a table with large number of columns you could have 2 objects mapped to it. One with a few commonly used columns and another with all the columns.</p>
-<p>Some examples of the annotation:  </p>
-<pre class="hljs"><code>
-<span class="hljs-meta">@Table(name=&quot;product&quot;)</span>
+</span>}</code></pre><ul class="list">
+<li>Multiple classes can be mapped to the same table. For example if you have a table with large number of columns you could have 2 objects mapped to it. One with a few commonly used columns and another with all the columns.</li>
+</ul>
+<br>
+
+<ul class="list">
+<li>Some examples of the annotation:  </li>
+</ul>
+<pre class="hljs"><code><span class="hljs-meta">@Table(name=&quot;product&quot;)</span>
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Product</span> </span>{
   ...
 }
@@ -280,7 +289,7 @@ spring.datasource.driver-<span class="hljs-class"><span class="hljs-keyword">cla
   ...
 }
 
-<span class="hljs-meta">@Table(name=&quot;product&quot;, catalog=&quot;someCatalogName&quot;)</span>  <span class="hljs-comment">// for mysql, database name is synonymous with catalog name </span>
+<span class="hljs-meta">@Table(name=&quot;product&quot;, catalog=&quot;someCatalogName&quot;)</span> 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Product</span> </span>{
   ...
 }
@@ -289,7 +298,7 @@ spring.datasource.driver-<span class="hljs-class"><span class="hljs-keyword">cla
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Product</span> </span>{
   ...
 }</code></pre><p>2.<strong>@Id</strong></p>
-<p>The @Id annotation is required and can be of any non-primitive java type. Composite ids are supported (since 2.7.0). To define a composite id annotate the individual properties with the @Id annotation. Auto generation for individual properties of the composite id is supported. See <a href="#composite-id-support">Composite id support</a>  </p>
+<p>The @Id annotation is required and can be of any java type. Composite ids are supported (since 2.7.0). To define a composite id annotate the individual properties with the @Id annotation. Auto generation for individual properties of the composite id is supported. See <a href="#composite-id-support">Composite id support</a>  </p>
 <p><strong>Auto generated id</strong></p>
 <pre class="hljs"><code><span class="hljs-meta">@Table(name=&quot;product&quot;)</span>
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Product</span> </span>{
@@ -320,7 +329,7 @@ This will map the property to a column using the default naming convention of ca
 This will map the property to the column specified by the &#39;name&#39; attribute.</p>
 <p><strong>@Column(converter = YourImplementionOfAttributeConverter.class)</strong><br>An <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/AttributeConverter.html">AttributeConverter</a> transforms a Java type (T) into a database-compatible column representation (U) and back again.</p>
 <p>For more details see <a href="#custom-converters">Custom converters</a>  </p>
-<p><strong>@Column(sqlType = somesqltype)</strong><br>SimpleJdbcMapper tries to infer the correct SQL type from the Java types but for some rare cases it cannot; mostly byte[] and database driver specific java types. In these cases explicitly declaring the SQL type is a best practice to ensure correctness, improve performance, and correctly handle NULL values. </p>
+<p><strong>@Column(sqlType = somesqltype)</strong><br>SimpleJdbcMapper tries to infer the correct SQL type from the Java types but for some <strong>rare cases</strong> it cannot; mostly byte[] and database driver specific java types. In these cases explicitly declaring the SQL type is a best practice to ensure correctness, improve performance, and correctly handle NULL values. </p>
 <p>To identify which properties in the mappings the SQL type is unknown do the following:</p>
 <ul class="list">
 <li>Turn on sql logging. (See logging section)</li>
@@ -392,14 +401,10 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
 <pre class="hljs"><code>@<span class="hljs-constructor">Table(<span class="hljs-params">name</span>=<span class="hljs-string1">&quot;product&quot;</span>, <span class="hljs-params">quoted</span>=<span class="hljs-params">true</span>)</span>
 <span class="hljs-keyword">class</span> Product {<span class="hljs-operator">
   ...
-</span>}</code></pre><p>This will quote the table names including schema/catalog (if any) and all the column names of this entity using the quote string of the target database.  The quote string is retrieved using the jdbc api <a href="https://docs.oracle.com/javase/8/docs/api/java/sql/DatabaseMetaData.html#getIdentifierQuoteString--">DatabaseMetaData.getIdentifierQuoteString</a>. <strong>Do not manually quote table or column names</strong>. For most databases quoted identifiers are case sensitive so make sure the schema/table/column names exactly match that in the database when using this feature.  </p>
-<p>The default for SimpleJdbcMapper is no quotes. </p>
+</span>}</code></pre><p>This will quote the table names including schema/catalog (if any) and all the column names of this entity using the quote string of the target database.  The quote string is retrieved using the jdbc api <a href="https://docs.oracle.com/javase/8/docs/api/java/sql/DatabaseMetaData.html#getIdentifierQuoteString--">DatabaseMetaData.getIdentifierQuoteString</a>. <strong>Do not manually quote table or column names in your mappings</strong>. For most databases quoted identifiers are case sensitive so make sure the schema/table/column names exactly match that in the database when using this feature.  </p>
 <h2 id="assembling-relationships-from-sql-queries"><a class="header-link" href="#assembling-relationships-from-sql-queries"></a>Assembling relationships from SQL queries</h2>
 <p>The API supports toOne(), toMany() and toMany().through() (for many to many relationships through an intermediate table) relationships. It also allows relationships to be built from multiple separate queries.</p>
-<p>When constructing the SQL <strong>always</strong> use the library methods <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity)">getSqlColumns()</a> or <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity)">select()</a> to get the columns for the SELECT statement.</p>
 <p><strong>No hidden queries are issued by the library to assemble relationships.</strong></p>
-<p>See <a href="#composite-id-support">Composite id support</a> for assembling relationships with composite keys.</p>
-<p>If you are using SonarQube for static code analysis in your project, you will need to use <strong>select().clauses()</strong> when constructing the SQL string. See <a href="#sonarqube-s2077-issue">SonarQube s2077 issue</a>.</p>
 <p>An implementation of the relationship examples below and other features of the library are available in the <a href="https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper">Demo Application</a>. It has an embedded h2 database with tables populated. There is no configuration required and is simple to install and run.  </p>
 <h3 id="1tomany-relationship"><a class="header-link" href="#1tomany-relationship"></a>1.ToMany relationship:</h3>
 <ul class="list">
@@ -432,7 +437,7 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
    
    <span class="hljs-comment">// Define the toMany relationship between Order and OrderLine.</span>
    <span class="hljs-comment">// A Relationship is thread safe. Generally you would want to define it once for example as a &#x27;static final&#x27; variable </span>
-   <span class="hljs-comment">// and use it where ever appropriate (the demo application has an example of this).</span>
+   <span class="hljs-comment">// and use it with different query results which have the same relationship (the demo application has an example of this).</span>
    <span class="hljs-comment">// In these examples relationships are defined as local variables for clarity.</span>
    Relationship orderToManyOrderLine = Relationship.<span class="hljs-keyword">type</span>(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>)
                                                    .toMany(OrderLine.<span class="hljs-keyword">class</span>)
@@ -442,9 +447,11 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
    <span class="hljs-comment">// Assemble the relationship from the query results. getList() returns the orders</span>
    <span class="hljs-keyword">List</span>&lt;<span class="hljs-keyword">Order</span>&gt; orders = relationshipMapper.assemble(orderToManyOrderLine)
                                           .getList(<span class="hljs-keyword">Order</span>.<span class="hljs-keyword">class</span>);</code></pre><ol class="list">
-<li>The <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#resultSetExtractor%28io.github.simplejdbcmapper.core.MultiEntity%29">ResultSetExtractor</a> expects columns to be in a specific order since it uses position indexes to retrieve data from the ResultSet. <strong>Do not modify the sql columns</strong> returned from the <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity)">getSqlColumns()</a> or <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity)">select()</a> methods.</li>
+<li>The <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#resultSetExtractor%28io.github.simplejdbcmapper.core.MultiEntity%29">ResultSetExtractor</a> expects columns to be in a specific order since it uses position indexes to retrieve data from the ResultSet. <strong>Do not modify the sql columns</strong> returned from the <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#getSqlColumns(io.github.simplejdbcmapper.core.MultiEntity)">getSqlColumns()</a> or <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/SimpleJdbcMapper.html#select(io.github.simplejdbcmapper.core.MultiEntity)">select()</a> methods. </li>
 <li><a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/RelationshipMapper.html">RelationshipMapper</a> holds the query results and works with the information provided by the Relationship to assemble the relationship tree. No hidden queries are issued to assemble relationships.   </li>
 <li>A <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/Relationship.html">Relationship</a> is thread safe. This allows you to define a relationship once for example as a &#39;static final&#39; variable and use it with different query results which have the same relationship.</li>
+<li>See <a href="#composite-id-support">Composite id support</a> for assembling relationships with composite keys.</li>
+<li>If you are using SonarQube for static code analysis in your project, you may need to use <strong>select().clauses()</strong> when constructing the SQL string. See <a href="#sonarqube-s2077-issue">SonarQube s2077 issue</a>.</li>
 </ol>
 <h3 id="2multiple-relationships-with-one-query-toone-and-tomany"><a class="header-link" href="#2multiple-relationships-with-one-query-toone-and-tomany"></a>2.Multiple relationships with one query (toOne and toMany)</h3>
 <ul class="list">
@@ -510,8 +517,8 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
                                                .query(sql, sjm.resultSetExtractor(multiEntity));
     
     <span class="hljs-comment">// Define the toMany relationship between Employee and Skill through the intermediate class EmployeeSkill.</span>
-    <span class="hljs-comment">// Needs 2 separate JoinProperties. The first JoinProperties is between the main object and the through(intermediate) object</span>
-    <span class="hljs-comment">// while the 2nd JoinProperties is between the related object and the through(intermediate) object.</span>
+    <span class="hljs-comment">// Needs 2 separate JoinProperties. The first JoinProperties is between the main object(Employee) and the through(EmployeeSkill) object</span>
+    <span class="hljs-comment">// and the 2nd JoinProperties is between the related object(Skill) and the through(EmployeeSkill) object.</span>
     <span class="hljs-type">Relationship</span> employeeToManySkill = <span class="hljs-type">Relationship</span>.<span class="hljs-keyword">type</span>(<span class="hljs-type">Employee</span>.<span class="hljs-keyword">class</span>)
                                                    .toMany(<span class="hljs-type">Skill</span>.<span class="hljs-keyword">class</span>)
                                                    .through(<span class="hljs-type">EmployeeSkill</span>.<span class="hljs-keyword">class</span>, 
@@ -608,7 +615,7 @@ delete<span class="hljs-constructor">ById(Vehicle.<span class="hljs-params">clas
 <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/relationship/JoinProperties.html">JoinProperties</a> to define the relationship. This allows multiple properties to be matched between entities. An example of a ToMany() relationship between Vehicle and Part:</p>
 <pre class="hljs"><code>@<span class="hljs-constructor">Table(<span class="hljs-params">name</span>=<span class="hljs-string1">&quot;part&quot;</span>)</span>
 public <span class="hljs-keyword">class</span> Part {
-   @Id String partId;
+   @Id Long id;
    @Column String model; <span class="hljs-comment">// foreign key</span>
    @Column String year;  <span class="hljs-comment">// foreign key</span>
    @Column String partName;<span class="hljs-operator">
@@ -617,7 +624,7 @@ public <span class="hljs-keyword">class</span> Part {
 Relationship vehicleToManyPart = <span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Relationship</span>.</span></span><span class="hljs-keyword">type</span>(<span class="hljs-module-access"><span class="hljs-module"><span class="hljs-identifier">Vehicle</span>.</span></span><span class="hljs-keyword">class</span>)
                                              .<span class="hljs-keyword">to</span><span class="hljs-constructor">Many(Part.<span class="hljs-params">class</span>)</span>
                                              .join<span class="hljs-constructor">On(<span class="hljs-params">new</span> JoinProperties(<span class="hljs-string1">&quot;model&quot;</span>, <span class="hljs-string1">&quot;model&quot;</span>)</span>.add(<span class="hljs-string1">&quot;year&quot;</span>, <span class="hljs-string1">&quot;year&quot;</span>))
-                                             .populate(<span class="hljs-string1">&quot;parts&quot;</span>);</code></pre><p>**Always make sure you are using the correct properties to match for JoinProperties **.</p>
+                                             .populate(<span class="hljs-string1">&quot;parts&quot;</span>);</code></pre><p><strong>Always make sure you are using the correct properties to match for JoinProperties</strong>.</p>
 <h2 id="blob-clob-mapping"><a class="header-link" href="#blob-clob-mapping"></a>BLOB CLOB mapping</h2>
 <ul class="list">
 <li> Binary large object database columns should always be mapped to java type <strong>byte[]</strong>.<br>No other java type is supported. The &#39;sqlType&#39; attribute of the @Column annotation with the following values are considered as Binary Large Objects by SimpleJdbcMapper:<br>Types.BLOB<br>Types.ARRAY<br>Types.LONGVARBINARY<br>Types.VARBINARY  </li>
@@ -652,17 +659,14 @@ private String clobData;
 private byte[] image;
 
 @<span class="hljs-keyword">Column</span>(sqlType = <span class="hljs-keyword">Types</span>.LONGVARCHAR) // mapped <span class="hljs-keyword">to</span> a <span class="hljs-string1">&#x27;VARCHAR(MAX)&#x27;</span> <span class="hljs-keyword">database</span> <span class="hljs-keyword">column</span> <span class="hljs-keyword">type</span>
-private String clobData;
-</code></pre><h2 id="enum-mapping"><a class="header-link" href="#enum-mapping"></a>Enum mapping</h2>
+private String clobData;</code></pre><h2 id="enum-mapping"><a class="header-link" href="#enum-mapping"></a>Enum mapping</h2>
 <p>Enums should always be mapped to a database column which stores strings. It uses the enum.name() to get the string value to store in the database and uses Spring&#39;s DefaultConverterService behind the scenes to convert the String back to the Enum when reading from database.  </p>
-<p>Note: when binding an enum value to a &quot;WHERE&quot; clause in your custom queries you will need to provide the enum.name() value manually. </p>
-<pre class="hljs"><code><span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">enum</span> <span class="hljs-title">StatusEnum</span> </span>{
-    OPEN, CLOSED;
+<pre class="hljs"><code><span class="hljs-built_in">public</span> enum StatusEnum {
+    <span class="hljs-keyword">OPEN</span>, CLOSED;
 }
-...
-<span class="hljs-meta">@Column</span>
-<span class="hljs-keyword">private</span> StatusEnum status;  <span class="hljs-comment">// Mapped to a String column in the database (e.g., database column type VARCHAR and string value of enum stored as &#x27;OPEN&#x27;)</span>
-...</code></pre><h2 id="configuration-for-auto-assigning-createdby-updateby-createdon-updatedon"><a class="header-link" href="#configuration-for-auto-assigning-createdby-updateby-createdon-updatedon"></a>Configuration for auto assigning @CreatedBy, @UpdateBy, @CreatedOn, @UpdatedOn</h2>
+
+@<span class="hljs-keyword">Column</span>
+private StatusEnum status;  // Mapped <span class="hljs-keyword">to</span> a String <span class="hljs-keyword">column</span> <span class="hljs-keyword">in</span> the <span class="hljs-keyword">database</span> e.g., <span class="hljs-keyword">database</span> <span class="hljs-keyword">column</span> <span class="hljs-keyword">type</span> <span class="hljs-type">VARCHAR</span> <span class="hljs-keyword">and</span> the <span class="hljs-type">name</span>() <span class="hljs-keyword">value</span> <span class="hljs-keyword">of</span> enum stored <span class="hljs-keyword">as</span> <span class="hljs-string1">&#x27;OPEN&#x27;</span></code></pre><h2 id="configuration-for-auto-assigning-createdby-updateby-createdon-updatedon"><a class="header-link" href="#configuration-for-auto-assigning-createdby-updateby-createdon-updatedon"></a>Configuration for auto assigning @CreatedBy, @UpdateBy, @CreatedOn, @UpdatedOn</h2>
 <pre class="hljs"><code><span class="hljs-meta">@Bean</span>
 <span class="hljs-function"><span class="hljs-keyword">public</span> SimpleJdbcMapper <span class="hljs-title">simpleJdbcMapper</span><span class="hljs-params">(DataSource dataSource)</span> </span>{
     SimpleJdbcMapper simpleJdbcMapper = <span class="hljs-keyword">new</span> SimpleJdbcMapper(dataSource);
@@ -679,7 +683,6 @@ private String clobData;
 <h2 id="custom-converters"><a class="header-link" href="#custom-converters"></a>Custom converters</h2>
 <p>An <a href="https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/io/github/simplejdbcmapper/core/AttributeConverter.html">AttributeConverter</a> transforms a Java type (T) into a database-compatible column representation (U) and back again.</p>
 <p>It is the responsibility of the converter writer to specify the correct java type for the corresponding database column for use by the JDBC driver. </p>
-<p>Note: when binding a attribute value which has a converter to a &quot;WHERE&quot; clause in your custom queries, you will need to provide the converted value manually.  </p>
 <p>Configuration of the converter is done using the @Column annotation. Example</p>
 <pre class="hljs"><code><span class="hljs-meta">@Column(converter = YourImplementationOfAttributeConverter.class)</span></code></pre><p>An example of converting a Product object into json and storing it in a &#39;jsonb&#39; database column (postgres database) and reading it back:</p>
 <p>Converter: <a href="https://github.com/spring-jdbc-crud/simplejdbcmapper/blob/main/src/test/java/io/github/simplejdbcmapper/model/ProductToJsonPostgresConverter.java">ProductToJsonPostgresConverter</a><br>Entity: <a href="https://github.com/spring-jdbc-crud/simplejdbcmapper/blob/main/src/test/java/io/github/simplejdbcmapper/model/JsonbData.java">JsonbData</a>, <a href="https://github.com/spring-jdbc-crud/simplejdbcmapper/blob/main/src/test/java/io/github/simplejdbcmapper/model/Product.java">Product</a></p>

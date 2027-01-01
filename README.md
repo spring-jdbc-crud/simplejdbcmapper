@@ -1,21 +1,13 @@
-[![CI simplejdbcmapper](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml)  [![coverage](https://spring-jdbc-crud.github.io/simplejdbcmapper/jacoco/jacoco.svg)](https://spring-jdbc-crud.github.io/simplejdbcmapper/jacoco/index.html)  [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=spring-jdbc-crud_simplejdbcmapper&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=spring-jdbc-crud_simplejdbcmapper)  [![](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fspring-jdbc-crud.github.io%2Fsimplejdbcmapper%2Fcloc%2Foutput.json&query=%24.Java.code&label=lines%20of%20code)](https://spring-jdbc-crud.github.io/simplejdbcmapper/cloc/output.txt) [![license](https://img.shields.io/:license-apache-brightgreen.svg)](https://github.com/spring-jdbc-crud/simplejdbcmapper?tab=Apache-2.0-1-ov-file#readme)
+[![CI simplejdbcmapper](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml)  [![coverage](https://spring-jdbc-crud.github.io/simplejdbcmapper/jacoco/jacoco.svg)](https://spring-jdbc-crud.github.io/simplejdbcmapper/jacoco/index.html)  [![maven-central](https://img.shields.io/maven-central/v/io.github.spring-jdbc-crud/simplejdbcmapper)](https://central.sonatype.com/artifact/io.github.spring-jdbc-crud/simplejdbcmapper)  [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=spring-jdbc-crud_simplejdbcmapper&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=spring-jdbc-crud_simplejdbcmapper)  [![](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fspring-jdbc-crud.github.io%2Fsimplejdbcmapper%2Fcloc%2Foutput.json&query=%24.Java.code&label=lines%20of%20code)](https://spring-jdbc-crud.github.io/simplejdbcmapper/cloc/output.txt) [![license](https://img.shields.io/:license-apache-brightgreen.svg)](https://github.com/spring-jdbc-crud/simplejdbcmapper?tab=Apache-2.0-1-ov-file#readme)
 
 A small library that simplifies Spring JdbcTemplate CRUD operations and relationship queries by making them less verbose.  
 
 Just by using three annotations @Table, @Id and @Column on the models used with JdbcTemplate, you get single line CRUD and an API to assemble relationships from your SQL queries. Since you have access to JdbcTemplate all its features are also available to you.
 
-**New Feature Alert:** [Relationships can be assembled from your  SQL queries.](#assembling-relationships-from-sql-queries) :sparkler:
+[Relationships can be assembled from your  SQL queries.](#assembling-relationships-from-sql-queries) :sparkler:
 
 [![Javadoc](https://img.shields.io/badge/JavaDoc-Online-green)](https://spring-jdbc-crud.github.io/simplejdbcmapper/javadoc/index.html) [![Demo](https://img.shields.io/badge/Demo-Application-blue)](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdbcmapper)  
 
-## Maven coordinates
-```
-<dependency>
-    <groupId>io.github.spring-jdbc-crud</groupId>
-    <artifactId>simplejdbcmapper</artifactId>
-    <version>2.8.2</version>
-</dependency
-```
 ## Table of contents
 [Features](#features)  
 [Maven coordinates](#maven-coordinates)  
@@ -43,12 +35,22 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
 3. Simple configuration similar to JdbcTemplate/JdbClient configuration.
 4. No need to write custom row mappers for your queries by using the library's EntityRowMapper.
 5. Manage your transactions using Spring as the library uses JdbcTemplate for all database interactions.
-6. The library has a specific feature set; CRUD and assembling relationships. For everything else for example aggregation/projection queries, stored procedure calls, batch processing etc use JdbcTemplate/JdbcClient.
+6. The library has a specific feature set; CRUD and assembling relationships. For everything else, for example, aggregation/projection queries, stored procedure calls, batch processing, etc, use JdbcTemplate/JdbcClient.
 7. To view the SQL use Spring logging (See [logging](#logging)).
 8. Tests are run against PostgreSQL, MySQL, Oracle and SQLServer. Should work with other databases since library has no conditional logic by database type.
 [![CI simplejdbcmapper](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/spring-jdbc-crud/simplejdbcmapper/actions/workflows/ci.yml)
 9. Only dependency is Spring JDBC libraries. No other external dependencies.
  
+## Maven coordinates
+[![maven-central](https://img.shields.io/maven-central/v/io.github.spring-jdbc-crud/simplejdbcmapper)](https://central.sonatype.com/artifact/io.github.spring-jdbc-crud/simplejdbcmapper) 
+
+```
+<dependency>
+    <groupId>io.github.spring-jdbc-crud</groupId>
+    <artifactId>simplejdbcmapper</artifactId>
+    <version>2.8.5</version>
+</dependency
+```
 
 ## Example code
   ```java 
@@ -132,6 +134,7 @@ Just by using three annotations @Table, @Id and @Column on the models used with 
  
  // Thats all folks. Happy coding!!!
  ```
+  
 ## JDK and Spring version requirements
 
 JDK **21+**
@@ -140,7 +143,7 @@ SpringBoot **3.2.3+** or Spring framework **6.1.4+**
  
 ## Spring bean configuration for SimpleJdbcMapper
 
-SimpleJdbcMapper should always be prepared in a Spring application context and given to services as a bean reference. It maintains state for example it caches insert/update SQL etc.
+SimpleJdbcMapper should **always** be prepared in a Spring application context and given to services as a bean reference. It maintains state for example it caches insert/update SQL etc.
 
 **Note: An instance of SimpleJdbcMapper is thread safe once configured.**
 
@@ -254,7 +257,7 @@ spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
 ```
 
 ## Annotations
-Using the 3 annotations @Table, @Id and @Column you get single line CRUD and also will be able to assemble relationships from SQL queries. Other annotations are for audit fields and optimistic locking.
+Using the 3 annotations, @Table, @Id and @Column, you get a single line CRUD and will also be able to assemble relationships from SQL queries. Other annotations are for audit fields and optimistic locking. Java **primitives are not allowed** in mappings. Use their corresponding wrappers classes.
 
 1.**@Table**
 
@@ -300,7 +303,7 @@ class Product {
 
 2.**@Id**
 
-The @Id annotation is required and can be of any non-primitive java type. Composite ids are supported (since 2.7.0). To define a composite id annotate the individual properties with the @Id annotation. Auto generation for individual properties of the composite id is supported. See [Composite id support](#composite-id-support)  
+The @Id annotation is required and can be of any java type. Composite ids are supported (since 2.7.0). To define a composite id annotate the individual properties with the @Id annotation. Auto generation for individual properties of the composite id is supported. See [Composite id support](#composite-id-support)  
 
 **Auto generated id**
 
@@ -391,7 +394,6 @@ If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(),
 8.**@UpdatedBy**
 If a Supplier is configured using simpleJdbcMapper.setRecordAuditedBySupplier(), it will be used to to set the value for the @UpdatedBy property. The value type from the Supplier should match the type of the property. @Column annotation can also be used with the property to map to a non-default column name.
 
-
 **Annotation examples:**
 
 ```java 
@@ -451,8 +453,6 @@ class Product {
 ```
 This will quote the table names including schema/catalog (if any) and all the column names of this entity using the quote string of the target database.  The quote string is retrieved using the jdbc api [DatabaseMetaData.getIdentifierQuoteString](https://docs.oracle.com/javase/8/docs/api/java/sql/DatabaseMetaData.html#getIdentifierQuoteString--). **Do not manually quote table or column names in your mappings**. For most databases quoted identifiers are case sensitive so make sure the schema/table/column names exactly match that in the database when using this feature.  
 
-The default for SimpleJdbcMapper is no quotes. 
-
 ## Assembling relationships from SQL queries
 The API supports toOne(), toMany() and toMany().through() (for many to many relationships through an intermediate table) relationships. It also allows relationships to be built from multiple separate queries.
 
@@ -491,7 +491,7 @@ An implementation of the relationship examples below and other features of the l
    
    // Define the toMany relationship between Order and OrderLine.
    // A Relationship is thread safe. Generally you would want to define it once for example as a 'static final' variable 
-   // and use it where ever appropriate (the demo application has an example of this).
+   // and use it with different query results which have the same relationship (the demo application has an example of this).
    // In these examples relationships are defined as local variables for clarity.
    Relationship orderToManyOrderLine = Relationship.type(Order.class)
                                                    .toMany(OrderLine.class)
@@ -577,8 +577,8 @@ Entities: [Order](https://github.com/spring-jdbc-crud/spring-crud-with-simplejdb
                                                .query(sql, sjm.resultSetExtractor(multiEntity));
     
     // Define the toMany relationship between Employee and Skill through the intermediate class EmployeeSkill.
-    // Needs 2 separate JoinProperties. The first JoinProperties is between the main object and the through(intermediate) object
-    // while the 2nd JoinProperties is between the related object and the through(intermediate) object.
+    // Needs 2 separate JoinProperties. The first JoinProperties is between the main object(Employee) and the through(EmployeeSkill) object
+    // and the 2nd JoinProperties is between the related object(Skill) and the through(EmployeeSkill) object.
     Relationship employeeToManySkill = Relationship.type(Employee.class)
                                                    .toMany(Skill.class)
                                                    .through(EmployeeSkill.class, 
@@ -773,9 +773,7 @@ private byte[] image;
 
 @Column(sqlType = Types.LONGVARCHAR) // mapped to a 'VARCHAR(MAX)' database column type
 private String clobData;
-
 ```
-
 ## Enum mapping
 Enums should always be mapped to a database column which stores strings. It uses the enum.name() to get the string value to store in the database and uses Spring's DefaultConverterService behind the scenes to convert the String back to the Enum when reading from database.  
 
@@ -783,12 +781,10 @@ Enums should always be mapped to a database column which stores strings. It uses
 public enum StatusEnum {
 	OPEN, CLOSED;
 }
-...
-@Column
-private StatusEnum status;  // Mapped to a String column in the database (e.g., database column type VARCHAR and string value of enum stored as 'OPEN')
-...
-```
 
+@Column
+private StatusEnum status;  // Mapped to a String column in the database e.g., database column type VARCHAR and the name() value of enum stored as 'OPEN'
+```
 ## Configuration for auto assigning @CreatedBy, @UpdateBy, @CreatedOn, @UpdatedOn
 ```java 
 @Bean
